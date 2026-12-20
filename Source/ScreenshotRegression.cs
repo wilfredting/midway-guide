@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -7,6 +8,42 @@ using System.Text.RegularExpressions;
 
 namespace Midway {
 public static partial class Program {
+ // Only the decision regions are public. Restore their HUD coordinates and
+ // supply the screen labels that were outside the saved region.
+ static void CheckPublicScreens(string root,Action<string> log){
+    using(var frame=new Bitmap(2560,1440)){
+       Action<string,int,int> place=(name,x,y)=>{
+          using(var g=Graphics.FromImage(frame))
+          using(var region=new Bitmap(Path.Combine(root,name+".png"))){
+             g.Clear(Color.Black);
+             g.DrawImageUnscaled(region,x,y);
+          }
+       };
+       place("lina-level",1040,1196);
+       var run=new Run{Hero="npc_dota_hero_lina"};
+       run.AddRelic("splintered_bolt");
+       var profile=new Profile();
+       var eye=new Vision();eye.Arm(run.Hero);
+       var lines=new List<Readout>{Line("Get Backstage",60,273),Line("Lina",773,1218)};
+       var hud=eye.Evaluate(lines,new Plane(frame),run,profile);
+       Check(hud.State.Ranks.Take(4).SequenceEqual(new[]{3,2,1,2})&&hud.Marks.Count==1&&
+          hud.Marks[0].Title=="Level Dragon Slave"&&hud.Marks[0].Box.Contains(1089,1226),
+          "Lina screenshot · finish Dragon Slave at 3/2/1/2");
+       place("courier-progress",533,921);
+       lines=new Reader().Scan(frame);
+       lines.Add(Line("The Midway of Madness",1000,200));
+       lines.Add(Line("Spend points to unlock upgrades",974,250));
+       var screen=new Plane(frame);
+       eye=new Vision();
+       Check(eye.Evaluate(lines,screen,run,profile).CourierClears==null,"Wait for repeat Courier scan");
+       var board=eye.ForFrame().Evaluate(lines,screen,run.Clone(),profile);
+       var expected="legion_commander lina mars oracle sniper windrunner".Split(' ').Select(s=>"npc_dota_hero_"+s);
+       Check(board.CourierClears!=null&&board.CourierClears.SequenceEqual(expected)&&board.Unlocked.Count==0,
+          "Courier screenshot · six clears without draft unlocks");
+       log("Public screenshot regions · Lina level button and Courier progress");
+    }
+ }
+
  // Keep the reference list in the tested binary, but keep player screenshots
  // in Guide data, separate from the executable and the live capture folder.
  static string[] VerifyScreenshots(string[] args,Action<string> log){

@@ -1,6 +1,6 @@
-# Midway Guide 4.2.2
+# Midway Guide 4.2.3
 
-Open **Midway Guide 4.2.2.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.2.3.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -54,9 +54,9 @@ The planner works locally without an API key. Its weights and spending limits ar
 
 Play on **Puppet King or higher** for courier credit. Watch for the **gold** pick in the draft. It is the highest-ranked hero you still need among the heroes you can select or afford to unlock. A **crown** means that hero also leads the overall list. **Preview guide** lets you inspect a candidate. **Follow** selects that hero for the run. An on-screen padlock takes priority over an old unlock in your checklist.
 
-The guide uses [thewondercow’s video](https://www.youtube.com/watch?v=VjzXnWd2TuE) first where a reviewed recommendation applies. Look for the chapter time beside **Next skill**, in **Abilities** and **Vendors**, and alongside early item goals. The shop still checks the actual price, backpack, available sockets and benefits for this run.
+The guide draws on [thewondercow’s video](https://www.youtube.com/watch?v=VjzXnWd2TuE). Look for the chapter time under your hero’s name, in **Vendors** and alongside early item goals. The shop still checks the actual price, backpack, available sockets and benefits for this run.
 
-- **Skills** use two openings per hero from the [hero sheets](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=233s), through 14 ability points or 12 for Invoker. The guide checks learned ranks and early unlocks. For example, Sniper can start Assassinate with Training Scope. Without it, the pooled opening starts with Shrapnel. Later points, off-route choices and missing cards use the **Tier 4+** fallback. You still decide how to spend each point.
+- **Run guide → Abilities** lists each skill once in priority order. The overlay highlights the first skill with a visible level-up button. For Lina the order is **Laguna Blade → Dragon Slave → Light Strike Array → Fiery Soul**. If Laguna Blade is locked and Dragon Slave can take a point, pick Dragon Slave. Bonus ranks and earlier choices don’t move you down the list. Some heroes have an alternate priority for a matching souvenir. Without visible buttons, **Next skill** estimates what you can level from your ranks and early unlocks.
 - **Items** use selected early priorities, goals for Stage 3-1, items to delay and items to avoid. Early covers Stage 1. If you miss an early item worth at least 1,200 gold, the guide can carry it through Stage 3-1. Larger Stage 3-1 goals remain eligible later. These timing extensions are guide decisions. The goals are alternatives. Check which ones fit your available parts and the team. An affordable component carrying a useful augment can make sense on its own.
 - **Vendors** have preferences for the named encounter. Only a recognized, visible choice can receive a square. Special screens such as Shifty, Recycleseus, Crumpy and Asmodeal have separate rules. Life, inventory and active-item checks can override an opening plan.
 - The [boss advice](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1898s) suggests aiming for three spare lives across the team before each of the first two bosses and five before Encore. The guide compares these targets with the sum of readable heart rows. It leaves incomplete totals unknown.
@@ -74,7 +74,7 @@ Open **Overlay → Enable Dota data**, confirm, and restart Dota. The guide star
 
 ## Before the first run
 
-1. In **Draft room**, choose **Unlocks**. The initial list assumes the nine heroes with no Cog price and Sniper. Select any additional heroes you have unlocked. Use the Cogs button to enter your current balance if it has not been recognized. The starting balance is zero.
+1. **Draft room → Unlocks** starts with the nine free heroes and Sniper. Only live hero selection adds unlocks automatically. The guide reads bright, unlocked cards and your confirmed pick. You can toggle a hero to correct the list or click **Cogs** to enter your balance.
 2. Leave **Draft room → Teammates** on **AUTO** for live picks. The guide checks colored top portraits and darkened cards. A grey preview alone is tentative. The completed lineup shows all four picks. **YOU** marks your confirmed hero. **VIEWING** identifies the replay camera target. When your hero is unknown, select your row on the right to mark yourself and keep the other three as allies. Selecting a teammate turns on **MANUAL**. **Reset to auto** clears that override.
 3. **Overlay → Test a screenshot** runs the reader on a local image without changing your progress. A visible HUD name takes priority over ability artwork. Keep X and Y at zero unless every screen has the same shift.
 
@@ -157,7 +157,7 @@ The guide prioritizes affordable stage goals and useful equipment over routine C
 
 The guide uses purchase records for paid souvenirs and skips dimmed or owned offers. It checks component rows and the side panel for upgrades to souvenirs you already own. An affordable legendary upgrade can make a component worth buying even if a teammate already has the finished aura. The square marks the component, and the label shows the purchase price and augment.
 
-**Courier** starts at **1/31**. Automatic credit requires a recognized hero, qualifying difficulty, a final victory summary and two matching readings. Check the in-game achievement when a result is uncertain. Click a portrait on the Courier page to correct credit. This changes only the guide’s checklist.
+**Courier** starts at **1/31**. The guide can record a win after two matching final victory summaries with a recognized hero and qualifying difficulty. To recover missed wins, hover over the progress icon for the Puppet King achievement that requires every hero on the Midway dashboard. Keep the tooltip open for two scans. When the colored portraits match the printed count, the guide adds those clears and keeps saved entries. This leaves **Unlocks** unchanged. Click a portrait on the Courier page to correct the checklist.
 
 ## Data and limits
 
@@ -174,7 +174,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.2.2.exe** after the tests pass. The release report in `Guide data/4.2.2-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.2.3.exe** after the tests pass. The release report in `Guide data/4.2.3-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

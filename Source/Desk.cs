@@ -216,7 +216,7 @@ public partial class Desk {
         else if(Mode==1){
            R.DraftLocks=R.DraftLocks.Where(k=>k!=id).ToArray();
            if(!owned){if(!P.Owned.Contains(id))P.Owned.Add(id);}
-           else if(!clear&&!DB.Free.Contains(id))P.Owned.Remove(id);
+           else if(!DB.Free.Contains(id))P.Owned.Remove(id);
            Save();
         }
         else if(Mode==2)SelectHero(id);

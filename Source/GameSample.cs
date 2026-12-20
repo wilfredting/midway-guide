@@ -60,7 +60,7 @@ internal sealed class GameSample {
        var skill=pair.Value as Fields;
        var name=Text(skill,"name");int rank=Number(skill,"level");
        var id=ids.FirstOrDefault(x=>x==name||x==name+"_dc");
-       if(id==null||rank<0||rank>(data.Hero.EndsWith("invoker")?7:ids.Length==4&&id==ids[3]?3:4))continue;
+       if(id==null||rank<0||rank>Run.VisibleRankLimit(data.Hero,Array.IndexOf(ids,id)))continue;
        data.Ranks[id]=rank;
     }
     return data;
@@ -134,7 +134,9 @@ public static partial class Program {
     Check(sample.Hero=="npc_dota_hero_mars"&&sample.Gold==187&&sample.Picks.Count==2&&sample.Picks.Last()=="npc_dota_hero_lina","Local GSI identity and draft");
     Check(sample.Slots[0]=="item_boots"&&sample.Slots[6]=="item_consecrated_wraps"&&sample.Slots[8]==""&&!sample.Slots.Contains("item_pipe"),"GSI inventory and backpack only");
     var run=new Run{Hero=sample.Hero};sample.ApplyRanks(run);
-    Check(run.Spent==2&&run.Ranks[0]==2,"Only matching, valid ranks");
+    Check(run.Spent==6&&run.Ranks[0]==2&&run.Ranks[3]==4,"An extra ultimate rank is valid");
+    parse(raw.Replace("'level':2","'level':5").Replace("'level':4","'level':6")).ApplyRanks(run);
+    Check(run.Spent==8&&run.Ranks[0]==5&&run.Ranks[3]==4,"Preserve a fifth pip, reject impossible ultimate ranks");
     Check(parse(raw.Replace("570","730"))==null&&parse(raw.Replace("dark_carnival","another_mode"))==null&&
        parse("{'player':{'team2':{}},'hero':{'team2':{}}}")==null,"Reject other games, modes and spectator data");
     var reader=new Vision();var lines=new List<Readout>();

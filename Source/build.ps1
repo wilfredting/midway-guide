@@ -64,7 +64,7 @@ try {
     }
     $digest=(Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash
     Write-Output "Checking $count reference screenshots and the built-in tests..."
-    & $candidate --test --regression-root $fixtures | Out-Null
+    & $candidate --test --regression-root $fixtures --screen-regions (Join-Path $PSScriptRoot 'Fixtures') | Out-Null
     $exitCode=$LASTEXITCODE
     $result=Get-Content -LiteralPath $report -Encoding UTF8
     if($exitCode -ne 0 -or $result[-1] -notmatch ' ms +PASS$' -or

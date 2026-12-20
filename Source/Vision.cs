@@ -54,6 +54,7 @@ public class Reading {
  }
  public Run State;public List<Mark> Marks=new List<Mark>();
  public List<string> Unlocked=new List<string>();
+ internal string[] CourierClears;
  public string Mode="Waiting for Midway",Clear=null;public int Balance=-1;
  public string Summary {get{
    var pick=(Mode.StartsWith("Draft")?Marks.FirstOrDefault(m=>m.Gold):null)??Primary;
@@ -129,10 +130,12 @@ public partial class Vision {
  }
  public Reading Evaluate(List<Readout> lines,Plane screen,Run state,Profile profile){
    DataUsed="";
+   state.LevelButtons=0;
    cameraFrame=HasPlayerView(screen,lines)||HasDirectedCamera(screen,lines);
    var previousBoard=priorAuras;
    var previousMedals=priorRelics;
    var read=Inspect(lines,screen,state,profile);
+   ConfirmCourier(read);
    RememberSockets(read);RememberInvestment(read);
    if(ObserveOnly)read.Marks.Clear();
    if(previousMedals==priorRelics)priorRelics.Clear();
@@ -182,11 +185,14 @@ public partial class Vision {
    // The dashboard achievements contain "Defeat Cogliacci". Recognize the
    // point board before looking for a result or a selected hero.
    if(observed>0)a.Facts.Put("Difficulty",observed.ToString(),new Rectangle(0,0,z(217),z(112)),"Difficulty badge");
-   if(has("upgrade points remaining"))a.Facts.Screen="Upgrades";
-   if((midway||exchange||has("spend points to unlock upgrades"))&&has("upgrade points remaining")&&
-      UpgradeBoard(a,screen,lines,ObserveOnly)){wins=0;return a;}
-   if(midway&&has("spend points to unlock upgrades|increase maximum upgrade points")&&!draft){
-     a.Mode="Upgrades · waiting for the point counter";wins=0;return a;
+   bool counter=has("upgrade points remaining");
+   bool dashboard=midway&&has("spend points to unlock upgrades|increase maximum upgrade points")&&!draft;
+   if(dashboard||counter&&(midway||exchange||has("spend points to unlock upgrades"))){
+     a.Facts.Screen="Upgrades";
+     // The achievement tooltip can cover the entire upgrade counter.
+     if(!replay&&!cameraFrame&&!ObserveOnly)a.CourierClears=ReadCourier(screen,lines);
+     if(counter&&UpgradeBoard(a,screen,lines,ObserveOnly)){wins=0;return a;}
+     if(dashboard){a.Mode="Upgrades · waiting for the point counter";wins=0;return a;}
    }
    List<Found> cards=null;
    if(!draft&&!exchange&&!shop&&!eventCard&&!gameArea&&
@@ -225,13 +231,13 @@ public partial class Vision {
      if(cards==null)cards=DraftCards(screen,z,true);
      var boxes=cards.ToDictionary(hit=>hit.Id,hit=>hit.Box);
      var locked=new HashSet<string>(cards.Where(hit=>hit.Lock).Select(hit=>hit.Id));
-     a.Unlocked.AddRange(cards.Where(hit=>!hit.Dark&&!hit.Lock&&hit.Fit>.88).Select(hit=>hit.Id));
      var captions=lines.Where(x=>x.Y>h*.60&&(cards.Count<8||Math.Abs(x.Y-cards[0].Box.Bottom)<z(30))).ToList();
      foreach(var id in DB.Heroes){
        var nm=DB.Name(id);var label=Find(captions,nm);
        if(label!=null&&!boxes.ContainsKey(id))boxes[id]=new Rectangle(label.X-z(25),label.Y-z(69),z(50),z(80));
      }
      if(!midway&&boxes.Count<5)return a;
+     a.Unlocked.AddRange(cards.Where(hit=>!hit.Dark&&!hit.Lock&&hit.Fit>.88).Select(hit=>hit.Id));
      if(!live||known&&!pinned){
        r=new Run{Diff=state.Diff,Hero=profile.LastHero,ManualTeam=state.ManualTeam};
        if(r.ManualTeam)r.Team=state.Team.ToList();
@@ -271,7 +277,8 @@ public partial class Vision {
        has("survive|get backstage|defeat boss");
    if(shop||eventCard&&midway||gameArea||midStage){live=true;lastEvent=DateTime.UtcNow;}
    // "Defeat Boss" is a live objective. Only a standalone result heading ends a run.
-   bool result=lines.Any(x=>Regex.IsMatch(x.Text.Trim(),@"^(victory|defeat)[!]?$",RegexOptions.IgnoreCase));
+   bool result=lines.Any(x=>Regex.IsMatch(x.Text.Trim(),@"^(victory|defeat)[!]?$",RegexOptions.IgnoreCase)&&
+       !(x.X<w*.22&&x.Y<h*.4&&DB.Key(x.Text)=="defeat"));
    if(result&&has("hero summary|stage summary|eldritch kills|boss damage|ascension"))midway=true;
    if(!live&&!replay&&!(midway&&result))return a;
    if(!replay&&DateTime.UtcNow-lastEvent>TimeSpan.FromMinutes(6)&&!result){Reset();return a;}
@@ -363,7 +370,7 @@ public partial class Vision {
    int bar=ReadHearts(a,screen,identified);
    if(lives<0&&bar>=0)r.Lives=lives=bar;
    if(scan!=null&&scan.Hearts>=0)r.Lives=lives=scan.Hearts;
-   ObserveHud(a,screen,z,identified,shop,finale||stage!=null||has("up next: sideshow"),gold,lives,hudRanks,bag,skills,scan,lines);
+   var buttons=ObserveHud(a,screen,z,identified,shop,finale||stage!=null||has("up next: sideshow"),gold,lives,hudRanks,bag,skills,scan,lines);
    if(socket)a.Facts.Screen="Sockets";
    if(!socket&&UpgradeGemAdvice(a,screen,lines,z,ObserveOnly))return a;
    if(!socket&&!shop&&SmittyAdvice(a,screen,lines,bag,z,ObserveOnly))return a;
@@ -533,17 +540,13 @@ public partial class Vision {
        return a;
      }
    }
-   if(!eventCard&&skills.Count>1){
-      var next=coach2.NextSkill();
-      var target=skills.FirstOrDefault(s=>s.Id==next);
-      var plus=target==null?Rectangle.Empty:screen.Plus(target.Box);
-     // Attribute points do not have pips. After the visible ranks stop
-     // increasing, a single remaining level button can confirm the final point.
-     if(plus.IsEmpty&&r.Spent>=14&&identified){
-       var buttons=skills.Where(s=>DB.Skills[r.Hero].Contains(s.Id)&&!screen.Plus(s.Box).IsEmpty).ToList();
-       if(buttons.Count==1){target=buttons[0];plus=screen.Plus(target.Box);}
+   if(!eventCard&&identified&&skills.Count>1){
+     var ids=DB.Skills[r.Hero];
+     for(int k=0;k<buttons.Length;k++)if(!buttons[k].IsEmpty)r.LevelButtons|=1<<k;
+     if(r.LevelButtons!=0){
+       string next=coach2.NextSkill();
+       a.Marks.Add(new Mark(buttons[Array.IndexOf(ids,next)],"Level "+DB.Name(next),quiet:true));
      }
-     if(!plus.IsEmpty)a.Marks.Add(new Mark(plus,"Level "+DB.Name(target.Id),"",false,false,true));
    }
    return a;
  }

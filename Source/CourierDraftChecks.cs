@@ -4,7 +4,57 @@ using System.Drawing;
 using System.Linq;
 namespace Midway {
 public static partial class Program {
+ static void CheckCourierTooltip(Action<string> log){
+   string[] heroes={"legion_commander","lina","mars","oracle","sniper","windrunner"};
+   var ids=heroes.Select(id=>"npc_dota_hero_"+id).ToArray();
+   Func<string,string> icon=id=>"heroes/icons/"+id+"_png";
+   if(!DB.Heroes.All(id=>Art.Examples.ContainsKey(icon(id))))return;
+   var profile=new Profile{Owned=DB.Free.Concat(new[]{DB.Sniper}).ToList()};
+   var owned=profile.Owned.ToArray();
+   using(var image=new Bitmap(2560,1440)){
+     var lines=new List<Readout>{Line("The Midway of Madness",1000,200),Line("Spend points to unlock upgrades",974,250),
+       Line("Defeat Cogliacci on Puppet King Difficulty or higher with every hero",553,934),Line("Progress 6 / 31",553,966)};
+     Func<string[],Plane> paint=order=>{
+       using(var g=Graphics.FromImage(image)){
+         g.Clear(Ink.Layer);
+         for(int i=0;i<order.Length;i++)
+           g.DrawImage(Art.Examples[icon(order[i])],554+59*(i%15),1017+59*(i/15),55,55);
+       }
+       return new Plane(image);
+     };
+     var screen=paint(ids);
+     var eye=new Vision();
+     Func<Vision,Reading> read=v=>v.Evaluate(lines,screen,new Run{Diff=1},profile);
+     read(eye.ForFrame());
+     Check(read(eye).CourierClears==null,"Discarded tooltip cannot confirm clears");
+     var confirmed=read(eye);
+     Check(confirmed.CourierClears!=null&&confirmed.CourierClears.SequenceEqual(ids)&&confirmed.Clear==null&&confirmed.Unlocked.Count==0,
+       "Read colored achievement icons independently of the hidden upgrade counter and current difficulty");
+     Check(profile.ApplyProgress(confirmed)&&!profile.ApplyProgress(confirmed)&&profile.Clears.Count==6&&
+       profile.Owned.SequenceEqual(owned),"Save each clear once without granting an unlock");
+     profile.Save();
+     var saved=Profile.Load();
+     Check(saved.Clears.Count==6&&saved.Owned.SequenceEqual(owned),"Reloading Courier progress cannot unlock heroes");
+     lines[3].Text="Progress 7 / 31";
+     Check(read(eye).CourierClears==null&&read(eye).CourierClears==null,"Reject a missing or unreadable portrait");
+     lines[3].Text="Progress 6 / 31";
+     screen=paint(ids.Take(5).Concat(new[]{ids[0]}).ToArray());
+     Check(read(eye).CourierClears==null&&read(eye).CourierClears==null,"Never count a duplicate portrait");
+     screen=paint(DB.Heroes.ToArray());lines[3].Text="Progress 31 / 31";
+     var replay=new Vision(true);
+     Check(read(replay).CourierClears==null&&read(replay).CourierClears==null,"Replay cannot import the checklist");
+     lines.Add(Line("Directed Camera",2210,74));
+     Check(read(eye).CourierClears==null&&read(eye).CourierClears==null,"Spectator cannot import the checklist");
+     lines.RemoveAt(4);
+     Check(read(eye).CourierClears==null,"Camera frames cannot contribute a confirmation");
+     var full=read(eye).CourierClears;
+     Check(full!=null&&full.SequenceEqual(DB.Heroes),
+        "Identify every hero across all three rows");
+   }
+   log("Courier tooltip · two matching scans, 31 portraits, conflicting counts, replays and separate unlocks");
+ }
  static void CheckCourierDraft(Action<string> log){
+   CheckCourierTooltip(log);
    const string hero="npc_dota_hero_spirit_breaker";
    var profile=new Profile{Owned=DB.Heroes.ToList()};
    var coach=new Coach(new Run());

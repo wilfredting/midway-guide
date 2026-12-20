@@ -270,20 +270,18 @@ public partial class Desk:Form {
         !R.DraftLocks.SequenceEqual(result.State.DraftLocks)||!R.AllyAuras.SetEquals(result.State.AllyAuras)||
         R.Mine!=result.State.Mine||R.Viewing!=result.State.Viewing||!R.Lineup.SequenceEqual(result.State.Lineup))Invalidate();
      if(Tab==1&&(R.Gold!=result.State.Gold||R.Lives!=result.State.Lives||R.TeamLives!=result.State.TeamLives||
-        !R.Ranks.SequenceEqual(result.State.Ranks)||PlanNote.Changed(R.Note,result.State.Note)))Invalidate();
+        R.LevelButtons!=result.State.LevelButtons||!R.Ranks.SequenceEqual(result.State.Ranks)||PlanNote.Changed(R.Note,result.State.Note)))Invalidate();
      if(R.Stage>result.State.Stage||R.Hero!=result.State.Hero)strategyReview=new StrategyReview();
-     R=result.State;bool dirty=false;
+     R=result.State;
      if(P.AiReview&&!ReplayTest&&!reader.cameraFrame&&result.ShoppingBreak&&result.Backstage!=null){
         var prior=R.Review;string status=strategyReview.Status;
         strategyReview.Observe(R);
         if(prior!=R.Review){R.Note=null;eyes.ResetShopAdvice();}
         if(prior!=R.Review||status!=strategyReview.Status)Invalidate();
      }
-     if(result.Balance>=0&&result.Balance!=P.Cogs){P.Cogs=result.Balance;dirty=true;}
-     foreach(string id in result.Unlocked)if(!P.Owned.Contains(id)){P.Owned.Add(id);dirty=true;}
-     if(result.Clear!=null){dirty|=P.Credit(result.Clear,R.Diff,true);review=false;}
+     if(result.Clear!=null||result.CourierClears!=null)review=false;
      else if(result.Mode.StartsWith("Result"))review=true;
-     if(dirty&&!ReplayTest)Save();
+     if(!ReplayTest&&P.ApplyProgress(result)){Save();Invalidate();}
      LastScan=result.Summary;
      SetCycleGoals(result);
      overlay.Draw(rect,result.Display(P.HidePlan,planKey,cycleKey,inspected),P);stale=DateTime.UtcNow.AddMilliseconds(820);

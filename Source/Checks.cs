@@ -163,9 +163,11 @@ public static partial class Program {
           log("HUD skill marks "+hud1.Marks.Count+", items "+string.Join(",",hud2.State.Owned)+", souvenirs "+string.Join(",",hud2.State.Relics));
           Check(hud1.Marks.Count==1&&hud1.Marks[0].Quiet,"Skill level");
           Check(hud2.State.Owned.Contains("item_greater_crit")&&hud2.State.Relics.Contains("training_scope"),"Visual equipment");
-          Check(hud2.Marks.Count==0,"No mark when the proposed ability has no plus");
+          Check(hud2.Marks.Single().Title=="Level Shrapnel","Choose the visible plus while Assassinate is unavailable");
           var newVision=new Vision();var state2=new Run{Hero=DB.Free.First()};
-          newVision.Read(image,state2,profile);var follow=newVision.Read(image,state2,profile);Check(follow.State.Hero==DB.Sniper,"Automatic recognition of equipped abilities");log("Automatic hero identification from HUD");
+          newVision.Read(image,state2,profile);var follow=newVision.Read(image,state2,profile);
+          Check(follow.State.Hero==DB.Sniper&&follow.Unlocked.Count==0,"HUD recognition cannot grant a draft unlock");
+          log("Automatic hero identification from HUD");
         }
        }
     }).Wait();

@@ -257,7 +257,7 @@ The examples use snapshots checked on December 19, 2026. The desktop build uses 
 
 ### What the video adds
 
-The current build uses [thewondercow’s revised analysis](https://www.youtube.com/watch?v=VjzXnWd2TuE). The [hero priorities](Source/Data/strategy.tsv) store the source position for each of 31 heroes. The app checks the actual skill ranks, early unlocks, recipe progress, wallet, allies and visible choices. An incompatible opening falls back to a pooled Tier 4+ route. Item timing and NPC choices use selected signals from the sheets. The app makes no claim to reproduce the creator’s regression model.
+The current build uses [thewondercow’s revised analysis](https://www.youtube.com/watch?v=VjzXnWd2TuE). The [hero priorities](Source/Data/strategy.tsv) store a chapter time and an ability priority list for each of 31 heroes. The lists adapt the order in which the sheets and common Tier 4+ openings max abilities. A matching souvenir can favor an alternate list. The overlay takes the first visible level-up button in priority order. Away from the HUD, the planner estimates availability using ranks and early unlocks. Item timing and NPC choices use selected signals from the sheets. The app makes no claim to reproduce the creator’s regression model.
 
 [Upgrade milestones](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1411s) use local board costs. The same ordered plan drives the pre-match board, Strange Exchange priorities and guide. Temporary directions between milestones and the path after 50 points are app decisions.
 

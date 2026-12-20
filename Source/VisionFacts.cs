@@ -130,7 +130,7 @@ public partial class Vision {
     if(n==13)return "Grand Finale";
     return n<=0?null:((n-1)/4+1)+"-"+(n%4==0?"Finale":(n%4).ToString());
  }
- void ObserveHud(Reading a,Plane screen,Func<int,int> z,bool identified,bool shopping,bool stageNow,
+ Rectangle[] ObserveHud(Reading a,Plane screen,Func<int,int> z,bool identified,bool shopping,bool stageNow,
      int gold,int lives,int[] ranks,List<Found> bag,List<Found> skills,ShopScan scan,List<Readout> lines){
     var r=a.State;var facts=a.Facts;
     int w=screen.W,h=screen.H;
@@ -150,14 +150,15 @@ public partial class Vision {
     var lifeBox=scan!=null&&scan.Life!=null?scan.Life.Area:new Rectangle(0,0,z(490),z(104));
     facts.Put("Lives",r.Lives<0?null:r.Lives.ToString(),lifeBox,lives>=0?"Hearts or printed lives":"Last reading",lives>=0?VisionFacts.Current:VisionFacts.Previous);
     var ids=DB.Skills[r.Hero];
+    var buttons=new Rectangle[ids.Length];
     for(int i=0;i<ids.Length;i++){
        var skill=skills.FirstOrDefault(t=>t.Id==ids[i]);
        bool seen=identified&&ranks!=null&&i<ranks.Length&&ranks[i]>=0;
        var box=skill==null?hud:Rectangle.Inflate(skill.Box,z(4),z(14));
        facts.Put("Rank · "+DB.Name(ids[i]),seen?ranks[i].ToString():r.Learned(ids[i])?r.Ranks[i].ToString():null,
           box,seen?"Ability pips":"Run history",seen?VisionFacts.Current:VisionFacts.Previous);
-       if(identified&&skill!=null&&!screen.Plus(skill.Box).IsEmpty)
-          facts.Put("Level button "+(i+1),DB.Name(ids[i]),screen.Plus(skill.Box),"Gold level button");
+       if(identified&&skill!=null)buttons[i]=screen.Plus(skill.Box);
+       if(!buttons[i].IsEmpty)facts.Put("Level button "+(i+1),DB.Name(ids[i]),buttons[i],"Gold level button");
     }
     var gear=new Rectangle(w/2+z(86),h-z(169),z(355),z(167));
     if(identified&&seenInventory!=null&&seenInventory.Slots!=null){
@@ -186,6 +187,7 @@ public partial class Vision {
     }
     if(n==0)facts.Put("Souvenirs",null,strip,"No verified medals");
     if(scan!=null)facts.Shop(scan,gold);
+    return buttons;
  }
 }
 }

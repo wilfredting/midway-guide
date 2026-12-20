@@ -8,7 +8,7 @@ namespace Midway {
 // Preserve observed levels, real offers and the current run's constraints.
 internal sealed class HeroStrategy {
  internal readonly string Chapter;
- internal readonly string[][] Routes;
+ internal readonly string[] Priority,Alternate;
  internal readonly HashSet<string> Early,Targets,Defer,Avoid,Vendors;
  static readonly Dictionary<string,HeroStrategy> All=Read();
  static Dictionary<string,HeroStrategy> Read(){
@@ -30,34 +30,24 @@ internal sealed class HeroStrategy {
  }
  HeroStrategy(string[] data,string[] spells){
     Chapter=data[1];
-    // The display omits attribute levels. Do not put the final ultimate
-    // into the level-15 slot. Return to recorded level data after 14.
-    Routes=data.Skip(2).Take(2).Select(route=>route.Take(14).Select(c=>spells["qwerd".IndexOf(c)]).ToArray()).ToArray();
+    Func<string,string[]> order=s=>s.Select(c=>spells["qwerd".IndexOf(c)]).ToArray();
+    Priority=order(data[2]);
+    Alternate=data[3]=="-"?null:order(data[3]);
     Early=Items(data[4]);Targets=Items(data[5]);Defer=Items(data[6]);Avoid=Items(data[7]);
     Vendors=new HashSet<string>(data[8].Split(','));
  }
- internal int Route(Run run,string starter){
-    var skills=DB.Skills[run.Hero];
-    if(run.Spent<0||run.Ranks.Sum()!=run.Spent)return -1;
-    int chosen=-1,weight=-1;
-    var boosted=new HashSet<string>(run.Relics.Where(DB.Links.ContainsKey).SelectMany(id=>DB.Links[id]));
-    var focus=boosted.Count>1?new HashSet<string>(new BuildPlan(run).Links()):null;
-    for(int i=0;i<Routes.Length;i++){
-       var route=Routes[i];
-       if(run.Spent>route.Length)continue;
-       var early=route.Take(5).FirstOrDefault(s=>Array.IndexOf(skills,s)>=3);
-       if(early!=null&&early!=starter&&!(run.Spent<=5&&run.Ranks[Array.IndexOf(skills,early)]>0))continue;
-       if(starter!=null&&early!=starter&&run.Spent<5)continue;
-       var ranks=new int[skills.Length];
-       for(int n=0;n<run.Spent;n++)ranks[Array.IndexOf(skills,route[n])]++;
-       if(!ranks.SequenceEqual(run.Ranks.Take(skills.Length)))continue;
-       // Prefer the compatible video path that levels a boosted ability
-       // sooner. Keep the first path on ties and never undo learned ranks.
-       int score=0;
-       for(int n=run.Spent;n<route.Length;n++)if(boosted.Contains(route[n]))score+=(route.Length-n)*(focus!=null&&focus.Contains(route[n])?2:1);
-       if(score>weight){chosen=i;weight=score;}
-    }
-    return chosen;
+ internal string[] SkillPriority(Run run){
+    if(Alternate==null||run.Relics.Count==0)return Priority;
+    // Only change the ordering when a souvenir favors the other build.
+    // Extra ranks and the order of earlier clicks never select a build.
+    int first=0;
+    while(first<Priority.Length&&Priority[first]==Alternate[first])first++;
+    if(first==Priority.Length)return Priority;
+    var boosted=run.Relics.Where(DB.Links.ContainsKey).SelectMany(id=>DB.Links[id]).ToArray();
+    if(!boosted.Contains(Alternate[first]))return Priority;
+    if(!boosted.Contains(Priority[first]))return Alternate;
+    var focus=new BuildPlan(run).Links().ToArray();
+    return focus.Contains(Alternate[first])&&!focus.Contains(Priority[first])?Alternate:Priority;
  }
  internal bool Discouraged(string item,int stage){
     return Avoid.Contains(item)||stage<=4&&Defer.Contains(item);

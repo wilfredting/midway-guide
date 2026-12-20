@@ -19,3 +19,6 @@
 *.png
 *.jpg
 *.log
+!/Source/Fixtures/
+!/Source/Fixtures/lina-level.png
+!/Source/Fixtures/courier-progress.png

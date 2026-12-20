@@ -69,6 +69,13 @@ public sealed class Reader {
         }
         if(!lines.Any(l=>l.X>image.Width*.918&&l.Y>image.Height*.936&&Vision.WalletAmount(l.Text)>=0))
             ReadWallet(image,lines,s);
+        // The small progress fraction often loses its slash. Anchor the
+        // retry to the tooltip title, which moves when achievements scroll.
+        if(image.Height<=1080){
+            var title=lines.FirstOrDefault(l=>l.Box.Left>400*s&&DB.Key(l.Text).StartsWith("defeatcogliaccion"));
+            if(title!=null)ReadDetail(image,lines,s,(int)((title.Box.Left-image.Width/2)/s)-10,
+                (int)(title.Y/s)-17,700,68,3);
+        }
         // The small purple price and Cog balance can vanish in full-frame OCR.
         if(!lines.Any(l=>l.Text.IndexOf("upgrade points remaining",StringComparison.OrdinalIgnoreCase)>=0))return lines;
         ReadDetail(image,lines,s,10,1181,436,66,3);

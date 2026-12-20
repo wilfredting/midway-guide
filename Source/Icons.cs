@@ -153,6 +153,7 @@ public class Art {
                  using(var flat=new Bitmap(64,64)){
                     using(var canvas=Graphics.FromImage(flat)){canvas.Clear(Ink.Layer);canvas.DrawImage(img,0,0,64,64);}
                     ViewArt.Add(new Pattern(canonical,flat,false));
+                    if(test)Examples[pair.Key]=new Bitmap(flat);
                  }
                  continue;
               }

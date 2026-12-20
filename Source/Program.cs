@@ -28,7 +28,7 @@ public static partial class Program {
      if(test){
        Action<string> log=s=>File.AppendAllText(file,timer.ElapsedMilliseconds+" ms    "+s+"\n");
        if(args.Contains("--strategy")){
-          CheckStrategy(log);CheckBuildSpending(log);log("PASS");return;
+          CheckStrategy(log);CheckStrategies(log);CheckBuildSpending(log);log("PASS");return;
        }
        if(args.Contains("--planner-only")){
           Art.Load(true);CheckSouvenirItems(log);CheckPlanning(log);CheckPlanPage(log);CheckVendorDialog(log);
@@ -37,6 +37,12 @@ public static partial class Program {
              CheckHearts(Directory.GetFiles(Path.Combine(root,"Regression")),log);
              Calibration.CheckApproved(Path.Combine(root,"Approved"),log);
           }).Wait();
+          log("PASS");return;
+       }
+       int regions=Array.IndexOf(args,"--screen-regions");
+       if(regions>=0&&!args.Contains("--regression-root")){
+          Art.Load(true);
+          Task.Run(()=>CheckPublicScreens(args[regions+1],log)).Wait();
           log("PASS");return;
        }
        var references=VerifyScreenshots(args,log);
@@ -48,6 +54,7 @@ public static partial class Program {
        }}).Wait();
        Art.Load(true);log(Art.Status);CheckCourierDraft(log);Verify(log);
        CheckGameSample(log);
+       if(regions>=0)Task.Run(()=>CheckPublicScreens(args[regions+1],log)).Wait();
        Task.Run(()=>RunScreenshots(references,log)).Wait();
        Task.Run(()=>Calibration.CheckApproved(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(references[0])),"Approved"),log)).Wait();
        if(args.Contains("--gsi-test"))CheckGsiConnection(log);

@@ -76,8 +76,8 @@ internal sealed class GuidePool {
         return new Checkpoint{players=players,items=Rows(g.SelectMany(p=>p.Value.items??Empty),players)};
      });
    total.build_path=BuildPath(samples,total.wins);
-   // Preserve the source's three-opening shortlist after counting all tiers.
-   // A lone off-plan run mustn't displace the normal fallback on a prefix match.
+   // Retain historical openings in the exported summary. Live leveling
+   // follows the hero's priority list independently of these sequences.
    total.skill_builds=samples.SelectMany(s=>s.skill_builds??Empty)
      .Where(r=>r.order!=null&&r.order.Length>0&&r.n>0)
      .GroupBy(r=>string.Join("\u001f",r.order))

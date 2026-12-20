@@ -57,8 +57,9 @@ public partial class Desk {
     Button("Gold   "+(R.Gold<0?"?":R.Gold.ToString()),179,205,120,36,()=>NumberDialog("Current gold",R.Gold,99999,i=>R.Gold=i));
     Button("Lives   "+(R.Lives<0?"?":R.Lives.ToString()),309,205,110,36,()=>NumberDialog("Spare lives",R.Lives,12,i=>R.Lives=i));
     Button("Points spent   "+R.Spent,429,205,154,36,()=>NumberDialog("Ability points spent",R.Spent,35,c.SetPoints));
-    Tag("NEXT SKILL",615,211,96,mint);T(DB.Name(c.NextSkill()),712,200,277,44,19,white,true);
-    T(c.SkillSource(R.Spent),986,201,156,43,13,sub,false,2);
+    string nextSkill=c.NextSkill();
+    Tag("NEXT SKILL",615,211,96,mint);T(DB.Name(nextSkill),712,200,277,44,19,white,true);
+    T(R.LevelButtons!=0?"Available now":"Estimated",986,201,156,43,13,sub,false,2);
     string[] sections={"Items","Souvenirs","Augments","Abilities","Vendors","Upgrades","Plan"};
     for(int i=0;i<sections.Length;i++){int n=i;Button(sections[i],30+(i+1)%7*107,276,100,38,()=>{recipes.Clear();Detail=n;page=0;},Detail==i);}
     Box(30,330,742,398,layer,11,line);
@@ -118,7 +119,7 @@ public partial class Desk {
     if(page*7>=rows.Count)page=0;
     bool reference=R.FinalShop&&Detail==0&&!boss.Active&&!items.Any(p=>p.Source!=null);
     if(reference)rows=rows.OrderBy(item=>item.Label).ToList();
-    Tag(reference?"LAST SHOP    /    ITEM REFERENCE    /    CLICK TO ADD":Detail<=1?"PRIORITIES    /    CLICK TO ADD":Detail==2?"AUGMENT    /    SUGGESTED SOCKET":Detail==3?"SKILL ORDER":Detail==4?"PREFERRED DEALS":"UPGRADE PATH    /    ALL HEROES",48,345,470,mint);
+    Tag(reference?"LAST SHOP    /    ITEM REFERENCE    /    CLICK TO ADD":Detail<=1?"PRIORITIES    /    CLICK TO ADD":Detail==2?"AUGMENT    /    SUGGESTED SOCKET":Detail==3?"SKILL PRIORITY    /    FIRST AVAILABLE":Detail==4?"PREFERRED DEALS":"UPGRADE PATH    /    ALL HEROES",48,345,470,mint);
     if(Detail==0)Button("Find recipe",370,341,118,30,FindRecipe);
     T((rows.Count==0?"0":(page*7+1).ToString())+" – "+Math.Min(page*7+7,rows.Count)+" of "+rows.Count,490,340,155,32,13,sub,false,2);
     if(page>0)Button("‹",665,341,40,30,()=>page--);
@@ -126,7 +127,8 @@ public partial class Desk {
     int row=0;
     foreach(var t in rows.Skip(page*7).Take(7)){
        int y=379+row*48;var p=t;
-       if((Detail<2&&hits.Count==over)||!reference&&row==0&&page==0)Box(41,y,718,45,Ink.C("1E3041"),6);
+       bool highlight=Detail==3?p.Id==nextSkill:!reference&&row==0&&page==0;
+       if((Detail<2&&hits.Count==over)||highlight)Box(41,y,718,45,Ink.C("1E3041"),6);
        bool parts=Detail==0&&HasParts(p.Id);
        if(Detail<2)Add(41,y,parts?630:718,45,()=>{if(Detail==0)R.Owned.Add(p.Id);else R.AddRelic(p.Id);page=0;});
        T((page*7+row+1).ToString("00"),46,y,34,44,12,muted,true,1);
@@ -148,7 +150,7 @@ public partial class Desk {
           T(e.Overall,401,y+1,349,21,13,mint,true);
           T(e.Fit,401,y+21,349,21,12,sub);
        }else{
-          T(label,139,y,Detail==2?336:258,44,14,!reference&&row==0&&page==0?mint:white,true);
+          T(label,139,y,Detail==2?336:258,44,14,highlight?mint:white,true);
           T(detail,Detail==2?478:401,y,Detail==2?271:parts?260:349,44,13,sub);
        }
        if(parts)Button("Parts",677,y+7,74,31,()=>OpenRecipe(p.Id));

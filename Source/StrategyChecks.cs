@@ -5,6 +5,19 @@ using System.Collections.Generic;
 namespace Midway {
 public static partial class Program {
  static void CheckStrategy(Action<string> log){
+    CheckLinaPriority(log);
+    var lina=new Run{Hero="npc_dota_hero_lina",Spent=8,Ranks=new[]{3,2,1,2,0,0,0}};
+    var guide=new Coach(lina);
+    Check(guide.NextSkill()=="lina_dragon_slave_dc","Lina 3/2/1/2 finishes Dragon Slave");
+    lina.AddRelic("splintered_bolt");
+    Check(guide.NextSkill()=="lina_dragon_slave_dc","Splintered Bolt keeps Dragon Slave first when Laguna is locked");
+    lina.ObserveRanks(new[]{3,5,1,2});
+    Check(guide.NextSkill()=="lina_dragon_slave_dc","A fifth Light Strike Array rank cannot unlock Laguna early");
+    lina.ObserveRanks(new[]{4,2,1,2});
+    Check(guide.NextSkill()=="lina_light_strike_array","Switch to Light Strike Array after Dragon Slave");
+    lina.ObserveRanks(new[]{4,4,1,2});
+    Check(guide.NextSkill()=="lina_laguna_blade","Prioritize the next available Laguna Blade rank");
+    log("Lina · max priority with early Laguna Blade and bonus ranks");
     CheckAppUpdate(log);
     Check(ReviewKey.Valid("sk-proj-"+new string('x',40))&&!ReviewKey.Valid("sk-short")&&
        !ReviewKey.Valid("sk-proj-"+new string('x',40)+" bad")&&!ReviewKey.Valid(null),"Validate masked key input locally");

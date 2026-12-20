@@ -5,6 +5,39 @@ using System.Linq;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckLinaPriority(Action<string> log){
+   const string hero="npc_dota_hero_lina";
+   var run=new Run{Hero=hero};
+   run.AddRelic("splintered_bolt");
+   var eye=new Vision();eye.Arm(hero);
+   var lines=new List<Readout>{Line("Lina",773,1218),Line("Defeat",94,213),Line("Boss",171,213),Line("Get Backstage",60,273)};
+   using(var bmp=new Bitmap(2560,1440)){
+      Func<int,int,Reading> scan=(q,mask)=>{
+         using(var g=Graphics.FromImage(bmp)){
+            g.Clear(Ink.Bg);
+            int[] ranks={q,2,1,2};
+            for(int i=0;i<4;i++){
+               int x=1089+87*i;
+               if((mask&(1<<i))!=0)g.FillRectangle(Brushes.Gold,x-39,1204,78,42);
+               for(int j=0;j<ranks[i];j++)g.FillRectangle(Brushes.Wheat,x-31+j*17,1343,11,5);
+            }
+         }
+         return eye.Evaluate(lines,new Plane(bmp),run,new Profile());
+      };
+      var read=scan(3,7);
+      var guide=new Coach(read.State);
+      var order=guide.Plan();
+      Check(order.Select(p=>p.Id).SequenceEqual(new[]{"lina_laguna_blade","lina_dragon_slave_dc",
+        "lina_light_strike_array","lina_fiery_soul"})&&order[1].Why.Contains("Next point")&&
+        read.Marks.Single().Box.Contains(1089,1226)&&read.Marks[0].Title=="Level Dragon Slave",
+        "Lina priority list and overlay agree, even when OCR splits the Defeat Boss objective");
+      Check(scan(4,6).Marks.Single().Title=="Level Light Strike Array","Move on when Q has no button");
+      Check(scan(4,7).Marks.Single().Title=="Level Dragon Slave","Honor an available rank beyond the estimated cap");
+      Check(scan(4,15).Marks.Single().Title=="Level Laguna Blade","An available ultimate always comes first");
+      Check(scan(4,0).Marks.Count==0&&run.LevelButtons==0,"Clear every button after the point is spent");
+      log("Lina HUD · 3/2/1/2, over-cap button, available ultimate, no stale highlight");
+   }
+ }
  static void CheckHudAdvice(Action<string> log,Profile profile){
    string hero="npc_dota_hero_windrunner";
    var ids=DB.Skills[hero];

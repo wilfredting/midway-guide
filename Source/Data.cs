@@ -82,21 +82,31 @@ public class Feed {
 }
 public class Profile {
  public List<string> Clears=new List<string>{"npc_dota_hero_sniper"};
- public List<string> Owned=new List<string>();
+ public List<string> Owned=new List<string>{DB.Sniper};
  public int Cogs=0,Difficulty=5,OffsetX=0,OffsetY=0;
  public string LastHero="npc_dota_hero_sniper";
  public bool Network=true,HidePlan,AiReview;
  public void Save(){DB.SafeWrite(DB.FilePath("profile.json"),Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(this)));}
  public bool Credit(string id,int diff,bool complete){
     if(!complete||diff<5||!DB.Heroes.Contains(id)||Clears.Contains(id))return false;
-    Clears.Add(id);if(!Owned.Contains(id))Owned.Add(id);return true;
+    Clears.Add(id);return true;
+ }
+ internal bool ApplyProgress(Reading read){
+    bool changed=false;
+    if(read.Balance>=0&&read.Balance!=Cogs){Cogs=read.Balance;changed=true;}
+    if(read.Facts.Screen=="Draft"||read.Facts.Screen=="Locked in")
+      foreach(string id in read.Unlocked)if(!Owned.Contains(id)){Owned.Add(id);changed=true;}
+    if(read.Clear!=null)changed|=Credit(read.Clear,read.State.Diff,true);
+    if(read.CourierClears!=null)
+      foreach(string id in read.CourierClears)if(!Clears.Contains(id)){Clears.Add(id);changed=true;}
+    return changed;
  }
  public static Profile Load(){
     var p=new Profile();
     if(File.Exists(DB.FilePath("profile.json")))try{p=new JavaScriptSerializer().Deserialize<Profile>(File.ReadAllText(DB.FilePath("profile.json")));if(p==null||p.Clears==null||p.Owned==null)throw new Exception();}
     catch{p=new Profile();DB.Warning="Unreadable profile. Check the saved backup.";File.Copy(DB.FilePath("profile.json"),DB.FilePath("profile-error-"+DateTime.Now.Ticks+".json"));}
     p.Clears=p.Clears.Intersect(DB.Heroes).ToList();
-    p.Owned=p.Owned.Union(DB.Free).Union(p.Clears).Intersect(DB.Heroes).ToList();
+    p.Owned=p.Owned.Union(DB.Free).Intersect(DB.Heroes).ToList();
     if(!DB.Heroes.Contains(p.LastHero))p.LastHero=DB.Sniper;
     if(p.Difficulty<1||p.Difficulty>6)p.Difficulty=5;
     return p;

@@ -81,6 +81,12 @@ public static partial class Program {
      Check(row.Mode.StartsWith("Draft")&&row.State.Team.Count==3&&new[]{mars,lina,muerta}.All(row.State.Team.Contains),
         "Dimmed allies identified without any OCR");
      Check(!row.Unlocked.Contains(DB.Sniper)&&row.Marks.Count>0,"A locked card is separate from picked and owned heroes");
+     var progress=new Profile{Owned=new List<string>()};
+     Check(progress.ApplyProgress(row)&&progress.Owned.Contains("npc_dota_hero_axe")&&
+       !progress.Owned.Intersect(new[]{DB.Sniper,mars,lina,muerta}).Any(),"Only bright, unlocked draft cards update ownership");
+     var choice=new Vision().Evaluate(new List<Readout>{Line("Choose your hero",810,730),Line("MARS LOCKED IN",860,790)},
+        blank,new Run(),progress);
+     Check(progress.ApplyProgress(choice)&&progress.Owned.Contains(mars),"Local draft confirmation also grants ownership");
      log("Draft without OCR, partial reads, release, late picks, self exclusion and manual team checked");
    }
  }
@@ -88,7 +94,7 @@ public static partial class Program {
     var first=new Run{Spent=1};first.Ranks[1]=1;
     Check(new Coach(first).NextSkill()=="sniper_shrapnel","Headshot first leaves Shrapnel available");
     var alternate=new Run{Spent=4};alternate.Ranks[0]=2;alternate.Ranks[1]=1;alternate.Ranks[2]=1;
-    Check(new Coach(alternate).Skill(3)=="sniper_take_aim_dc","Select matching recorded opening");
+    Check(new Coach(alternate).NextSkill()=="sniper_shrapnel","Return to Shrapnel after an off-plan point");
     var sniper=new Run();
     var guide=new Coach(sniper);
     double before=guide.Items().First(x=>x.Id=="item_dc_ballista").Score;

@@ -30,16 +30,16 @@ public static partial class Program {
    foreach(var id in DB.Heroes){
      var run=new Run{Hero=id,Lives=2};var c=new Coach(run);var sheet=c.Strategy;
      var skills=DB.Skills[id];
-     Check(sheet.Routes.Length==2&&sheet.Chapter.Contains(":"),id+" chapter and two paths");
-     foreach(var order in sheet.Routes){
-       var ranks=new int[skills.Length];
-       for(int i=0;i<order.Length;i++){
-         int k=Array.IndexOf(skills,order[i]);
-         Check(k>=0&&++ranks[k]<=(id.EndsWith("invoker")?7:k>=3?3:4),id+" rank limit "+(i+1));
-         if(k<3)Check(ranks[k]<=i/2+1,id+" basic skill timing "+(i+1));
-         if(k>=3&&i<5)Check(DB.Early.Any(s=>DB.Links[s].Contains(order[i])),id+" early ability supported");
-       }
+     Check(sheet.Chapter.Contains(":"),id+" chapter");
+     Check(sheet.Alternate==null||!sheet.Priority.SequenceEqual(sheet.Alternate),id+" distinct priorities");
+     foreach(var order in new[]{sheet.Priority,sheet.Alternate}.Where(x=>x!=null))
+       Check(order.Length==skills.Length&&!skills.Except(order).Any(),id+" lists each ability exactly once");
+     for(int mask=1;mask<1<<skills.Length;mask++){
+       run.LevelButtons=mask;
+       string expected=sheet.Priority.First(s=>(mask&(1<<Array.IndexOf(skills,s)))!=0);
+       Check(c.NextSkill()==expected,id+" chooses the highest visible button "+mask);
      }
+     run.LevelButtons=0;
      Check(skills.Take(3).Contains(c.NextSkill()),id+" first point needs no special unlock");
      foreach(string relic in DB.Early.Where(key=>DB.Links[key].Any(skills.Contains)).Concat(new string[]{null})){
        var trial=new Coach(run.Clone());
@@ -72,11 +72,11 @@ public static partial class Program {
    captain.Relics.Add("captains_wheel");
    Check(new Coach(captain).CanLearn(3),"Captain's Wheel grants a fourth rank");
    var mars=new Run{Hero="npc_dota_hero_mars",Lives=2};var guide=new Coach(mars);
-   Check(guide.Route==0&&guide.NextSkill()=="mars_spear_dc","Spear opening");
+   Check(guide.NextSkill()=="mars_spear_dc","Spear opening");
    mars.Ranks[1]=1;mars.Spent=1;
-   Check(guide.Route==1&&guide.NextSkill()=="mars_spear_dc","Rebuke route");
+   Check(guide.NextSkill()=="mars_spear_dc","Spear after Rebuke");
    mars.Ranks[2]=1;mars.Spent++;
-   Check(guide.Route==-1&&guide.SkillSource(2)=="Tier 4+"&&guide.NextSkill()!=null,"Off-route fallback");
+   Check(guide.NextSkill()=="mars_spear_dc","Spear also takes priority off plan");
    Check(guide.Vendors().First(v=>v.Id.StartsWith("tonko.")).Id=="tonko.aoe_bonus","Mars at Keeno");
    mars.Lives=0;
    Check(!guide.Vendors().Any(x=>x.Id=="bashy.glass_cannon"||x.Id=="eggkeeper.take_egg"),"No unsafe NPC override");
@@ -92,15 +92,15 @@ public static partial class Program {
    mars.Owned.Add(armor);
    Check(!guide.Items().Any(p=>p.Id==armor||p.Id=="item_consecrated_wraps"),"No repurchasing the route");
    var sniper=new Run();var sniperGuide=new Coach(sniper);
-   Check(sniperGuide.Route==-1&&sniperGuide.NextSkill()=="sniper_shrapnel","Locked ultimate uses fallback");
+   Check(sniperGuide.NextSkill()=="sniper_shrapnel","Locked ultimate leaves Shrapnel first");
    sniper.Relics.Add("training_scope");
-   Check(sniperGuide.Route==0&&sniperGuide.NextSkill()=="sniper_assassinate_dc","Early route unlocked");
+   Check(sniperGuide.NextSkill()=="sniper_assassinate_dc","Early ultimate unlocked");
    var wind=new Coach(new Run{Hero="npc_dota_hero_windrunner",Stage=6});
    Check(wind.Items().Single(x=>x.Id=="item_aghanims_shard").Score<.18,"Avoid a poor hero-specific shard");
    var oracle=new Coach(new Run{Hero="npc_dota_hero_oracle"});
    Check(oracle.Items().Single(x=>x.Id=="item_aghanims_shard").Score>.5,"Oracle's opening Shard");
    log(starts+" openings simulated through 14 points with and without early unlocks");
-   log("31 video chapters · 62 skill routes · hero items, vendors, early unlocks, off-route fallback and duplicate auras");
+   log("31 video chapters · skill priorities, visible buttons, hero items, vendors, early unlocks and duplicate auras");
  }
 }
 }

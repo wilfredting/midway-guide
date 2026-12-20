@@ -87,9 +87,12 @@ public partial class Vision {
        var ranks=bar.Ranks(screen);
        // Treat visible zeros as evidence, too. Never infer a blank bar
        // just because a panel covers the entire row of level indicators.
-       if(!ranks.Any(n=>n>0)&&!buttons&&!Enumerable.Range(0,4).Any(i=>!screen.Plus(bar.Slot(i)).IsEmpty))return null;
+       bool offered=buttons||Enumerable.Range(0,4).Any(i=>!screen.Plus(bar.Slot(i)).IsEmpty);
+       if(!ranks.Any(n=>n>0)&&!offered)return null;
        run.ObserveRanks(ranks);
-       if(ranks.All(n=>n>=0)){
+       // A bonus can change the pip spacing. A confirmed layout still
+       // locates the buttons even when a rank or icon is unreadable.
+       if(ranks.All(n=>n>=0)||offered){
          skills.Clear();
          for(int i=0;i<4;i++)skills.Add(new Found(ids[i],bar.Slot(i),0));
        }
@@ -105,7 +108,7 @@ public partial class Vision {
      int idx=Array.IndexOf(ids,skill.Id);
      if(idx<0)continue;
      int n=screen.Pips(skill.Box);
-     if(n<=(run.Hero.EndsWith("invoker")?7:4)&&n>0)
+     if(n<=Run.VisibleRankLimit(run.Hero,idx)&&n>0)
         observed[idx]=Math.Max(run.Learned(skill.Id)?run.Ranks[idx]:0,Math.Max(observed[idx],n));
    }
    run.ObserveRanks(observed);

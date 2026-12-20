@@ -58,6 +58,16 @@ public class Run {
  internal SocketInvestment[] Sockets=new SocketInvestment[0];
  internal int SocketWeight(string id){return Sockets.Where(t=>t.Id==id).Sum(t=>t.Weight);}
  public int[] Ranks=new int[7];
+ internal int LevelButtons; // Bit per skill, valid only for the current HUD.
+ internal int BasicCap{get{return Hero.EndsWith("_invoker")?7:4;}}
+ internal static int VisibleRankLimit(string hero,int slot){
+    return hero.EndsWith("_invoker")?7:slot>=3?4:5;
+ }
+ int RankedPoints(){
+    // Keep the full bonus for augment advice, but a fifth basic pip
+    // didn't cost a point and cannot unlock the next ultimate rank.
+    return Ranks.Take(3).Sum(n=>Math.Min(n,BasicCap))+Ranks.Skip(3).Sum();
+ }
  // Manually entering a point total projects a build. It cannot confirm
  // which of those spells the player actually learned.
  internal int Projected;
@@ -67,12 +77,12 @@ public class Run {
  }
  internal void ObserveRanks(int[] seen){
     // Preserve points spent on attributes, which have no visible pips.
-    int attributes=Math.Max(0,Spent-Ranks.Sum());
+    int attributes=Math.Max(0,Spent-RankedPoints());
     for(int i=0;i<seen.Length;i++)if(seen[i]>=0){
        Ranks[i]=seen[i];
        Projected&=~(1<<i);
     }
-    Spent=attributes+Ranks.Sum();
+    Spent=attributes+RankedPoints();
  }
  public Run Clone(){var r=(Run)MemberwiseClone();r.AllyLives=(int[])AllyLives.Clone();r.Owned=Owned.ToList();r.Team=Team.ToList();r.Relics=new HashSet<string>(Relics);r.IgnoredRelics=new HashSet<string>(IgnoredRelics);r.Passed=new HashSet<string>(Passed);r.Ranks=(int[])Ranks.Clone();r.AllyAuras=new HashSet<string>(AllyAuras);r.AuraOwners=new Dictionary<string,string>(AuraOwners);r.AddedAuras=new HashSet<string>(AddedAuras);r.IgnoredAuras=new HashSet<string>(IgnoredAuras);return r;}
 }
@@ -118,59 +128,15 @@ public class Coach {
     return Math.Max(-.17,Math.Min(.17,x.wr.Value-baseline))*n/(n+150.0);
  }
  bool HasLink(string relic,string skill){return DB.Links.ContainsKey(relic)&&DB.Links[relic].Contains(skill);}
- // Use a recorded opening that agrees with the observed ranks. The HUD cannot tell
- // which of two learned spells was leveled first, so compare counts, not click order.
- Row Opening(string[] skills){
-   if(S.skill_builds==null)return null;
-   var popular=S.skill_builds.FirstOrDefault();
-   if(R.Spent<=0||R.Spent>=10||R.Ranks.Sum()!=R.Spent)return popular;
-   foreach(var build in S.skill_builds){
-     if(build.order==null||build.order.Length<=R.Spent)continue;
-     var prefix=build.order.Take(R.Spent).ToArray();
-     if(skills.Select((s,i)=>prefix.Count(p=>p==s)==R.Ranks[i]).All(ok=>ok))return build;
-   }
-   return popular;
- }
  internal HeroStrategy Strategy{get{return HeroStrategy.For(R.Hero);}}
- string StarterSkill(){
-   var skills=DB.Skills[R.Hero];
-   // Some early unlocks mention two spells. Prefer the actual ultimate.
-   return skills.Skip(3).LastOrDefault(s=>R.Relics.Any(id=>DB.Early.Contains(id)&&HasLink(id,s)));
- }
- internal int Route{get{return Strategy.Route(R,StarterSkill());}}
- internal string SkillSource(int point){
-   int route=Route;
-   if(route>=0&&point<Strategy.Routes[route].Length)return "Video "+Strategy.Chapter+" · route "+(route+1);
-   return StarterSkill()!=null&&point<5?"Souvenir + Tier 4+":"Tier 4+";
- }
- public string Skill(int point){
-   var skills=DB.Skills[R.Hero];var seq=Opening(skills);
-   if(point<0)return null;
-   string starter=StarterSkill();
-   int route=Strategy.Route(R,starter);
-   if(route>=0&&point<Strategy.Routes[route].Length)return Strategy.Routes[route][point];
-   if(point==0&&starter!=null)return starter;
-   if(starter!=null&&point>0&&point<=4&&S.skill_order.Length>point)return S.skill_order[point-1].ability;
-   var order=(seq==null||seq.order==null)?new string[0]:seq.order;
-   var pref=point<order.Length?order[point]:point<S.skill_order.Length?S.skill_order[point].ability:null;
-   if(pref==null||pref=="special_bonus_attributes")return pref;
-   if(point<5&&starter==null&&Array.IndexOf(skills,pref)>=3)
-      return S.skill_order.Skip(point).Select(s=>s.ability).FirstOrDefault(skills.Take(3).Contains)??skills[0];
-   var basic=skills.Take(3).ToArray();
-   if(point==R.Spent&&point>0&&point<10&&basic.Contains(pref)){
-     foreach(var s in basic)if(R.Relics.Any(x=>HasLink(x,s))&&R.Ranks[Array.IndexOf(skills,s)]<Math.Min(4,point/2+1))return s;
-   }
-   return pref;
- }
- // The published preferences are counts by point. Two popular openings
- // can combine into an impossible third rank at level four. Look ahead
- // for a legal alternative if both the next point and the backlog are capped.
  // These early-unlock tooltips omit the fourth rank granted by the others.
  static readonly HashSet<string> EarlyOnly=new HashSet<string>(
    "tiny_boat aviators_radio kraws_old_faithful barbed_plate dragon_shells aether_echoes springstep_boots false_prophets_manuscripts gleaming_hammer".Split(' '));
  internal bool CanLearn(int k){
    if(k<0)return false;
-   if(k<3)return R.Ranks[k]<Math.Min(R.Hero.EndsWith("invoker")?7:4,R.Spent/2+1);
+   // A visible button is stronger evidence than inferred hero level or caps.
+   if(R.LevelButtons!=0)return (R.LevelButtons&(1<<k))!=0;
+   if(k<3)return R.Ranks[k]<Math.Min(R.BasicCap,R.Spent/2+1);
    string spell=DB.Skills[R.Hero][k];
    bool early=R.Relics.Any(id=>DB.Early.Contains(id)&&HasLink(id,spell));
    bool extra=early&&R.Relics.Any(id=>DB.Early.Contains(id)&&!EarlyOnly.Contains(id)&&HasLink(id,spell));
@@ -178,40 +144,26 @@ public class Coach {
  }
  public string NextSkill(){
    var skills=DB.Skills[R.Hero];
-   var id=Skill(R.Spent);
-   if(id=="special_bonus_attributes"||id==null)return id;
-   int next=Array.IndexOf(skills,id);
-   if(CanLearn(next))return id;
-   int[] need=new int[skills.Length];
-   for(int i=0;i<R.Spent;i++){
-     int k=Array.IndexOf(skills,Skill(i));
-     if(k>=0)need[k]++;
-   }
-   for(int k=0;k<skills.Length;k++)if(need[k]>R.Ranks[k]&&CanLearn(k))return skills[k];
-   foreach(var other in S.skill_order.Skip(R.Spent).Select(x=>x.ability).Concat(skills.Take(3)))
-      if(CanLearn(Array.IndexOf(skills,other)))return other;
-   return R.Spent>=14?"special_bonus_attributes":null;
+   return Strategy.SkillPriority(R).FirstOrDefault(id=>CanLearn(Array.IndexOf(skills,id)))
+       ??(R.Spent>=14?"special_bonus_attributes":null);
  }
  internal void Advance(string id){
+   R.LevelButtons=0;
    int k=Array.IndexOf(DB.Skills[R.Hero],id);if(k>=0)R.Ranks[k]++;
    R.Spent++;
  }
  internal void SetPoints(int points){
-    R.Ranks=new int[7];R.Spent=0;
+    R.LevelButtons=0;R.Ranks=new int[7];R.Spent=0;
     while(R.Spent<points)Advance(NextSkill());
     R.Projected=(1<<DB.Skills[R.Hero].Length)-1;
  }
  internal List<Pick> Plan(){
-   var plan=new List<Pick>();
-   var future=new Coach(R.Clone());
-   for(int i=0;i<S.skill_order.Length;i++){
-     var active=i<R.Spent?this:future;
-     string skill=i<R.Spent?Skill(i):future.NextSkill();
-     string label=i==R.Spent?"Next point":i<R.Spent?"Reference":"Planned";
-     plan.Add(new Pick(skill,0,label+"   ·   "+active.SkillSource(i)));
-     if(i>=R.Spent)future.Advance(skill);
-   }
-   return plan;
+   string next=NextSkill();
+   return Strategy.SkillPriority(R).Select(id=>{
+     int k=Array.IndexOf(DB.Skills[R.Hero],id);
+     string rank=((R.Projected&(1<<k))!=0?"Estimated rank ":"Rank ")+R.Ranks[k];
+     return new Pick(id,0,(id==next?"Next point   ·   ":"")+rank);
+   }).ToList();
  }
  public List<Pick> Relics(){
     var plan=new BuildPlan(R);

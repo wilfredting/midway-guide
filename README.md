@@ -35,7 +35,7 @@ powershell.exe -NoProfile -File .\Source\build.ps1 -Developer
 
 The command compiles a developer executable under `build\` and runs the offline strategy checks. It requires no API key or private captures. See `build\report.txt` for the results.
 
-Release builds also verify 41 private reference screenshots against the committed hashes and run the full recognition suite. The original screenshots may include player names or chat and are excluded from the repository. See [release checks](START%20HERE.md#screenshot-regression-tests).
+The [public test fixtures](Source/Fixtures) contain only the Lina ability bar and the Courier achievement tooltip. With Dota 2 and English OCR installed, run the developer executable with `--test --screen-regions .\Source\Fixtures` from the repository root to check both. The normal release build runs these checks and verifies 41 private screenshots against the committed hashes. Full screenshots can contain player names or chat and stay outside version control. See [release checks](START%20HERE.md#screenshot-regression-tests).
 
 For maintainers, [GuideVersion.cs](Source/GuideVersion.cs) defines the version. Run `powershell.exe -NoProfile -File .\Source\package.ps1` with the full test fixtures available. Upload the three files in `Release\vX.Y.Z\` to a stable GitHub release tagged `vX.Y.Z`. Keep the executable name unchanged so the updater can identify it. Publish only after the uploads finish.
 

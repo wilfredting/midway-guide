@@ -12,7 +12,7 @@ public partial class Vision {
  void ClearHistory(){
    ResetShopAdvice();recentRoster=null;walletMatched=false;
    earlier.Clear();priorIcons=null;seenInventory=null;priorRelics.Clear();seenRelics=null;priorAuras=null;
-   previousHearts=null;observedStage=0;lastSockets=null;wins=0;prevVictory="";
+   previousHearts=null;previousCourier=null;observedStage=0;lastSockets=null;wins=0;prevVictory="";
    lastHero="";seenHero=0;pinned=postPick=false;
  }
  static string HeroName(string value){
@@ -104,7 +104,7 @@ public partial class Vision {
      if(who!=null&&who!=Local.Hero){
        a.Mode="Waiting for "+DB.Name(Local.Hero)+" HUD";return false;
      }
-     if(who==Local.Hero&&!known){Follow(r,who);a.Unlocked.Add(who);}
+     if(who==Local.Hero&&!known)Follow(r,who);
    }
    if(who!=null&&(!known||who!=r.Hero)){
       // Never transfer an inspected ally's loadout into the player's build.
@@ -115,7 +115,6 @@ public partial class Vision {
       seenHero=lastHero==who?seenHero+1:1;lastHero=who;
       if(seenHero<2&&!singlePreview){a.Mode="Checking "+DB.Name(who);return false;}
       Follow(r,who);
-      if(!replay)a.Unlocked.Add(who);
    }else{lastHero="";seenHero=0;}
    if(!known){a.Mode="Waiting for your hero · set it in Run guide";return false;}
    identified=who==r.Hero;
