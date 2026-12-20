@@ -389,10 +389,13 @@ public partial class Vision {
        if(skill!=null&&upgrade.Id==skill&&Coach.AugmentRank(r,skill)==0)pin.Release="Skill rank unconfirmed";
        else pin.Release=ReviewPin(pin,r);
        if(price>r.Gold||pin.Pinned)routes.Add(pin);
-       if(price<=r.Gold&&pin.Release==null)
-           options.Add(new Offer(upgrade,price,boost.Icon){
-              RoutineBoost=host==null&&(!Standalone(r,upgrade,panel)||r.FinalShop&&premium==null)
-          });
+       if(price<=r.Gold&&pin.Release==null){
+           bool routine=host==null&&(!Standalone(r,upgrade,panel)||r.FinalShop&&premium==null);
+           string grade=routine&&skill!=null&&upgrade.Id==skill&&plan.AttackSkill(skill)&&
+              held.Any(k=>!SocketRules.Reserved(k))?LateAttackGrade(coach,upgrade,price,panel,boss):null;
+           if(grade!=null)upgrade.Why=grade+" · attack build"+(loss==null?"":" · "+loss.Label);
+           options.Add(new Offer(upgrade,price,boost.Icon){RoutineBoost=routine&&grade==null});
+       }
      }
    }
    var life=scan.Life;

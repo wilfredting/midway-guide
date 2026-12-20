@@ -128,6 +128,17 @@ public partial class Vision {
    if(pick.Source!=null&&new BuildPlan(r).Matches(pick.Source)&&pick.Score>=.34)return true;
    return pick.Score>=.23&&ExtraCharge(details);
  }
+ // During Stage 3 a strong roll for a primary attack skill can justify
+ // spare gold without a linked souvenir. This never relaxes pin criteria.
+ static string LateAttackGrade(Coach coach,Pick pick,int price,List<Readout> details,FinalBoss boss){
+   var r=coach.R;
+   if(r.Stage<9||r.FinalShop||pick.Score<.23||Coach.AugmentRank(r,pick.Id)==0)return null;
+   if(BuildPlan.Delay(r,r.Gold,price)!=null||r.Gold-price<r.Budget.Life+(boss.HasEuls?0:boss.Estimate))return null;
+   string rarity=Rarity(details);
+   if(rarity!="rare"&&rarity!="legendary")return null;
+   string grade=Grade(coach,new AugmentCard{Lines=details,Rarity=rarity});
+   return grade=="S"||grade=="A"?grade:null;
+ }
  internal static Pick SkillOffer(Coach coach,string skill,List<Readout> details,string premium,string exact=null){
    var r=coach.R;
    int rank=Coach.AugmentRank(r,skill);

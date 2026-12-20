@@ -98,6 +98,28 @@ public static partial class Program {
     expect(pick.Title=="SAVE"&&pick.PlanCost==2000&&pick.BuildId==boots,"Fluffy Hat · "+pick.Title+" / "+pick.Why);
     run.Gold=2000;
     expect(Decide(run,shop).ItemId==boots,"Buy the completed boots once affordable");
+    var late=run.Clone();
+    late.Stage=9;late.Gold=5365;late.Spent=17;late.Ranks=new[]{4,4,4,2,0,0,0};
+    late.Owned=new List<string>{boots,crit,"item_dragon_lance","item_satanic"};
+    late.AddRelic("mark");
+    var shred=Quote("Lil' Shredder",1600,"LIL' SHREDDER","BASE DAMAGE PER SHOT: +40",
+       "ATTACK DAMAGE: +8%","RARE","ATTACK SPEED: -15");
+    var lateShop=new Vision.ShopScan{Augment=shred};
+    var array=Quote("item_specialists_array",3350);
+    array.Parts.Add(Quote("item_blade_of_alacrity",1000,"STRENGTH: -6","ELDRITCH"));
+    array.Parts.Add(Quote("item_broadsword",1800,"FIRESNAP COOKIE","IMPACT RADIUS: +135","RARE"));
+    lateShop.Recipes.Add(array);
+    expect(Decide(late,new Vision.ShopScan{Recipes={array}}).ItemId!=array.Id,
+       "An alternate goal cannot justify 800 extra for Cookie radius");
+    foreach(bool pinned in new[]{false,true}){
+       shred.Pinned=pinned;
+       var scroll=Decide(late,lateShop);
+       expect(scroll.PurchasePrice==1600&&scroll.Why.Contains("Attack speed"),"Late Shredder · "+scroll.Title+" / "+scroll.Why);
+    }
+    late.Gold=4000;
+    expect(Decide(late,lateShop).PurchasePrice==0,"Leave enough for Eul's before buying a discretionary scroll");
+    late.Gold=5365;late.Ranks[2]=0;
+    expect(Decide(late,lateShop).PurchasePrice==0,"Require a confirmed skill for a late scroll");
     run.Stage=10;run.Gold=3157;
     run.Owned=new List<string>{boots,crit,"item_dragon_lance","item_satanic",FinalBoss.Euls};
     var blade=Quote("item_blade_of_alacrity",2200,"SCATTERBLAST","LEVELS: +2","LEGENDARY");
