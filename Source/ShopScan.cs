@@ -36,6 +36,7 @@ public partial class Vision {
     internal int PinCount{get{return UnknownPins+Slots.Count(t=>t.Pinned);}}
     internal bool Visible(Mark m){
        if(m==null||m.Box.IsEmpty)return true;
+       if(m.RollQuote.HasValue)return Footer!=null&&(m.RollQuote.Value==0?FreeRoll!=null:RollPrice==m.RollQuote.Value);
        if(m.ShopPin)return Slots.Any(t=>!t.Conflict&&t.Pin.IntersectsWith(m.Box)&&t.Price>0);
        if(m.PurchasePrice<=0)return true;
        return Slots.Any(t=>!t.Conflict&&!t.Disabled&&t.Price==m.PurchasePrice&&
@@ -197,7 +198,8 @@ public partial class Vision {
    scan.Footer=roll??lines.FirstOrDefault(t=>t.Y>h*.79&&t.Y<h*.855&&Math.Abs(t.X-w/2)<z(201)&&DB.Key(t.Text).Contains("rollshop"));
    if(roll==null&&scan.Footer!=null){
       var prices=lines.Where(l=>Math.Abs(l.Y-scan.Footer.Y)<z(13)&&Math.Abs(l.X-w/2)<z(201)&&DB.Key(l.Text).Contains("rollshop"))
-         .Select(l=>Regex.Match(l.Text,@"^\s*re[\s-]*roll\s+shop\s+(\d{2,4})\s*$",RegexOptions.IgnoreCase))
+         // The circular arrows can be recognized as C' immediately before the label.
+         .Select(l=>Regex.Match(l.Text,@"^\s*(?:c['’]?\s+)?re[\s-]*roll\s+shop\s+(\d{2,4})\s*$",RegexOptions.IgnoreCase))
          .Select(m=>m.Success?ShopAmount(m.Groups[1].Value):-1).Distinct().ToArray();
       if(prices.Length==1&&prices[0]>0)scan.RollPrice=prices[0];
    }

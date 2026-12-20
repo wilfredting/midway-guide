@@ -11,6 +11,8 @@ public class Mark {
  internal RecipePreview Parts;
  internal RecipeDiagram Diagram;
  internal bool Badge,HideSide;
+ internal Mark Alternative;
+ internal int? RollQuote;
  internal string Grade;
  internal List<string> Notes;
  internal string ItemId,BuildId;
@@ -38,6 +40,9 @@ public class Reading {
     var display=new List<Mark>();
     if(Primary!=null&&!Obscured)display.Add(Primary);
     if(collapsed)return display;
+    var option=Primary==null?null:Primary.Alternative;
+    if(option!=null&&Shop!=null&&!Obscured&&Shop.Visible(option)&&
+       (Popup==null||!Popup.Box.IntersectsWith(option.Box)))display.Add(option);
     var notes=PlanBadges.Add(this,display);
     var panel=new Mark(Rectangle.Empty,shortcut?"CTRL + ALT + F6":"RUN GUIDE"){
        Panel=Backstage,HideSide=!ShoppingBreak,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};

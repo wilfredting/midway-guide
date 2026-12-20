@@ -166,7 +166,7 @@ public static partial class Program {
     using(var image=new Bitmap(2560,1440)){
        var eye=new Vision();var r=new Run{Hero="npc_dota_hero_oracle",Stage=12,Lives=1};
        eye.Arm(r.Hero,true);
-       var lines=new List<Readout>{Line("Re-roll Shop 190",1250,1171),Line("1,303",1053,1170),
+       var lines=new List<Readout>{Line("C' Re-roll Shop 190",1250,1171),Line("1,303",1053,1170),
           Line("Crystalys",372,160),Line("TOTAL: 8,200",372,332),
           Line("Yasha",775,160),Line("TOTAL: 8,800",775,332)};
        var plane=new Plane(image);

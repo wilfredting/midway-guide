@@ -46,6 +46,34 @@ public partial class Vision {
     int arrow=Math.Min(roll.Box.Left-z(6),roll.Box.Right-z(171));
     return new Rectangle(arrow-z(10),roll.Y-z(10),z(20),z(20));
  }
+ // Show a choice, never a second instruction or an assumed follow-up spend.
+ // The primary remains the only input to purchase tracking and plan progress.
+ static Mark ShopAlternative(Run r,ShopScan scan,Offer[] ranked,bool six,FinalBoss boss,Func<int,int> z){
+    var first=ranked[0];
+    var budget=r.Budget;
+    if(first.Pick.Id=="Extra life"&&(r.NeedsTeamLife||r.Lives<=1))return null;
+    bool openSlot=!six&&r.Owned.Count<6;
+    bool canSearch=r.Stage>=9&&!r.FinalShop&&openSlot&&budget.Stable&&scan.Footer!=null&&
+       scan.PinCount==0&&!r.NeedsTeamLife&&(!boss.Active||boss.HasEuls);
+    bool free=scan.FreeRoll!=null&&r.CanUseFreeRoll;
+    int price=free?0:budget.Price;
+    // Keep enough to afford the primary and a life even if the search fails.
+    bool roll=canSearch&&(free||price>0&&budget.Used<2)&&budget.Spare(first.Cost)>=price;
+    string goal=first.Pick.Goal??first.Toward??first.Pick.Id;
+    var other=ranked.Skip(1).FirstOrDefault(o=>o.Pick.Id!=first.Pick.Id&&o.Equip==null&&
+       !o.Icon.IsEmpty&&!o.Icon.IntersectsWith(first.Icon)&&o.Cost>0&&o.Pick.Score>=(r.FinalShop?.18:.23)&&
+       (o.Pick.Goal??o.Toward??o.Pick.Id)!=goal&&
+       (o.Pick.Id=="Extra life"||BuildPlan.Delay(r,r.Gold,o.Cost)==null));
+    if(roll&&(first.Pick.Id==FinalBoss.Wind||other==null)){
+       string cost=free?"Free":price.ToString("N0")+" gold";
+       return new Mark(RollButton(scan.Footer,z),"ALT · Reroll for gear",cost+" · risk losing "+first.Pick.Label){RollQuote=price};
+    }
+    if(other!=null)return new Mark(other.Icon,"ALT · "+other.Pick.Label,other.Cost.ToString("N0")+" gold · "+other.Pick.Why){
+       ItemId=other.Pick.Id,PurchaseName=other.Pick.Label,PurchasePrice=other.Cost};
+    if(!r.FinalShop&&!FinalBoss.IsEscape(first.Pick.Id)&&scan.PinCount==0)
+       return new Mark(Rectangle.Empty,"ALT · Save",r.Gold.ToString("N0")+" gold · wait for the next shop");
+    return null;
+ }
  static Mark PaidSearch(Run r,ShopScan scan,Dictionary<string,Pick> stock,FinalBoss boss,bool six,Func<int,int> z){
     var b=r.Budget;
     if(!b.Stable||b.Price<=0||b.Used>=2||r.Lives<1||six||scan.Footer==null||

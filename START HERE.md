@@ -1,6 +1,6 @@
-# Midway Guide 4.2.0
+# Midway Guide 4.2.1
 
-Open **Midway Guide 4.2.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.2.1.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -11,6 +11,8 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 **Run guide** opens on **Plan**. It shows the next decision, the reason, team needs, gold reserves, next boss and intended final gear. Change the hero, round, items or souvenirs to compare plans. Estimates use local list prices and known parts. A purchase needs a readable offer and wallet. Every hero aims for Eul’s before the Grand Finale, ideally upgraded to Wind Waker. Your ally’s escape cannot cover you.
 
 **Shopping breaks** — The side panel appears in the shop and between rounds at Backstage. It disappears when play resumes, including when you open a socket or augment dialog in a fight. Skill cues still work. **Ctrl + Alt + F6** hides or restores the extra information during breaks. The Plan page has the same control. Your next action stays visible.
+
+**Shop alternatives** — Mint marks the first choice. Purple **ALT** shows a separate option, such as a different purchase or saving your gold. Choose one and let the guide read the shop again. In Stage 3 with an open slot, the guide can suggest a reroll if you can still cover the primary purchase and life reserve. Rerolling may remove the offer. The guide suppresses uncertain or unsafe alternatives.
 
 **Read the shop** — Green marks the next action. Gold stars identify four core goals, including the Eul’s to Wind Waker slot. Every missing part of those recipes inherits its star. Blue outlines identify the other goals and up to two alternatives. The first six icons show the intended equipment and the last two are alternatives. A star alone never means pin. For Napalm Array on Gyrocopter, a 300-gold gap on an ordinary Daedalus is a reason to save.
 
@@ -172,7 +174,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.2.0.exe** after the tests pass. The release report in `Guide data/4.2.0-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.2.1.exe** after the tests pass. The release report in `Guide data/4.2.1-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

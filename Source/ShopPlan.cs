@@ -213,12 +213,13 @@ public partial class Vision {
    // useful gear now, or a nearly affordable recipe already in progress.
    if(!r.FinalShop||options.Any(o=>!o.RoutineBoost&&o.Pick.Score>=.23))
       options.RemoveAll(o=>o.RoutineBoost);
-   var ready=options.OrderByDescending(o=>o.Pick.Id=="Extra life"&&r.Lives==0?5:
+   var ranked=options.OrderByDescending(o=>o.Pick.Id=="Extra life"&&r.Lives==0?5:
        boss.Active&&o.Pick.Id==FinalBoss.Wind?4:boss.Active&&o.Pick.Id==FinalBoss.Euls?3:
        o.Pick.Id=="Extra life"&&r.NeedsTeamLife?2:
        o.Pick.Goal!=null&&o.Pick.Score>=(r.FinalShop?.18:r.Lives==1&&r.Stage>=9?.50:.23)?2:
        o.Finishes&&r.FinalShop&&o.Pick.Score>=.23?1:0)
-       .ThenByDescending(o=>o.Pick.Score).FirstOrDefault();
+       .ThenByDescending(o=>o.Pick.Score).ToArray();
+   var ready=ranked.FirstOrDefault();
    // A small, verified shortfall is cheaper than rebuilding the wallet.
    // A component that advances this same recipe is still worth buying.
    var goal=routes.Where(p=>p.Release==null&&!p.Side&&p.Cost>r.Gold&&
@@ -248,6 +249,13 @@ public partial class Vision {
    if(buy)a.Marks.Add(new Mark(ready.Icon,"BUY · "+ready.Pick.Label,ready.Cost.ToString("N0")+" gold · "+ready.Pick.Why){
       ItemId=ready.Pick.Id,BuildId=ready.Pick.Goal??ready.Toward??ready.Pick.Id,
       PurchaseName=ready.Pick.Label,PurchasePrice=ready.Cost});
+   if(buy&&r.Lives>0&&a.Primary!=null&&ready.Equip==null){
+      var alternative=ShopAlternative(r,scan,ranked,six,boss,z);
+      if(alternative!=null){
+         alternative.Tint=Ink.C("D6A6FF");
+         a.Primary.Alternative=alternative;
+      }
+   }
 
    if(buy&&ready.Equip!=null)a.Marks.Add(ready.Equip);
    var ordered=routes.Where(p=>p.Release==null&&p.Cost>r.Gold)

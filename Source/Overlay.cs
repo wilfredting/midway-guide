@@ -84,7 +84,7 @@ public static partial class Ink {
         }
         continue;
       }
-      if(b.IsEmpty&&(m.Title=="SAVE"||m.Title=="DONE"))cy=view.Height*.833f;
+      if(b.IsEmpty&&(m.Title=="SAVE"||m.Title=="DONE"||m.Title=="ALT · Save"))cy=view.Height*.833f;
       // Adjacent shop pushpins are about 302 pixels apart at 1080p.
       float wide=Math.Min((m.ShopPin?282:380)*s,Math.Max(180*s,Math.Max(g.MeasureString(m.Title,Face(16*s,true)).Width,g.MeasureString(m.Why,Face(14*s)).Width)+30*s));
       float ht=(m.Why==""?32:54)*s;

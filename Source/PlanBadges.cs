@@ -12,6 +12,7 @@ internal static class PlanBadges {
     Action<string,Rectangle,bool> badge=(id,box,star)=>{
        if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
        if(!star&&!read.Obscured&&read.Primary!=null&&read.Primary.Box.IntersectsWith(box))return;
+       if(!star&&marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(box)))return;
        marks.Add(new Mark(box,"",gold:star){Badge=true,ItemId=id});
     };
     Action<string,Rectangle,bool> relic=(id,box,paid)=>{

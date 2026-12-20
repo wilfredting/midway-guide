@@ -120,6 +120,31 @@ public static partial class Program {
     expect(Decide(late,lateShop).PurchasePrice==0,"Leave enough for Eul's before buying a discretionary scroll");
     late.Gold=5365;late.Ranks[2]=0;
     expect(Decide(late,lateShop).PurchasePrice==0,"Require a confirmed skill for a late scroll");
+    var wind=late.Clone();wind.Stage=11;wind.Lives=1;wind.Gold=6740;wind.Owned.Add(FinalBoss.Euls);
+    var windShop=new Vision.ShopScan{Footer=Line("C' Re-roll Shop 190",1254,1177),RollPrice=190};
+    windShop.Recipes.Add(Quote(FinalBoss.Wind,5000));
+    Func<Reading> decideWind=()=>{
+       var a=new Reading{State=wind,Backstage=new Coach(wind).Forecast(),ShoppingBreak=true};
+       new Vision(true).Grid(a,windShop,1440,new Coach(wind),new List<Found>(),n=>n);
+       return a;
+    };
+    expect(decideWind().Primary.Alternative==null,"Wait for a stable reroll price");
+    var both=decideWind();var alt=both.Primary.Alternative;
+    expect(both.Primary.ItemId==FinalBoss.Wind&&alt!=null&&alt.RollQuote==190&&alt.Why.Contains("Wind Waker")&&
+       !alt.Tint.IsEmpty&&alt.Tint!=Ink.Mint&&both.Display(false,true).Contains(alt)&&both.Display(true,true).Single()==both.Primary,
+       "Give an optional, distinct reroll while keeping the Wind Waker recommendation");
+    windShop.RollPrice=200;
+    expect(!both.Display(false,true).Contains(alt),"Do not paint a stale alternative");
+    wind.Gold=5900;decideWind();
+    expect(decideWind().Primary.Alternative==null,"Do not spend the life reserve on another roll");
+    wind.Gold=6740;wind.Owned.Add("item_monkey_king_bar");decideWind();
+    expect(decideWind().Primary.Alternative==null,"A sixth slot is already occupied");
+    wind.Owned.Remove("item_monkey_king_bar");
+    windShop.Hearts=1;windShop.RollPrice=-1;windShop.Footer=null;
+    windShop.Life=Quote("Extra life",800);
+    windShop.Life.Icon=new Rectangle(980,760,55,40);
+    var life=decideWind().Primary.Alternative;
+    expect(life!=null&&life.PurchasePrice==800&&life.ItemId=="Extra life","Second safe purchase when the roll price is unknown");
     run.Stage=10;run.Gold=3157;
     run.Owned=new List<string>{boots,crit,"item_dragon_lance","item_satanic",FinalBoss.Euls};
     var blade=Quote("item_blade_of_alacrity",2200,"SCATTERBLAST","LEVELS: +2","LEGENDARY");

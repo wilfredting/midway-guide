@@ -1,6 +1,6 @@
-# Vision in Midway Guide 4.2.0
+# Vision in Midway Guide 4.2.1
 
-Open **Midway Guide 4.2.0.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
+Open **Midway Guide 4.2.1.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
 
 ## The final boss
 
