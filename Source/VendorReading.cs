@@ -12,6 +12,11 @@ public partial class Vision {
     {"asmodeal","lifebroker"},{"shifty","augmentsmith"},{"smitty","augmenttuner"},
     {"recycleseus","scrappy"},{"ditto","ditto"},{"crumpy","souvenirdealer"},{"pogo","scrolldealer"}
  };
+ // The flame overlaps Asmodeal's name and subtitle. The life trade is
+ // unique to this dialog and remains legible while the heading animates.
+ internal static bool LifeTrade(string text){
+    return Regex.IsMatch(text,@"\b(?:trade|lose)\s+(?:[1il]|one)\s+max\s+life\b|\bfaustian flea market\b",RegexOptions.IgnoreCase);
+ }
  static List<Readout> VendorTitles(List<Readout> panel,string group,Func<int,int> z){
     // The old highlight above a card can repeat its exact title. Restrict the
     // search to the card headings, then join adjacent lines in the same column.
@@ -34,10 +39,14 @@ public partial class Vision {
  static void ObserveCards(VisionFacts facts,Plane screen,List<Readout> labels,Func<int,int> z,bool reward){
     var panel=labels.Where(l=>l.X>screen.W*.19&&l.X<screen.W*.89&&l.Y>z(220)&&l.Y<z(730)).ToList();
     var vendor=panel.FirstOrDefault(l=>l.X<screen.W*.52&&l.Y<z(400)&&VendorNames.ContainsKey(DB.Key(l.Text)));
-    if(vendor==null&&!reward)return;
-    var group=vendor==null?null:VendorNames[DB.Key(vendor.Text)];
-    facts.Screen=vendor==null?"Reward":"Vendor";
+    var trade=vendor==null?panel.FirstOrDefault(l=>LifeTrade(l.Text)):null;
+    if(vendor==null&&trade==null&&Find(panel,"Leave")!=null)
+       trade=Find(panel,"Hexed Bargain Augment")??Find(panel,"Unwavering Condition");
+    if(vendor==null&&trade==null&&!reward)return;
+    var group=vendor!=null?VendorNames[DB.Key(vendor.Text)]:trade!=null?"lifebroker":null;
+    facts.Screen=group==null?"Reward":"Vendor";
     if(vendor!=null)facts.Put("Vendor",vendor.Text,vendor.Box,"Dialog heading");
+    else if(trade!=null)facts.Put("Vendor","Asmodeal",trade.Box,"Maximum life trade");
     var titles=VendorTitles(panel,group,z);
     var names=DB.NPC.Where(p=>group!=null&&p.Key.StartsWith(group+".")).Select(p=>p.Value);
     if(reward)names=names.Concat(DB.Names.Where(p=>p.Key.StartsWith(RelicPrefix)).Select(p=>p.Value));
@@ -55,16 +64,17 @@ public partial class Vision {
     var name=panel.Where(l=>l.X<screen.W*.52&&l.Y<z(400)).Select(l=>DB.Key(l.Text)).FirstOrDefault(VendorNames.ContainsKey);
     var group=name==null?null:VendorNames[name];
     var titles=VendorTitles(panel,group,z);
-    if(titles.Count==0)return false;
     var leave=Find(titles,"Leave");
     // The medal row stays fixed even when a wrapped title pushes the text lower.
     Func<Readout,Rectangle> icon=card=>Math.Abs(card.Y-z(457))<=z(24)?
        new Rectangle(card.X-z(28),z(365),z(56),z(56)):card.Box;
-    if(leave!=null&&(group=="lifebroker"||group==null&&panel.Any(l=>Regex.IsMatch(l.Text,
-          @"lose\s+(?:1|one)\s+max\s+life|faustian flea market|unwavering condition",RegexOptions.IgnoreCase)))){
+    var vendor=read.Facts.Get("Vendor");
+    if(group=="lifebroker"||vendor!=null&&vendor.Value=="Asmodeal"){
        string reason=Find(titles,"Unwavering Condition")!=null?"Keep max life · avoid 1,800 HP cap":"Keep your maximum lives";
-       read.Mode="Asmodeal";read.Marks.Add(new Mark(icon(leave),"LEAVE",reason));return true;
+       read.ShoppingBreak=true;
+       read.Mode="Asmodeal";read.Marks.Add(new Mark(leave==null?Rectangle.Empty:icon(leave),"LEAVE",reason));return true;
     }
+    if(titles.Count==0)return false;
     if(group==null){
        // "Take the Gold" is shared by five NPCs. A shared label alone
        // cannot establish which hero-specific recommendation to use.
@@ -76,7 +86,9 @@ public partial class Vision {
     var vendors=coach.Vendors().Where(p=>p.Id!="augmentsmith.fill"&&p.Id.StartsWith(group+".")).ToList();
     var choices=Locate(vendors,titles,p=>p.Label);
     if(choices.Count==0)return false;
-    var best=vendors.First(p=>choices.ContainsKey(p.Id));var cardTitle=choices[best.Id];
+    var visible=vendors.Where(p=>choices.ContainsKey(p.Id)).ToList();
+    var best=visible[0];var cardTitle=choices[best.Id];
+    read.Facts.Screen="Vendor";
     read.Mode="Vendor";
     if(best.Id=="ditto.duplicate"){
        // Ditto prints one price without sale arrows. Its wider font is
@@ -94,7 +106,15 @@ public partial class Vision {
           read.Marks.Add(new Mark(leave==null?Rectangle.Empty:icon(leave),"LEAVE","Need "+(cost-gold).ToString("N0")+" more gold"));return true;
        }
     }
-    read.Marks.Add(new Mark(icon(cardTitle),best.Label,best.Why));return true;
+    var main=new Mark(icon(cardTitle),best.Label,best.Why);
+    var alt=coach.HistoricalAlternative(visible);
+    if(alt!=null){
+       var box=icon(choices[alt.Id]);
+       if(!box.IntersectsWith(main.Box))
+          main.Alternative=new Mark(box,"ALT · "+alt.Label,"Tier 4+ · "+(alt.Dialog.wr.Value*100).ToString("0.0")+
+             "% wins · "+alt.Dialog.picked.ToString("N0")+" picks"){Tint=Ink.C("D6A6FF")};
+    }
+    read.Marks.Add(main);return true;
  }
 }
 public static partial class Program {

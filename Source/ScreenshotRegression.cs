@@ -12,12 +12,15 @@ public static partial class Program {
  // supply the screen labels that were outside the saved region.
  static void CheckPublicScreens(string root,Action<string> log){
     using(var frame=new Bitmap(2560,1440)){
-       Action<string,int,int> place=(name,x,y)=>{
+       Action<string,int,int> add=(name,x,y)=>{
           using(var g=Graphics.FromImage(frame))
           using(var region=new Bitmap(Path.Combine(root,name+".png"))){
-             g.Clear(Color.Black);
              g.DrawImageUnscaled(region,x,y);
           }
+       };
+       Action<string,int,int> place=(name,x,y)=>{
+          using(var g=Graphics.FromImage(frame))g.Clear(Color.Black);
+          add(name,x,y);
        };
        place("lina-level",1040,1196);
        var run=new Run{Hero="npc_dota_hero_lina"};
@@ -35,13 +38,141 @@ public static partial class Program {
        lines.Add(Line("Spend points to unlock upgrades",974,250));
        var screen=new Plane(frame);
        eye=new Vision();
-       Check(eye.Evaluate(lines,screen,run,profile).CourierClears==null,"Wait for repeat Courier scan");
+       var expected="legion_commander lina mars oracle sniper windrunner".Split(' ').Select(s=>"npc_dota_hero_"+s).ToArray();
+       // Same total as the tooltip, but one incorrect checkmark.
+       profile.Clears=expected.Take(5).Concat(new[]{"npc_dota_hero_axe"}).ToList();
+       profile.Owned.Add("npc_dota_hero_axe");
+       var owned=profile.Owned.ToArray();
+       var first=eye.Evaluate(lines,screen,run,profile);
+       Check(first.CourierClears==null&&!profile.ApplyProgress(first),"Wait for repeat Courier scan");
        var board=eye.ForFrame().Evaluate(lines,screen,run.Clone(),profile);
-       var expected="legion_commander lina mars oracle sniper windrunner".Split(' ').Select(s=>"npc_dota_hero_"+s);
        Check(board.CourierClears!=null&&board.CourierClears.SequenceEqual(expected)&&board.Unlocked.Count==0,
           "Courier screenshot · six clears without draft unlocks");
+       Check(profile.ApplyProgress(board)&&profile.Clears.SequenceEqual(expected)&&profile.Owned.SequenceEqual(owned),
+          "Replace Axe with Windranger in Courier even when the total stays at six");
+       Check(!profile.ApplyProgress(board),"Matching Courier progress should not trigger another save");
        log("Public screenshot regions · Lina level button and Courier progress");
+       place("asmodeal",800,438);
+       lines=new Reader().Scan(frame);
+       lines.Add(Line("Lina",773,1218));
+       screen=new Plane(frame);
+       eye=new Vision(true);eye.Arm(run.Hero);
+       for(int i=0;i<3;i++){
+          var trade=eye.Evaluate(lines,screen,run.Clone(),profile);
+          Check(trade.Mode=="Asmodeal"&&trade.Primary.Title=="LEAVE"&&trade.Primary.Box.Contains(1664,524)&&
+             trade.Display(false,true).Any(m=>m.Panel!=null&&!m.HideSide),"Stable life trade despite obscured vendor and Backstage headings");
+          lines.RemoveAll(t=>t.Text.IndexOf("deal",StringComparison.OrdinalIgnoreCase)>=0);
+       }
+       log("Asmodeal · repeated life trade with obscured headings");
+       place("asmodeal-bargain",800,438);
+       lines=new Reader().Scan(frame);
+       lines.Add(Line("Legion Commander",773,1218));
+       screen=new Plane(frame);
+       var legion=new Run{Hero="npc_dota_hero_legion_commander",Stage=3,Lives=2};
+       eye=new Vision(true);eye.Arm(legion.Hero);
+       for(int i=0;i<3;i++){
+          var trade=eye.Evaluate(lines,screen,legion.Clone(),profile);
+          Check(trade.Mode=="Asmodeal"&&trade.Primary.Title=="LEAVE"&&trade.Primary.Box.Contains(1664,524)&&
+             trade.Primary.Alternative==null&&trade.ShoppingBreak,"Hexed Bargain · keep maximum lives");
+          lines.RemoveAll(t=>Vision.LifeTrade(t.Text)||DB.Key(t.Text)=="asmodeal");
+       }
+       log("Legion Commander · Hexed Bargain with obscured heading and missing trade text");
+       place("victory-title",272,510);
+       add("victory-columns",382,663);
+       CheckResultBoard(frame,log);
+       place("keeno",618,409);
+       lines=new Reader().Scan(frame);
+       lines.Add(Line("Mars",773,1218));
+       screen=new Plane(frame);
+       var mars=new Run{Hero="npc_dota_hero_mars",Lives=2,Stage=13};
+       eye=new Vision(true);eye.Arm(mars.Hero);
+       var cards=eye.Evaluate(lines,screen,mars.Clone(),profile);
+       Check(cards.Primary!=null&&cards.Primary.Box.Contains(1494,523)&&cards.Primary.Alternative!=null&&
+          cards.Primary.Alternative.Box.Contains(1151,523),"Keeno · both picks land on printed cards");
+       mars.AddRelic("boomstick");mars.ObserveRanks(new[]{4,4,4,3});
+       cards=eye.Evaluate(lines,screen,mars,profile);
+       Check(cards.Primary.Box.Contains(1151,523)&&cards.Primary.Alternative==null,
+          "Keeno · the same offers adapt to confirmed ability investment");
+       log("Keeno · visible cards with and without a matching build");
+       place("lina-inventory",1460,1240);
+       lines=new List<Readout>{Line("Lina",773,1218),Line("Get Backstage",60,273)};
+       screen=new Plane(frame);
+       var hero=new Run{Hero=run.Hero,Stage=7,Lives=2};
+       hero.AddRelic("splintered_bolt");
+       eye=new Vision();eye.Arm(hero.Hero);
+       Func<int,int,Reading> hover=(x,y)=>{
+          eye.ShopCursor=new Point(x,y);
+          return eye.Evaluate(lines,screen,hero.Clone(),profile);
+       };
+       var boots=hover(1685,1283);
+       Check(boots.State.Owned.Count==0&&boots.Display(false,true).Last().Diagram.Id=="item_dc_force_boots",
+          "Hover can inspect an item before the inventory confirms ownership");
+       boots=hover(1685,1283);
+       var marks=boots.Display(false,true);
+       Check(marks.Any(m=>m.Badge&&m.Gold&&m.Box.Contains(1685,1283))&&
+          marks.Last().HideSide&&marks.Last().Diagram.Id=="item_dc_force_boots"&&marks.Last().Diagram.Paths.Count>0,
+          "Show a star on core Force Boots without opening the shop");
+       Check(!boots.Display(true,true).Any(m=>m.Badge||m.Diagram!=null),"Hidden plan also hides inventory recipes");
+       var pack=hover(1510,1415).Display(false,true);
+       Check(pack.Any(m=>m.Diagram!=null&&m.Diagram.Id=="item_vitality_booster"&&m.Diagram.Paths.Count>1),
+          "Hover the backpack for all eligible build paths");
+       Check(!hover(1599,1405).Display(false,true).Any(m=>m.Badge||m.Diagram!=null),"An empty slot dismisses the recipe");
+       lines.Add(Line("Backstage",1180,30));
+       Check(hover(1685,1283).Display(false,true).Any(m=>m.Diagram!=null&&!m.HideSide),"Keep the plan visible at a break");
+       log("Inventory hover · active slots, backpack, empty slot, plan toggle and Backstage");
+       place("laguna-offer",445,145);
+       add("lina-five-slots",1020,1242);
+       lines=new Reader().Scan(frame);
+       lines.AddRange(new[]{Line("Lina",773,1218),Line("Re-roll Shop 190",1250,1171),Line("4,272",1053,1170)});
+       hero.Stage=10;
+       eye=new Vision(true);eye.Arm(hero.Hero);
+       screen=new Plane(frame);
+       eye.Evaluate(lines,screen,hero,profile);
+       var shop=eye.Evaluate(lines,screen,hero,profile);
+       Check(shop.State.Ranks[3]==4&&shop.Primary!=null&&shop.Primary.PurchaseName=="Laguna Blade"&&
+          shop.Primary.PurchasePrice==1600&&shop.Primary.Why.Contains("Intelligence")&&shop.Display(false,true).Any(m=>m.Grade=="A"&&m.Gold),
+          "Five-slot Lina · rank four Laguna Blade, standalone Rare and 1,600 gold · "+shop.Summary);
+       var other=new Vision.AugmentCard{Rarity="rare",Lines=new List<Readout>{
+          Line("Laguna Blade",1731,220),Line("Cast range: +200",1731,252)}};
+       Check(!Vision.IsAugmentTarget(other,shop.Backstage),"A different effect for the same skill gets no target star");
+       log("Lina · five-slot HUD and Laguna Blade cooldown and mana cost offer");
     }
+ }
+
+ static void CheckResultBoard(Bitmap frame,Action<string> log){
+    var lines=new Reader().Scan(frame);
+    var screen=new Plane(frame);
+    var profile=new Profile();
+    var owned=profile.Owned.ToArray();
+    var eye=new Vision();
+    var run=new Run{Diff=4};
+    Func<Reading> scan=()=>{eye=eye.ForFrame();return eye.Evaluate(lines,screen,run.Clone(),profile);};
+    Check(scan().Clear==null,"One victory image is insufficient");
+    var result=scan();
+    Check(result.Clear=="npc_dota_hero_legion_commander"&&result.State.Diff==5&&result.Balance<0&&
+       profile.ApplyProgress(result)&&!profile.ApplyProgress(scan())&&profile.Clears.Count==2&&
+       profile.Owned.SequenceEqual(owned),"Credit the highlighted hero once without crediting teammates · "+result.Mode);
+    eye=new Vision(true);
+    Check(scan().Clear==null&&scan().Clear==null,"No replay credit");
+    eye=new Vision();eye.Arm(DB.Sniper);
+    Check(scan().Clear==null&&scan().Clear==null,"No credit on a conflicting local hero");
+    eye=new Vision();
+    lines.RemoveAll(l=>l.X<900&&l.Y>510&&l.Y<620);
+    var title=Line("Defeat",370,548);var badge=Line("Puppet King",672,577);
+    lines.Add(title);lines.Add(badge);
+    Check(scan().Clear==null&&scan().Clear==null,"No credit on defeat");
+    title.Text="Victory";badge.Text="Harlequin";
+    lines.Add(Line("Insanity",1820,620));
+    Check(scan().Clear==null&&scan().Clear==null,"A player name cannot raise the difficulty");
+    badge.Text="Insanity";
+    lines.RemoveAll(l=>l.X>950&&l.Y>580&&l.Y<620);
+    var roster=DB.Heroes.ToArray();
+    for(int i=0;i<roster.Length;i++){
+       lines.RemoveAll(l=>l.X>950&&l.Y>580&&l.Y<620);
+       for(int k=0;k<4;k++)lines.Add(Line(DB.Name(roster[(i+k)%roster.Length]),1046+380*k,587));
+       Check(scan().Clear==null&&scan().Clear==roster[(i+2)%roster.Length],"Match only the highlighted hero · "+i);
+    }
+    log("Victory · qualifying badge and highlighted column across 31 heroes, conflicting identity, replay and defeat");
  }
 
  // Keep the reference list in the tested binary, but keep player screenshots

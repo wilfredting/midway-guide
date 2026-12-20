@@ -55,14 +55,12 @@ public sealed class RunPlan {
        if(evidence.Key)KeySouvenirs.Add(pick.Id);
        if(Wishlist.Contains(pick.Id))WishlistRates[pick.Id]=evidence.Overall;
     }
-    AugmentTargets=c.Augments().Where(p=>Coach.AugmentSkill(p.Id,r.Hero)!=null||p.Id.StartsWith("relic_")||
-       p.Id.StartsWith("item_")||p.Id.StartsWith("support_"))
-       .OrderBy(p=>plan.Secondary(Coach.AugmentSkill(p.Id,r.Hero))).Take(8).Select(p=>p.Id).ToArray();
+    AugmentTargets=c.AugmentTargets(plan);
     Direction=plan.Direction;Reason=plan.Reason;Boss=plan.NextBoss;Escape=escape.Summary;
     NextSkill=DB.Name(c.NextSkill());
     var goals=items.Where(p=>p.Score>=.23&&p.Id==p.Goal&&!FinalBoss.IsEscape(p.Id)&&!r.AvoidDuplicate(p.Id)).ToList();
     BuildGoals=new[]{note==null?null:note.BuildId,escape.Active?escape.Target:null}
-       .Concat(goals.Select(p=>p.Id)).Concat(Loadout.EndgameItems).Concat(Loadout.Alternates).Concat(new[]{escape.Target,FinalBoss.Wind})
+       .Concat(goals.Select(p=>p.Id)).Concat(Loadout.ShoppingItems).Concat(Loadout.Alternates)
        .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&!plan.Excludes(id))
        .Distinct().ToArray();
     var next=new List<string>();

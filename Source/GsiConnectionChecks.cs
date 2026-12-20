@@ -69,8 +69,51 @@ public static partial class Program {
        again.Start();
        Check(again.Enabled&&again.Latest()==null&&again.Status=="Waiting for Dota","Resume existing GSI configuration "+again.Status);
        Check(GsiRequest(port,"POST",body).Contains("200")&&again.Latest()!=null,"GSI receives data after restart");
+       again.Maintain(DateTime.UtcNow.AddMinutes(1));
+       Check(File.ReadAllText(file)==original,"A healthy listener keeps its configuration");
+     }
+     var busy=new TcpListener(IPAddress.Loopback,port);
+     busy.ExclusiveAddressUse=true;
+     try{
+       busy.Start();
+       using(var transient=new GsiConnection(root)){
+          transient.Start();
+          Check(transient.Status=="Port busy","Recognize a busy port");
+          busy.Stop();
+          transient.Maintain(DateTime.UtcNow.AddMinutes(1));
+          Check(File.ReadAllText(file)==original&&GsiRequest(port,"POST",body).Contains("200"),
+             "Reclaim the original port without a Dota restart");
+       }
+       busy.Start();
+       using(var changed=new GsiConnection(root)){
+          changed.Start();
+          File.AppendAllText(file,"// User annotation");
+          changed.Maintain(DateTime.UtcNow.AddMinutes(1));
+          Check(changed.Status=="Config conflict"&&File.ReadAllText(file)==original+"// User annotation",
+             "Cancel automatic repair after a manual edit");
+          File.WriteAllText(file,original);
+       }
+       using(var recover=new GsiConnection(root)){
+          recover.Start();
+          recover.Maintain(DateTime.UtcNow.AddMinutes(1));
+          Check(File.ReadAllText(file)==original,"Retry before moving an occupied port");
+          recover.Maintain(DateTime.UtcNow.AddMinutes(2));
+          string fresh=File.ReadAllText(file);
+          int next=int.Parse(Regex.Match(fresh,@"http://127\.0\.0\.1:(\d+)/").Groups[1].Value);
+          string replacement=Regex.Match(fresh,"\"token\" \"([0-9A-F]{48})\"").Groups[1].Value;
+          Check(next!=port&&replacement.Length==48&&replacement!=token&&recover.Status=="Port changed",
+             "Persistent conflict chooses a free port and fresh token");
+          body=body.Replace(token,replacement);port=next;token=replacement;
+          Check(GsiRequest(port,"POST",body).Contains("200")&&recover.Status=="Connected",
+             "Receive authenticated events after repair");
+       }
+     }finally{busy.Stop();}
+     using(var again=new GsiConnection(root)){
+       again.Start();
+       Check(GsiRequest(port,"POST",body).Contains("200")&&again.Latest()!=null,"Repaired port survives a guide restart");
        again.Disable();
-       Check(!again.Enabled&&again.Latest()==null&&!File.Exists(file),"Disabling clears the connection and its own config");
+       again.Maintain(DateTime.UtcNow.AddMinutes(1));
+       Check(!again.Enabled&&again.Latest()==null&&!File.Exists(file),"Disabling clears the connection and cancels recovery");
        again.Enable();
        Check(again.Enabled&&!File.ReadAllText(file).Contains(token),"Reinstalling generates a fresh token");
        File.AppendAllText(file,"// User annotation");
@@ -81,7 +124,7 @@ public static partial class Program {
        Check(!again.Enabled&&again.Status=="Config conflict"&&File.ReadAllText(file)==edited,
           "Never replace, load or remove a modified config");
      }
-     log("GSI · opt-in, loopback POST, auth, size limits, detached snapshots, expiry, restart and edited config protection");
+     log("GSI · opt-in, loopback POST, auth, limits, expiry, retry, port recovery, restart and edited config protection");
    }finally{
      // Only clean up the named fake config and empty test directories.
      if(File.Exists(file))File.Delete(file);

@@ -7,14 +7,21 @@ namespace Midway {
 // Visible drawbacks belong to individual offers. A rejected offer never changes the run.
 public class Drawback {
  public string Stat;public int Amount;public bool Percent;
+ // Pure Eldritch rolls, ordered by the chart at 22:08 in thewondercow's
+ // Midway analysis. This is a relative order, not a purchase score.
+ static readonly string[] mostHarmfulFirst={
+    "All stats","Strength","Spell amplification","Movement speed","Max health","Item cost",
+    "Attack speed","Agility","Intelligence","Attack damage","Max mana"
+ };
+ internal int HarmRank {get{return Array.IndexOf(mostHarmfulFirst,Stat)+1;}}
  public string Label {get{return (Stat=="Item cost"?"+":"−")+Amount+(Percent?"%":"")+" "+Stat;}}
  static readonly Dictionary<string,string> names=new Dictionary<string,string>{
    {"movementspeed","Movement speed"},{"movespeed","Movement speed"},{"attackspeed","Attack speed"},
    {"damage","Attack damage"},{"attackdamage","Attack damage"},{"baseattackdamage","Attack damage"},
    {"spellamplification","Spell amplification"},{"spellamp","Spell amplification"},
    {"health","Max health"},{"maxhealth","Max health"},{"mana","Max mana"},{"maxmana","Max mana"},
-   {"itemcost","Item cost"},{"shopitemcost","Item cost"},{"strength","Strength"},
-   {"agility","Agility"},{"intelligence","Intelligence"},{"intellect","Intelligence"},{"allstats","All stats"}
+   {"itemcost","Item cost"},{"shopitemcost","Item cost"},{"itemgoldcost","Item cost"},{"strength","Strength"},
+   {"agility","Agility"},{"intelligence","Intelligence"},{"intelucence","Intelligence"},{"intellect","Intelligence"},{"allstats","All stats"}
  };
  public static Drawback Parse(string line){
    string value=line.Trim().ToLowerInvariant().Replace('−','-').Replace('–','-').TrimEnd('.','!');

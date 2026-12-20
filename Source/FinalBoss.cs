@@ -7,19 +7,22 @@ namespace Midway {
 // Personal equipment goal, independent of the hero's offensive build.
 internal sealed class FinalBoss {
  internal const string Euls="item_cyclone",Wind="item_wind_waker";
+ internal const int StartStage=9; // 3-1, after two sets of four rounds
  internal static bool IsEscape(string id){return id==Euls||id==Wind;}
+ internal static bool Deferred(string id,int stage){return stage<StartStage&&IsEscape(id);}
  internal readonly bool HasEuls,Done,Active;
  internal readonly string Target;
  internal readonly int Estimate;
  internal FinalBoss(Run r){
     Done=r.Owned.Contains(Wind);
     HasEuls=Done||r.Owned.Contains(Euls);
-    Active=!Done&&r.Stage>=9;
+    Active=!Done&&r.Stage>=StartStage;
     Target=Done?null:HasEuls?Wind:Euls;
     if(!Done)Estimate=Math.Max(0,DB.Cost(Target)-DB.Parts[Target].Where(r.Owned.Contains).Sum(k=>Math.Max(0,DB.Cost(k))));
  }
  internal string Summary {get{
     if(Done)return "Final boss · Wind Waker owned";
+    if(!Active)return HasEuls?"Stage 3 · upgrade Eul's to Wind Waker":"Stage 3 · Eul's → Wind Waker";
     if(HasEuls)return "Final boss · Eul's owned → Wind Waker";
     return "Final boss · Eul's first → Wind Waker";
  }}

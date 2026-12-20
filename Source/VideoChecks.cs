@@ -16,12 +16,34 @@ public static partial class Program {
      var first=read();
      Check(first.Mode=="Vendor"&&first.Marks.Single().Title==DB.Name("tonko.aoe_bonus")&&
          first.Marks.Single().Why.StartsWith("Video "),"Visible video-backed Keeno pick");
+     var alt=first.Primary.Alternative;
+     Check(alt!=null&&alt.Title=="ALT · "+DB.Name("tonko.cooldown_reduction")&&
+        alt.Why.Contains("% wins")&&alt.Why.Contains(" picks")&&alt.Box.Contains(1050,393)&&
+        first.Display(false,true).Contains(alt)&&!first.Display(true,true).Contains(alt),
+        "Keeno · separate Tier 4+ result and its sample on the actual alternative");
+     run.AddRelic("boomstick");
+     run.ObserveRanks(new[]{4,2,1,2});
+     var focused=read();
+     Check(focused.Primary.Title==DB.Name("tonko.cooldown_reduction")&&
+        focused.Primary.Why.Contains("Spear of Mars")&&focused.Primary.Alternative==null,
+        "Confirmed build overrides the default and hides a matching historical pick");
+     run.Relics.Clear();
      lines.RemoveAt(3);
      var second=read();
      Check(second.Mode=="Vendor"&&second.Marks.Single().Why.StartsWith("Tier 4+")&&
          lines.Any(l=>l.Text==second.Marks.Single().Title),"Missing video pick falls back to visible Keeno options");
      lines[0]=Line("Tubby",520,300);lines[2]=Line("Shrink Augment",950,460);
      Check(read().Marks.Single().Title==DB.Name("tubby.gold"),"Take the Gold belongs to the named vendor");
+     var c=new Coach(run);
+     var samples=new List<Pick>{new Pick("a",1,""){Dialog=new Row{wr=.31,picked=500}},
+        new Pick("b",0,""){Dialog=new Row{wr=.43,picked=500}}};
+     Check(c.HistoricalAlternative(samples)==samples[1],"History is independent of the guide score");
+     samples[1].Dialog.picked=3;
+     Check(c.HistoricalAlternative(samples)==null,"No ALT from a tiny sample");
+     samples[1].Dialog=samples[0].Dialog;
+     Check(c.HistoricalAlternative(samples)==null,"No ALT on tied evidence");
+     samples[1].Dialog=null;
+     Check(c.HistoricalAlternative(samples)==null,"No ALT on a trade that cannot be compared");
    }
    log("NPC cards · Keeno video choice, fallback for an absent card, Tubby with a shared gold label");
  }

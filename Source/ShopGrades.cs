@@ -12,11 +12,28 @@ public partial class Vision {
     internal string Rarity;
  }
  static readonly string[] GradesByRarity={"common","uncommon","rare","legendary","eldritch"};
+ internal static bool IsRarity(string text){return GradesByRarity.Contains(DB.Key(text));}
  static string Rarity(List<Readout> details){
     return details.Select(l=>DB.Key(l.Text)).FirstOrDefault(GradesByRarity.Contains);
  }
  static string GenericAugment(List<Readout> details){
     return SocketRules.Generic(string.Concat(details.Select(l=>DB.Key(l.Text))));
+ }
+ // The same ability can introduce several different rolls.
+ // Match the complete printed effect, including modifiers split over rows.
+ internal static bool IsAugmentTarget(AugmentCard card,RunPlan plan){
+    if(card.Rarity=="eldritch")return false;
+    string generic=GenericAugment(card.Lines);
+    if(generic!=null)return plan.AugmentTargets.Contains(generic);
+    var labels=card.Lines.OrderBy(t=>t.Y).Where(t=>Drawback.Parse(t.Text)==null)
+       .Select(t=>DB.Key(t.Text.Split(':','+','−','-')[0]))
+       .Where(k=>k.Any(char.IsLetter)&&!GradesByRarity.Contains(k))
+       .Select(k=>k=="levels"?"level":k).ToArray();
+    string full=string.Concat(labels);
+    return plan.AugmentTargets.Any(id=>{
+       string name=DB.Key(Coach.AugName(id,plan.Hero));
+       return name==full||labels.Contains(name);
+    });
  }
  static bool WorthPremium(Coach coach,List<Readout> details,string rarity){
     if(rarity==null)return false;
@@ -101,9 +118,12 @@ public partial class Vision {
  // Grade the modifier itself. A great roll on an expensive or off-plan
  // host should never override the separate BUY / SAVE / PIN decision.
  internal static string Grade(Coach coach,AugmentCard card){
-    if(card.Rarity=="eldritch")return "D";
-    var r=coach.R;
     var details=card.Lines;
+    if(card.Rarity=="eldritch"){
+       var ranks=details.Select(l=>Drawback.Parse(l.Text)).Where(d=>d!=null).Select(d=>d.HarmRank).Distinct().ToArray();
+       return ranks.Length==1&&ranks[0]>0?"#"+ranks[0]:"?";
+    }
+    var r=coach.R;
     var skill=ShopSkill(r.Hero,details);
     var bonus=SouvenirBonus(r,details);
     var loss=details.Select(l=>Drawback.Parse(l.Text)).FirstOrDefault(t=>t!=null);

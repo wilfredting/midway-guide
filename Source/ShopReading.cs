@@ -104,9 +104,8 @@ public partial class Vision {
       var hover=scan.Recipes.Concat(scan.Singles).Concat(scan.Specials)
          .Concat(scan.Recipes.SelectMany(t=>t.Parts)).Concat(scan.InspectOnly)
          .FirstOrDefault(t=>t.Area.Contains(pt)&&!t.Conflict);
-      var gear=bag.FirstOrDefault(t=>t.Box.Contains(pt));
       a.HoverSlot=hover;
-      a.HoverItem=hover!=null?hover.Id:gear==null?null:gear.Id;
+      if(hover!=null)a.HoverItem=hover.Id;
    }
    if(scan.Popup!=null){
       // In a replay the viewer's cursor and the recorded player's tooltip can disagree.
@@ -148,6 +147,7 @@ public partial class Vision {
    foreach(var recipe in scan.Recipes){
      if(recipe.Conflict)continue;
      int cost=recipe.Price;string id=recipe.Id;var box=recipe.Icon;
+     bool deferred=FinalBoss.Deferred(id,r.Stage);
      // A teammate may cover the finished aura, but its parts can carry
      // individually worthwhile upgrades for our own souvenirs.
      bool covered=r.AvoidDuplicate(id)||(held.Contains(id)||used.Contains(id)&&DB.Parts.ContainsKey(id))&&
@@ -161,7 +161,7 @@ public partial class Vision {
      };
      route.Consolidates=six&&parts.Where(MajorPart).Distinct().Count(k=>bag.Any(b=>b.Id==k))>=2;
      route.PartsReady=parts.Length>0&&parts.GroupBy(k=>k).All(g=>inventory.Count(k=>k==g.Key)>=g.Count());
-     if(cost>0&&(recommended||route.Pinned||route.Consolidates))routes.Add(route);
+     if(!deferred&&cost>0&&(recommended||route.Pinned||route.Consolidates))routes.Add(route);
      var conflict=needs.Conflict(id,inventory);
      if(covered)route.Release=r.AvoidDuplicate(id)?"Ally supplies this aura":"Already built";
      else if(planner.Loadout.OtherBoots(id))route.Release="Keep boots for "+DB.Name(planner.Loadout.Boots);
@@ -175,6 +175,7 @@ public partial class Vision {
      var rows=new List<Offer>();
      foreach(var partRow in recipe.Parts.Where(entry=>!entry.Disabled)){
        string part=partRow.Id;
+       if(FinalBoss.Deferred(part,r.Stage)||deferred&&!onPlan(part))continue;
        Pick basePick;double value=stock.TryGetValue(part,out basePick)?basePick.Score:.17;
        if(recommended&&route.Release==null&&(!committed||onPlan(id)))value=Math.Max(value,parent.Score*.77);
        // A part can serve a different chapter goal from its display column.
@@ -306,7 +307,7 @@ public partial class Vision {
      }
      // Before the final shops, buy clean pieces and let the remaining
      // cursed part come around again. Do not force a finished-item buy.
-     if(route.Release!=null||cost>r.Gold||full&&route.Parts==0||conflict!=null)continue;
+     if(deferred||route.Release!=null||cost>r.Gold||full&&route.Parts==0||conflict!=null)continue;
      Mark swap=null;
      if(six&&!equipped.Any(t=>parts.Contains(t.Id))){
        if(full||!recommended||!improve&&r.FinalShop&&!(boss.Active&&FinalBoss.IsEscape(id)))continue;
@@ -339,6 +340,7 @@ public partial class Vision {
    }
    foreach(var single in scan.Singles.Where(entry=>!entry.Disabled)){
      string id=single.Id;int price=single.Price;
+     if(FinalBoss.Deferred(id,r.Stage))continue;
      Pick item;stock.TryGetValue(id,out item);
      var swap=six&&!full&&boss.Active?EscapeSwap(id,equipped):null;
      var conflict=needs.Conflict(id,inventory);
@@ -442,7 +444,7 @@ public partial class Vision {
    // A personal escape only helps in an active slot. Confirm the
    // backpack item before surfacing a swap, including in the last shop.
    var escape=packed.FirstOrDefault(t=>FinalBoss.IsEscape(t.Id)&&r.Owned.Contains(t.Id));
-   if(r.Stage>=9&&escape!=null&&!equipped.Any(t=>FinalBoss.IsEscape(t.Id))&&
+   if(r.Stage>=FinalBoss.StartStage&&escape!=null&&!equipped.Any(t=>FinalBoss.IsEscape(t.Id))&&
       r.Lives!=0&&!options.Any(o=>o.Pick.Id==FinalBoss.Wind)&&seenInventory!=null&&seenInventory.Complete){
       a.Marks.Add(six?PackPlan(equipped,packed,stock):new Mark(escape.Box,"EQUIP · "+DB.Name(escape.Id),"Move into an active slot for the final boss"){Gear=true});
       return true;

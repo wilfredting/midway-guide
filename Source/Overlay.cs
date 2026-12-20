@@ -48,8 +48,15 @@ public static partial class Ink {
          Rectangle badge=m.Box;badge.Offset(dx,dy);
          if(m.Grade!=null){
             Color tint=m.Grade=="S"?Gold:m.Grade=="A"?Mint:m.Grade=="B"?C("81C8FF"):m.Grade=="D"?Red:Dim;
+            int harm;
+            if(m.Grade.StartsWith("#")&&int.TryParse(m.Grade.Substring(1),out harm))tint=harm<=6?Red:Dim;
+            if(m.Gold){
+               float d=badge.Height;
+               Box(g,badge.Left-d-2*s,badge.Top,d,d,Bg,5*s,Gold,s);
+               Text(g,"★",badge.Left-d-2*s,badge.Top-s,d,d,.78f*d,Gold,true,1,"Segoe UI Symbol");
+            }
             Box(g,badge.X,badge.Y,badge.Width,badge.Height,Bg,5*s,tint,1.25f*s);
-            Text(g,m.Grade,badge.X,badge.Y,badge.Width,badge.Height,badge.Height*(m.Grade.Length>1?.61f:.70f),tint,true,1);
+            Text(g,m.Grade,badge.X,badge.Y,badge.Width,badge.Height,badge.Height*(m.Grade.Length>=3?.50f:m.Grade.Length>1?.61f:.70f),tint,true,1);
             continue;
          }
          if(m.Gold){
@@ -84,14 +91,24 @@ public static partial class Ink {
         }
         continue;
       }
-      if(b.IsEmpty&&(m.Title=="SAVE"||m.Title=="DONE"||m.Title=="ALT · Save"))cy=view.Height*.833f;
       // Adjacent shop pushpins are about 302 pixels apart at 1080p.
       float wide=Math.Min((m.ShopPin?282:380)*s,Math.Max(180*s,Math.Max(g.MeasureString(m.Title,Face(16*s,true)).Width,g.MeasureString(m.Why,Face(14*s)).Width)+30*s));
       float ht=(m.Why==""?32:54)*s;
       float left=Math.Max(4,Math.Min(view.Width-wide-4,cx-wide/2)),top=cy-side/2-ht-(m.Crown?18:9)*s;
-      if(m.Gear){top=view.Height*.737f;left=view.Width/2+24*s;}
-      if(top<5)top=cy+side/2+8*s;
-      if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))top=Math.Max(5,top-ht-18*s);
+      // Keep the crafting row and wallet free of floating messages and
+      // reroll captions. The square still points at the actual control.
+      bool wallet=b.IsEmpty&&(m.Title=="SAVE"||m.Title=="DONE"||m.Title=="ALT · Save");
+      if(wallet||m.RollQuote.HasValue||m.Title=="REROLL"||m.Title=="FREE REROLL"){
+         top=16*s;
+         float gap=Math.Min(view.Width*.14f,198*s);
+         left=Math.Min(view.Width-wide-6*s,view.Width/2+gap);
+         if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))
+            left=Math.Max(6*s,view.Width/2-gap-wide);
+      }else{
+         if(m.Gear){top=view.Height*.737f;left=view.Width/2+24*s;}
+         if(top<5)top=cy+side/2+8*s;
+         if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))top=Math.Max(5,top-ht-18*s);
+      }
       used.Add(new RectangleF(left,top,wide,ht));
       Box(g,left,top,wide,ht,Bg,6*s,color,s);
       Text(g,m.Title,left+6,top+2*s,wide-12,26*s,16*s,color,true,1);
@@ -144,6 +161,7 @@ public partial class Desk:Form {
  bool ReplayTest {get{return liveProfile!=null;}}
  Timer clock=new Timer{Interval=100};
  DateTime next=DateTime.MinValue,stale=DateTime.MinValue;
+ bool vendorFrame;
  bool busy,enabled=true,shortcut,planKey,review,cycleKey;
  string inspected;
  string[] cycleGoals=new string[0];
@@ -223,6 +241,7 @@ public partial class Desk:Form {
  }
  async void TickScreen(){
    if(IsDisposed)return;
+   gameData.Maintain(DateTime.UtcNow);
    string connection=gameData.Status;
    if(Tab==3&&showData&&DateTime.UtcNow>=refreshDataPanel){refreshDataPanel=DateTime.UtcNow.AddSeconds(1);Invalidate();}
    if(dataStatus!=connection){dataStatus=connection;if(connection!="Connected"&&sampleTime==DateTime.MinValue)lastFields="";Invalidate();}
@@ -230,7 +249,10 @@ public partial class Desk:Form {
    var h=GetForegroundWindow();var rect=Located(h);
    if(rect.IsEmpty){SetCycleGoals(null);requestUntil=DateTime.MinValue;}
    if(rect.IsEmpty){if(busy)generation++;eyes.ResetShopAdvice();if(overlay.ShownOnScreen)overlay.Dismiss();DisplayStatus("Waiting for Dota 2");return;}
-   if(DateTime.UtcNow>stale&&overlay.ShownOnScreen)overlay.Dismiss();
+   // A slow OCR pass can outlast the normal expiry on the animated vendor.
+   // The next accepted frame still replaces the advice immediately.
+   if(DateTime.UtcNow>stale&&overlay.ShownOnScreen&&
+      !(busy&&vendorFrame&&DateTime.UtcNow<stale.AddMilliseconds(1000)))overlay.Dismiss();
    if(busy||DateTime.UtcNow<next)return;
    busy=true;
    GameSample sample=null;
@@ -284,6 +306,7 @@ public partial class Desk:Form {
      if(!ReplayTest&&P.ApplyProgress(result)){Save();Invalidate();}
      LastScan=result.Summary;
      SetCycleGoals(result);
+     vendorFrame=result.Facts.Screen=="Vendor";
      overlay.Draw(rect,result.Display(P.HidePlan,planKey,cycleKey,inspected),P);stale=DateTime.UtcNow.AddMilliseconds(820);
      DisplayStatus(result.Mode);
    }catch(Exception ex){

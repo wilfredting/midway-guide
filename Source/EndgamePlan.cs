@@ -6,7 +6,7 @@ namespace Midway {
 // Pick actual end slots before giving credit to any shop ingredients.
 // A second route can be worth noticing without being a seventh active item.
 internal sealed class EndgamePlan {
- internal readonly string[] EndgameItems,Alternates;
+ internal readonly string[] EndgameItems,ShoppingItems,Alternates;
  internal readonly string[] CoreItems,Ranked;
  internal readonly string Change,Reason,Lower;
  internal readonly string Boots;
@@ -100,7 +100,9 @@ internal sealed class EndgamePlan {
           EndgameItems=review.core;Alternates=review.alternatives;
        }
     }
-    CoreItems=EndgameItems.Take(3).Concat(new[]{FinalBoss.Wind}).ToArray();
+    // The final loadout keeps its escape slot even before we shop for it.
+    ShoppingItems=EndgameItems.Where(id=>!FinalBoss.Deferred(id,r.Stage)).ToArray();
+    CoreItems=ShoppingItems.Where((id,i)=>i<3||id==FinalBoss.Wind).ToArray();
  }
 }
 }

@@ -29,7 +29,7 @@ internal sealed class RecipeDiagram {
  internal RecipeDiagram(string id,RunPlan plan,Rectangle popup){
     Id=id;Popup=popup;hero=plan.Hero;
     Core=new HashSet<string>(plan.Loadout.CoreItems);
-    Goals=new HashSet<string>(plan.Loadout.EndgameItems.Concat(plan.Loadout.Alternates));
+    Goals=new HashSet<string>(plan.Loadout.ShoppingItems.Concat(plan.Loadout.Alternates));
     foreach(string key in Goals)Include(key,Core.Contains(key)?CoreParts:GoalParts);
     if(!DB.Data.Guides.Obtainable(id,hero))return;
     var roots=RecipePaths.Choices(id).Where(p=>RecipePaths.Craftable(id,hero)&&p.Length>0)

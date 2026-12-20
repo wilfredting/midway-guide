@@ -12,8 +12,8 @@ using System.Threading;
 using System.Web.Script.Serialization;
 
 namespace Midway {
-// Opt-in Dota Game State Integration. Only Enable creates a file. Closing
-// the guide stops the listener but leaves the user's choice in place.
+// Only explicit opt-in creates a configuration. Recovery can move an
+// unchanged, enabled configuration to another exclusive loopback port.
 internal sealed class GsiConnection : IDisposable {
  const int MaxBody=256*1024,MaxHeader=8192;
  static readonly string[] Sections={"provider","map","player","hero","abilities","items","draft"};
@@ -24,6 +24,8 @@ internal sealed class GsiConnection : IDisposable {
  TcpClient current;
  Dictionary<string,object> latest;
  string status="Off",owned;
+ int conflicts;
+ DateTime retryAt=DateTime.MaxValue;
  bool disposed;
 
  internal GsiConnection():this(DB.Game){}
@@ -81,22 +83,46 @@ internal sealed class GsiConnection : IDisposable {
    return token.Length==48&&int.TryParse(address.Groups[1].Value,out port)&&port>=1024&&port<=65535&&
           text==Configuration(port,token)&&(owned==null||owned==text);
  }
- void Install(string text){
+ void Install(string text,bool repair){
    Directory.CreateDirectory(Path.GetDirectoryName(config));
    string temp=config+"."+Guid.NewGuid().ToString("N")+".tmp";
    var bytes=Encoding.ASCII.GetBytes(text);
    var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None);
    try{
      using(stream)stream.Write(bytes,0,bytes.Length);
-     // File.Move fails if someone created the configuration in the meantime.
-     File.Move(temp,config);
+     if(repair){
+        // Recheck ownership after binding and writing the replacement.
+        int port;string token;
+        if(owned==null||!ReadConfig(out port,out token))throw new IOException("Config changed");
+        File.Replace(temp,config,null);
+     }else File.Move(temp,config);
    }finally{if(File.Exists(temp))File.Delete(temp);}
  }
  internal void Start(){Open(false);}
  internal void Enable(){Open(true);}
+ // The overlay timer runs even when Dota is in the background. A silent
+ // sender is normal outside a game and never triggers a port change.
+ internal void Maintain(DateTime now){
+   lock(gate){
+     if(disposed||listener!=null||owned==null||now<retryAt||retryAt==DateTime.MaxValue)return;
+     Open(false);
+   }
+ }
+ void Retry(string message){
+   Stop();
+   status=message;
+   if(owned!=null)retryAt=DateTime.UtcNow.AddSeconds(conflicts>=3?15:2);
+ }
+ TcpListener Bind(int port){
+   var server=new TcpListener(IPAddress.Loopback,port);
+   server.ExclusiveAddressUse=true;
+   try{server.Start(4);return server;}
+   catch{server.Stop();throw;}
+ }
  void Open(bool install){
    lock(gate){
      if(disposed||listener!=null)return;
+     retryAt=DateTime.MaxValue;
      try{
        int port=0;string token;
        if(File.Exists(config)){
@@ -108,23 +134,34 @@ internal sealed class GsiConnection : IDisposable {
           if(!Directory.Exists(game)){status="Dota not found";return;}
           token=Token();
        }
-       var server=new TcpListener(IPAddress.Loopback,port);
-       listener=server;
-       server.ExclusiveAddressUse=true;
-       server.Start(4);
-       if(owned==null){
+       bool repair=false;
+       try{listener=Bind(port);}
+       catch(SocketException e){
+          // Windows can report an exclusive bind conflict as AccessDenied.
+          if(port==0||e.SocketErrorCode!=SocketError.AddressAlreadyInUse&&e.SocketErrorCode!=SocketError.AccessDenied)throw;
+          if(++conflicts<3){Retry("Port busy");return;}
+          // Bind first. If Windows won't grant a replacement, leave the
+          // original URI intact and retry it later.
+          listener=Bind(0);
+          token=Token();
+          repair=true;
+       }
+       var server=listener;
+       if(owned==null||repair){
           string text=Configuration(((IPEndPoint)server.LocalEndpoint).Port,token);
-          Install(text);
+          Install(text,repair);
           owned=text;
        }
-       status="Waiting for Dota";
+       conflicts=0;
+       status=repair?"Port changed":"Waiting for Dota";
        var thread=new Thread(()=>Listen(server,token)){IsBackground=true,Name="Midway GSI"};
        thread.Start();
-     }catch(SocketException e){Stop();status=e.SocketErrorCode==SocketError.AddressAlreadyInUse?"Port busy":"Listener blocked";}
-      catch(Exception){Stop();status="Setup failed";}
+     }catch(SocketException){Retry("Listener blocked");}
+      catch(Exception){Retry("Setup failed");}
    }
  }
  void Stop(){
+   retryAt=DateTime.MaxValue;
    var server=listener;listener=null;
    var client=current;current=null;
    latest=null;age.Reset();
@@ -133,6 +170,7 @@ internal sealed class GsiConnection : IDisposable {
  }
  internal void Disable(){
    lock(gate){
+     conflicts=0;
      Stop();
      try{
         if(File.Exists(config)){
@@ -165,7 +203,7 @@ internal sealed class GsiConnection : IDisposable {
        }
      }
    }catch(Exception){
-      lock(gate){if(listener==server){Stop();status="Listener stopped";}}
+     lock(gate){if(listener==server)Retry("Listener stopped");}
    }
  }
  static void Write(Stream stream,string text){
@@ -223,7 +261,7 @@ internal sealed class GsiConnection : IDisposable {
    foreach(var key in Sections){object value;if(data.TryGetValue(key,out value))snapshot[key]=value;}
    lock(gate){
      if(server!=listener)return "503 Service Unavailable";
-     latest=snapshot;age.Restart();
+     latest=snapshot;age.Restart();status="Waiting for Dota";
    }
    return "200 OK";
  }

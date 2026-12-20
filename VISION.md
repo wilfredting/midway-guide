@@ -1,10 +1,10 @@
-# Vision in Midway Guide 4.2.3
+# Vision in Midway Guide 4.3.0
 
-Open **Midway Guide 4.2.3.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
+Open **Midway Guide 4.3.0.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
 
 ## The final boss
 
-**Run guide** shows the goal from the start for every hero. Secure Eul’s Scepter of Divinity before the Grand Finale and upgrade to Wind Waker when possible. The guide treats one Wind Waker as satisfying both goals.
+**Run guide** reserves the final slot from the start. The shop begins looking for its ingredients at Stage 3-1. Secure Eul’s Scepter of Divinity before the Grand Finale and upgrade to Wind Waker when possible. The guide treats one Wind Waker as satisfying both goals.
 
 - From Stage 3-1 the guide prioritizes affordable Wind Waker, then Eul’s, including Eul’s offered under Wind Waker. A spare life at zero takes priority.
 - The guide can protect a visible recipe and pin a close offer. From 3-3, if you have already saved enough for Eul’s, it also protects the estimated remaining cost from unrelated purchases before the last shop. The estimate uses list prices and known components. Purchases require a current quote.

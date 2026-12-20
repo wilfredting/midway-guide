@@ -96,9 +96,13 @@ public class Profile {
     if(read.Balance>=0&&read.Balance!=Cogs){Cogs=read.Balance;changed=true;}
     if(read.Facts.Screen=="Draft"||read.Facts.Screen=="Locked in")
       foreach(string id in read.Unlocked)if(!Owned.Contains(id)){Owned.Add(id);changed=true;}
-    if(read.Clear!=null)changed|=Credit(read.Clear,read.State.Diff,true);
-    if(read.CourierClears!=null)
-      foreach(string id in read.CourierClears)if(!Clears.Contains(id)){Clears.Add(id);changed=true;}
+    // A confirmed achievement tooltip lists every clear. A victory only proves one.
+    if(read.CourierClears!=null){
+       if(!new HashSet<string>(Clears).SetEquals(read.CourierClears)){
+          Clears=read.CourierClears.ToList();
+          changed=true;
+       }
+    }else if(read.Clear!=null)changed|=Credit(read.Clear,read.State.Diff,true);
     return changed;
  }
  public static Profile Load(){

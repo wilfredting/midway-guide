@@ -17,6 +17,27 @@ public static partial class Program {
     return read.Primary;
  }
  static void CheckBuildSpending(Action<string> log){
+    var rolls=new[]{"All stats: -2","Strength: -3","Spell Amp: -1%","Lose 3% Move Speed","Max Health: -10%",
+       "Shop items cost 7% more Gold.","Attack Speed: -5%","Agility: -3","Intellect: -6","Damage: -5","Mana: -30"};
+    var judge=new Coach(new Run{Hero=DB.Sniper});
+    Func<string[],string> penalty=lines=>Vision.Grade(judge,new Vision.AugmentCard{
+       Rarity="eldritch",Lines=lines.Select(t=>Line(t,0,0)).ToList()});
+    for(int i=0;i<rolls.Length;i++)Check(penalty(new[]{rolls[i]})=="#"+(i+1),"Eldritch rank for "+rolls[i]);
+    Check(penalty(new[]{"ELDRITCH"})=="?"&&penalty(rolls)=="?","Unreadable or conflicting penalties stay unranked");
+    log("Eldritch · 11 relative penalty ranks and unknown rolls");
+    var escapeShop=new Vision.ShopScan();
+    var column=Quote(FinalBoss.Wind,6800);
+    column.Parts.Add(Quote(FinalBoss.Euls,2600));
+    column.Parts.Add(Quote("item_mystic_staff",2800));
+    escapeShop.Recipes.Add(column);
+    escapeShop.Singles.Add(Quote(FinalBoss.Euls,2600));
+    var mirana=new Run{Hero="npc_dota_hero_mirana",Stage=8,Lives=2,Gold=7000};
+    Check(Decide(mirana,escapeShop).PurchasePrice==0,"Wait on the Wind Waker column through the Stage 2 finale");
+    mirana.Stage=9;
+    Check(Decide(mirana,escapeShop).ItemId==FinalBoss.Wind,"Start shopping for Wind Waker at 3-1");
+    mirana.Gold=2600;
+    Check(Decide(mirana,escapeShop).ItemId==FinalBoss.Euls,"Take Eul's when Wind Waker is too expensive at 3-1");
+    log("Wind Waker · stage 2 finale, stage 3 upgrade and Eul's fallback");
     const string boots="item_treads_of_ermacor",crit="item_greater_crit";
     var run=new Run{Hero="npc_dota_hero_snapfire",Stage=4,Lives=2,Gold=1623,
        Owned=new List<string>{"item_boots","item_bracer","item_lesser_crit"},Spent=6,Ranks=new[]{2,0,3,1,0,0,0}};

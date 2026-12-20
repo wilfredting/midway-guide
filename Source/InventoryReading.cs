@@ -208,6 +208,22 @@ public partial class Vision {
     internal string Layout;
  }
  InventoryHistory seenInventory;
+ // Inspect the current slot, never the order of the saved inventory. The
+ // latter can include manual items and cannot locate duplicate copies.
+ Found InventoryHover(List<Found> bag,Point cursor){
+    if(seenInventory!=null&&seenInventory.Slots!=null){
+       for(int i=0;i<seenInventory.Slots.Length;i++){
+          var slot=seenInventory.Slots[i];
+          if(!slot.Contains(cursor))continue;
+          string id=seenInventory.Contents[i];
+          // An obscured icon (null) may still have a verified native
+          // tooltip. A visibly empty slot ("") is never inspectable.
+          return id==""?null:new Found(id,slot,1);
+       }
+       return null;
+    }
+    return bag.FirstOrDefault(t=>t.Box.Contains(cursor));
+ }
  Pattern[] equipment;
  GearIcon[] gearTemplates,packTemplates;
  internal List<Found> ReadInventory(Run r,Plane screen,Func<int,int> z){

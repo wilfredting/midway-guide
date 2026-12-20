@@ -30,11 +30,12 @@ internal static class PlanBadges {
     foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,false);
     if(shop==null)return notes;
     if(read.SocketNote!=null)notes.Add(read.SocketNote);
+    if(shop.Cards.Any(c=>c.Rarity=="eldritch"))notes.Add("Eldritch · #1 worst, #11 mildest");
     var coach=new Coach(r);
     foreach(var card in shop.Cards){
        var grade=Vision.Grade(coach,card);
-       if(card.Standalone&&read.SocketNote!=null&&grade!="?")grade+="?";
-       marks.Add(new Mark(card.Box,""){Badge=true,Grade=grade});
+       if(card.Standalone&&card.Rarity!="eldritch"&&read.SocketNote!=null&&grade!="?")grade+="?";
+       marks.Add(new Mark(card.Box,"",gold:Vision.IsAugmentTarget(card,panel)){Badge=true,Grade=grade});
     }
     var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop);
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))

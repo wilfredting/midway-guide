@@ -25,7 +25,7 @@ public static partial class Program {
           var shop=Vision.ScanShop(new Plane(picture),lines,0,z);
           var read=new Reading{State=run,Shop=shop,Backstage=plan,ShoppingBreak=true};
           var badges=read.Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Left).ToArray();
-          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&badges[1].Grade=="D"&&
+          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&badges[1].Grade=="#2"&&
              badges[2].Grade=="?"&&badges[3].Grade=="S","Rate each augment independently of price · "+
              height+" · "+wide+" · "+string.Join(",",badges.Select(t=>t.Grade)));
           Check(shop.Cards[0].Lines.Any(t=>t.Text=="AGILITY: -3")&&read.Primary==null,
@@ -183,8 +183,8 @@ public static partial class Program {
        r.Owned.Add("item_aether_lens");
        extra.AddRange(new[]{Line("Blade of Alacrity",775,409),Line("800",724,435)});
        var escape=shop(DB.Name(FinalBoss.Euls),2600,"Specialist's Array",3200);
-       Check(escape.Primary.PurchaseName!="Blade of Alacrity"&&escape.Display(false,true).Any(m=>m.ItemId==FinalBoss.Euls&&m.Gold),
-          "Stage 2-3 · star Eul's over a discounted attack component");
+       Check(escape.Primary.PurchaseName!="Blade of Alacrity"&&!escape.Display(false,true).Any(m=>m.ItemId==FinalBoss.Euls),
+          "Stage 2-3 · skip the attack component and wait on Eul's");
        extra.Clear();r.Stage=8;r.Gold=9259;
        var force=shop("Phase Boots",1200,"Force Staff",2000);
        Check(force.Primary.PurchaseName=="Force Staff"&&force.Primary.Why.Contains("Force Boots"),
@@ -193,8 +193,8 @@ public static partial class Program {
        Check(preview.Id=="item_dc_force_boots"&&preview.Rows.Count(row=>row.Have)==2&&
           preview.Rows.Single(row=>row.Id=="item_force_staff").Now&&preview.Rows.Single(row=>row.Id=="item_force_staff").Quote==2000,
           "In-game Force Boots recipe shows two owned parts and the live Force Staff price");
-       Check(force.Backstage.BuildGoals.Contains("item_dc_force_boots")&&force.Backstage.BuildGoals.Contains(FinalBoss.Euls),
-          "In-game goals include the current upgrade and personal escape");
+       Check(force.Backstage.BuildGoals.Contains("item_dc_force_boots")&&!force.Backstage.BuildGoals.Any(FinalBoss.IsEscape),
+          "Stage 2 finale · keep the current upgrade and defer the escape path");
        using(var screen=new Bitmap(2560,1440)){
           Desk.Stamp(screen,force.Display(false,true,true),0,0);
           screen.Save(System.IO.Path.Combine(DB.Root,"parts-overlay.png"));
@@ -206,11 +206,13 @@ public static partial class Program {
           "Hovering another item only changes the inspected recipe");
        Check(hovering.Warning!=null&&hovering.Warning.Contains("Force Boots"),"Warn about consuming reserved boots");
        eye.ShopCursor=null;
+       r.Stage=9;
        inspect=shop("Phase Boots",1200,"Force Staff",2000);
        Check(inspect.Display(false,true,true,FinalBoss.Euls).Last().Diagram.Id==FinalBoss.Euls&&
           inspect.Display(false,true,true).Last().Diagram==null&&
           inspect.Display(true,true).Single()==inspect.Primary,"Cycle to Eul's, then hide all secondary information");
        eye.ShopCursor=null;
+       r.Stage=8;
        r.Owned=new List<string>{"item_dc_force_boots","item_kaya_and_sange","item_bracer","item_bracer"};
        r.Stage=9;r.Gold=11455;
        Check(shop("Crystalys",2000,"Vambrace",990).Primary.PurchaseName=="Vambrace","Combine two Bracers over Crystalys");

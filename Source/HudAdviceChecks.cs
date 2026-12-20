@@ -5,6 +5,39 @@ using System.Linq;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckBarLayouts(Action<string> log){
+    using(var bmp=new Bitmap(2560,1440)){
+       foreach(int width in new[]{4,5,6}){
+          int[] xs=width==4?new[]{1089,1176,1263,1350}:width==5?new[]{1065,1142,1219,1372}:new[]{1027,1103,1180,1411};
+          int y=width==4?1298:1294,size=width==4?72:63;
+          using(var g=Graphics.FromImage(bmp)){
+             g.Clear(Ink.Bg);
+             for(int i=0;i<4;i++)for(int n=0;n<=i;n++)
+                g.FillRectangle(Brushes.Wheat,xs[i]-31+17*n,width==4?1343:1337,11,5);
+          }
+          var screen=new Plane(bmp);
+          foreach(var hero in DB.Heroes.Where(id=>DB.Skills[id].Length==4)){
+             var ids=DB.Skills[hero];
+             var skills=new List<Found>{new Found(ids[1],new Rectangle(xs[1]-size/2,y-size/2,size,size),.97),
+                 new Found(ids[3],new Rectangle(xs[3]-size/2-16,y-size/2,size,size),.86)};
+             var r=new Run{Hero=hero};
+             Vision.ReadRanks(screen,r,skills,true);
+             Check(r.Ranks.Take(4).SequenceEqual(new[]{1,2,3,4}),hero+" · "+width+" slots and a weak off-center icon");
+          }
+       }
+       foreach(var hero in DB.Heroes.Where(id=>DB.Skills[id].Length!=4)){
+          var r=new Run{Hero=hero};
+          var skills=DB.Skills[hero].Select((id,i)=>new Found(id,new Rectangle(1020+76*i,1262,63,63),.98)).ToList();
+          using(var g=Graphics.FromImage(bmp)){
+             g.Clear(Ink.Bg);
+             foreach(var hit in skills)g.FillRectangle(Brushes.Gold,hit.Box.X+14,1337,9,5);
+          }
+          Vision.ReadRanks(new Plane(bmp),r,skills,true);
+          Check(DB.Skills[hero].All(r.Learned),hero+" · read nonstandard skills at their own icons");
+       }
+    }
+    log("Ability HUD · four to six slots, obscured icons and nonstandard kits across the roster");
+ }
  static void CheckLinaPriority(Action<string> log){
    const string hero="npc_dota_hero_lina";
    var run=new Run{Hero=hero};

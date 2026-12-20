@@ -25,6 +25,15 @@ public sealed class Reader {
         // Combat captions are only 13 pixels tall at native 1440p. Whole
         // image OCR often returns "TAGE&" or just the clock.
         double s=image.Height/1440.0;
+        if(Vision.StageSummary(lines,image.Width,image.Height)){
+            // The decorative title and tiny difficulty caption frequently
+            // disappear at different scales. Read each independently.
+            ReadDetail(image,lines,s,-1004,516,394,96,3);
+            ReadDetail(image,lines,s,-588,578,162,36,3);
+            return lines;
+        }
+        if(lines.Any(t=>Vision.LifeTrade(t.Text))&&!lines.Any(t=>DB.Key(t.Text)=="leave"&&t.Y>490*s&&t.Y<725*s))
+            ReadDetail(image,lines,s,250,570,270,60,3);
         if(image.Height<=720&&lines.Count(l=>Vision.GridTotal(l,image.Height))>=2){
             // Small print on the grid can lose a complete price row.
             // Keep the original counters and replace only the panel.
@@ -33,6 +42,22 @@ public sealed class Reader {
             if(panel.Count(l=>Vision.GridTotal(l,image.Height))>=2){
                 lines.RemoveAll(t=>t.Y>140*s&&t.Y<1144*s&&Math.Abs(t.X-image.Width/2)<1060*s);
                 lines.AddRange(panel);
+            }
+        }
+        // At small scales OCR can read the spell and price but lose the
+        // rarity strip. Recheck only the standalone card under AUGMENTS.
+        if(image.Height<=900){
+            var aug=lines.FirstOrDefault(t=>t.X>image.Width*.72&&Math.Abs(t.Y-173*s)<20*s&&DB.Key(t.Text)=="augments");
+            if(aug!=null&&!lines.Any(t=>Math.Abs(t.X-aug.X)<60*s&&t.Y>200*s&&t.Y<360*s&&
+               Vision.IsRarity(t.Text))){
+                var detail=new List<Readout>();
+                int center=(int)Math.Round((aug.X-image.Width/2)/s)+12;
+                ReadDetail(image,detail,s,center-168,205,335,161,3);
+                foreach(var row in detail.Where(t=>Vision.IsRarity(t.Text)||Drawback.Parse(t.Text)!=null||
+                    Regex.IsMatch(t.Text,@"^[a-zA-Z][a-zA-Z ]+:\s*[-+−]?\s*\d"))){
+                    lines.RemoveAll(t=>Math.Abs(t.X-row.X)<110*s&&Math.Abs(t.Y-row.Y)<9*s);
+                    lines.Add(row);
+                }
             }
         }
         // A tilted background can make full-frame OCR split or rotate the

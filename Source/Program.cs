@@ -42,6 +42,11 @@ public static partial class Program {
        int regions=Array.IndexOf(args,"--screen-regions");
        if(regions>=0&&!args.Contains("--regression-root")){
           Art.Load(true);
+          CheckCourierTooltip(log);
+          CheckVendorDialog(log);CheckVendorChoices(log);
+          CheckBarLayouts(log);
+          CheckGameSample(log);
+          if(args.Contains("--gsi-test"))CheckGsiConnection(log);
           Task.Run(()=>CheckPublicScreens(args[regions+1],log)).Wait();
           log("PASS");return;
        }
@@ -54,6 +59,7 @@ public static partial class Program {
        }}).Wait();
        Art.Load(true);log(Art.Status);CheckCourierDraft(log);Verify(log);
        CheckGameSample(log);
+       CheckBarLayouts(log);
        if(regions>=0)Task.Run(()=>CheckPublicScreens(args[regions+1],log)).Wait();
        Task.Run(()=>RunScreenshots(references,log)).Wait();
        Task.Run(()=>Calibration.CheckApproved(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(references[0])),"Approved"),log)).Wait();

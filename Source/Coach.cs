@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 namespace Midway {
 public class Pick {
  public string Id,Why;public double Score;
+ internal Row Dialog;
  internal string Goal,Source; // A stage or souvenir goal, also carried by a direct ingredient.
  public Pick(string id,double value,string why){Id=id;Why=why;Score=value;}
  public string Label{get{return DB.Name(Id);}}
@@ -390,7 +391,9 @@ public class Coach {
    }
    SouvenirItems.Prioritize(R,Strategy,map);
    plan.Adapt(map);
-   foreach(string key in map.Keys.Where(k=>!F.Guides.Equipment.Contains(k)||!RecipePaths.InPool(k,R.Hero,shop)&&
+   // Defer the parent before scoring its components. Shared parts can still
+   // earn priority from another recipe, such as Void Stone for Aether Lens.
+   foreach(string key in map.Keys.Where(k=>FinalBoss.Deferred(k,rd)||!F.Guides.Equipment.Contains(k)||!RecipePaths.InPool(k,R.Hero,shop)&&
       !F.Guides.Obtainable(k,R.Hero)).ToArray())
       map.Remove(key);
    foreach(var p in map.Values.ToList()){
@@ -470,7 +473,7 @@ public class Coach {
  public Pick Shop(List<Pick> offers,Dictionary<string,int> prices,int roll,bool canLock){
    if(R.Gold<0)return null;
    var boss=new FinalBoss(R);
-   offers=offers.Where(p=>!FinalBoss.IsEscape(p.Id)||!boss.Done&&!(boss.HasEuls&&p.Id==FinalBoss.Euls))
+   offers=offers.Where(p=>!FinalBoss.IsEscape(p.Id)||boss.Active&&!(boss.HasEuls&&p.Id==FinalBoss.Euls))
        .OrderByDescending(p=>boss.Active&&FinalBoss.IsEscape(p.Id)?p.Id==FinalBoss.Wind?3:2:p.Goal!=null&&p.Score>.24?1:0).ToList();
    var ready=offers.FirstOrDefault(o=>prices.ContainsKey(o.Id)&&prices[o.Id]>0&&prices[o.Id]<=R.Gold);
    var wish=offers.FirstOrDefault();
@@ -495,10 +498,45 @@ public class Coach {
    }
    return new Pick("save",0,"Keep gold for the next shop");
  }
+ internal string[] AugmentTargets(BuildPlan plan){
+    return Augments().Where(p=>AugmentSkill(p.Id,R.Hero)!=null||p.Id.StartsWith("relic_")||
+       p.Id.StartsWith("item_")||p.Id.StartsWith("support_"))
+       .OrderBy(p=>plan.Secondary(AugmentSkill(p.Id,R.Hero))).Take(8).Select(p=>p.Id).ToArray();
+ }
+ // Keeno trades one stat away for the other. Look for a specific target
+ // on a learned ability backed by an equipped souvenir or socket.
+ Pick KeenoTarget(BuildPlan plan){
+    if(R.Relics.Count==0&&R.Sockets.Length==0)return null;
+    foreach(var id in AugmentTargets(plan)){
+       string skill=AugmentSkill(id,R.Hero);
+       if(skill==null||AugmentRank(R,skill)==0||plan.Secondary(skill))continue;
+       string source;
+       AugmentAffinity(skill,out source);
+       if(source==null&&!R.Sockets.Any(s=>s.Slot<=6&&s.Effect==DB.Name(skill)))continue;
+       string stat=DB.Key(AugName(id,R.Hero).Split('·').Last());
+       bool area=stat.Contains("aoe")||stat.Contains("radius")||stat.Contains("areaofeffect");
+       bool cooldown=stat.Contains("cooldown");
+       if(cooldown==area)continue;
+       return new Pick(cooldown?"tonko.cooldown_reduction":"tonko.aoe_bonus",1,
+          (cooldown?"More casts · ":"More area · ")+DB.Name(skill)){Source=source};
+    }
+    return null;
+ }
+ // Only comparable, free, single-outcome cards have a historical ALT.
+ // Splashy's variants share titles and a paid choice needs a wallet check.
+ internal Pick HistoricalAlternative(List<Pick> visible){
+    if(visible.Count<2||visible.Any(p=>p.Dialog==null||p.Dialog.picked<150||!p.Dialog.wr.HasValue))return null;
+    var ranked=visible.OrderByDescending(p=>Evidence(p.Dialog,S.wr)).ToArray();
+    if(ranked[0]==visible[0]||Evidence(ranked[0].Dialog,S.wr)<=Evidence(ranked[1].Dialog,S.wr))return null;
+    if(R.Lives==0&&(ranked[0].Id=="zappy.spell_amp"||ranked[0].Id=="tubby.shrink"))return null;
+    return ranked[0];
+ }
  public List<Pick> Vendors(){
    var plan=new BuildPlan(R);
    var list=new List<Pick>();foreach(var pair in S.dialogs){
       string group=pair.Key.ToLowerInvariant();
+      var target=group=="tonko"?KeenoTarget(plan):null;
+      bool comparable=group=="tonko"||group=="tubby"||group=="zappy"||group=="bashy"||group=="doozy";
       foreach(var o in pair.Value){
        string id=group+"."+o.option;
        if(id=="souvenirdealer.souvenir_augment")id="souvenirdealer.augment";
@@ -513,14 +551,16 @@ public class Coach {
        if(id=="souvenirdealer.augment"&&R.Relics.Count>0)score+=.1;
        if(id=="eggkeeper.take_egg"&&R.Lives==0||id=="souvenirdealer.augment"&&R.Relics.Count==0)continue;
        if(id=="bashy.glass_cannon"&&R.Lives==0)continue;
-       bool video=Strategy.Favors(id,R);
-       string source=SouvenirItems.VendorSource(R,id);
+       bool focus=target!=null&&target.Id==id;
+       bool video=target==null&&Strategy.Favors(id,R);
+       string source=focus?target.Source:SouvenirItems.VendorSource(R,id);
        string why=video?"Video "+Strategy.Chapter:"Tier 4+ · "+DB.Name(R.Hero);
        if(source!=null){
           score+=plan.Invested&&plan.Matches(source)?.16:.10;
           why=(video?why+" · ":"Pairs with ")+DB.Name(source);
        }
-       list.Add(new Pick(id,score+(video?1:0),why){Source=source});
+       if(focus)why=target.Why;
+       list.Add(new Pick(id,score+(video||focus?1:0),why){Source=source,Dialog=comparable?o:null});
       }
    }
    return list.OrderByDescending(p=>p.Score).GroupBy(p=>p.Id).Select(g=>g.First()).ToList();

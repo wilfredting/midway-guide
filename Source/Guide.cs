@@ -231,7 +231,10 @@ public partial class Desk {
    Button(gameData.Enabled?"Disable Dota data":"Enable Dota data",778,343,178,36,ToggleGameData,gameData.Enabled);
    var status=gameData.Status;
    T(status,969,343,168,36,14,status=="Connected"?mint:white,true);
-   string fields=ReplayTest?"Replay test uses screen reading only.":!enabled?"Overlay paused.":status=="Connected"?
+   string fields=status=="Port changed"?"New local port · restart Dota after your match.":
+      status=="Port busy"||status=="Listener blocked"||status=="Listener stopped"?"Retrying the local connection automatically.":
+      status=="Config conflict"?"Edited configuration left unchanged.":
+      ReplayTest?"Replay test uses screen reading only.":!enabled?"Overlay paused.":status=="Connected"?
       (lastFields==""?"Waiting for matching Midway data.":"Last match · "+lastFields):
       status=="Waiting for Dota"?"Restart Dota after enabling.":"Optional · local to this PC";
    T(fields,778,383,367,24,13,sub);

@@ -5,18 +5,15 @@ using System.Linq;
 
 namespace Midway {
 public partial class Vision {
- // Coordinates are relative to the middle of a 1440-high HUD. Only count
- // Q/W/E/R. Oracle's deck and Shard spell both sit before False Promise.
+ // Coordinates are relative to the middle of a 1440-high HUD. Extra
+ // commands can appear before R during a run, independent of the hero.
  sealed class BarLayout {
    internal readonly string[] Ids;
    internal readonly int[] X;
    internal readonly int Y,PipY,Size,Slop;
    internal readonly double Scale;
    internal static IEnumerable<BarLayout> For(Plane screen,string hero){
-     bool oracle=hero=="npc_dota_hero_oracle";
-     yield return new BarLayout(screen,hero,oracle||hero=="npc_dota_hero_kunkka"?5:4);
-     if(oracle)yield return new BarLayout(screen,hero,6);
-     if(hero=="npc_dota_hero_gyrocopter")yield return new BarLayout(screen,hero,5);
+     for(int slots=4;slots<=6;slots++)yield return new BarLayout(screen,hero,slots);
    }
    BarLayout(Plane screen,string hero,int slots){
      Ids=DB.Skills[hero];
@@ -65,15 +62,32 @@ public partial class Vision {
  }
  // Cooldown numbers can hide an icon. On a confirmed four-skill bar the
  // rank pips and level buttons still occupy their normal positions.
- static int[] ReadRanks(Plane screen,Run run,List<Found> skills,bool identified){
+ internal static int[] ReadRanks(Plane screen,Run run,List<Found> skills,bool identified){
    var ids=DB.Skills[run.Hero];
    if(ids.Length==4&&identified){
      var layouts=BarLayout.For(screen,run.Hero).ToArray();
-     var aligned=skills.Where(s=>Math.Abs(s.Box.Top+s.Box.Height/2-layouts[0].Y)<=layouts[0].Slop).ToList();
-     // Without an icon to distinguish two possible widths, require a
+     var aligned=skills.Where(s=>layouts.Any(b=>Math.Abs(s.Box.Top+s.Box.Height/2-b.Y)<=b.Slop)).ToList();
+     // Some HUDs move the entire row. If the icons are clearly outside
+     // every standard row, measure directly beneath the recognized icons.
+     if(aligned.Count==0&&skills.Count>=2)return ReadIconRanks(screen,run,skills);
+     // Without an icon to distinguish possible widths, require a
      // single complete pip layout as well as the level buttons below.
      var candidates=layouts.Where(b=>aligned.All(b.Matches)&&
-       (aligned.Count>0||layouts.Length==1||b.Ranks(screen).All(n=>n>=0))).ToArray();
+       (aligned.Count>0||b.Ranks(screen).All(n=>n>=0))).ToArray();
+     // A cooldown digit can produce a weak match between two slots.
+     // Recover only when the strong icons agree on a unique row and
+     // every rank on that row is legible.
+     if(candidates.Length==0&&aligned.Any(s=>s.Fit>=.91)){
+        var strong=aligned.Where(s=>s.Fit>=.91).ToList();
+        candidates=layouts.Where(b=>strong.All(b.Matches)&&b.Ranks(screen).All(n=>n>=0)).ToArray();
+        aligned=strong;
+     }
+     // An unused row of dark pixels also looks like four zero ranks.
+     // Prefer positive pip evidence when no skill artwork is readable.
+     if(aligned.Count==0&&candidates.Length>1){
+        var filled=candidates.Where(b=>b.Ranks(screen).Any(n=>n>0)).ToArray();
+        if(filled.Length==1)candidates=filled;
+     }
      if(candidates.Length!=1)return null;
      var bar=candidates[0];
      // Several cooldown digits at once can obscure every high-scoring
@@ -102,7 +116,11 @@ public partial class Vision {
      // an otherwise standard bar could not be aligned reliably.
      if(aligned.Count>0)return null;
    }
+   return ReadIconRanks(screen,run,skills);
+ }
+ static int[] ReadIconRanks(Plane screen,Run run,List<Found> skills){
    if(skills.Count<2)return null;
+   var ids=DB.Skills[run.Hero];
    var observed=Enumerable.Repeat(-1,ids.Length).ToArray();
    foreach(var skill in skills){
      int idx=Array.IndexOf(ids,skill.Id);

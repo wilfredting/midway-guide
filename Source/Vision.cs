@@ -31,6 +31,7 @@ public class Reading {
  internal Vision.ShopScan Shop,OriginalShop;
  internal Vision.ItemPopup Popup;
  internal string HoverItem;
+ internal Found HoverGear;
  internal string SocketNote;
  internal Vision.Shelf HoverSlot;
  internal bool Obscured,ShoppingBreak;
@@ -38,15 +39,22 @@ public class Reading {
  public List<Mark> Display(bool collapsed,bool shortcut,bool cycleKey=false,string inspect=null){
     if(Backstage==null)return Marks;
     var display=new List<Mark>();
-    if(Primary!=null&&!Obscured)display.Add(Primary);
+    if(Facts.Screen=="HUD")display.AddRange(Marks);
+    else if(Primary!=null&&!Obscured)display.Add(Primary);
     if(collapsed)return display;
     var option=Primary==null?null:Primary.Alternative;
-    if(option!=null&&Shop!=null&&!Obscured&&Shop.Visible(option)&&
+    if(option!=null&&!Obscured&&(Shop!=null?Shop.Visible(option):Facts.Screen=="Vendor")&&
        (Popup==null||!Popup.Box.IntersectsWith(option.Box)))display.Add(option);
     var notes=PlanBadges.Add(this,display);
     var panel=new Mark(Rectangle.Empty,shortcut?"CTRL + ALT + F6":"RUN GUIDE"){
        Panel=Backstage,HideSide=!ShoppingBreak,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};
-    if(Popup!=null)panel.Diagram=new RecipeDiagram(Popup.Id,Backstage,Popup.Box);
+    if(HoverGear!=null&&HoverGear.Id==HoverItem){
+       var chart=new RecipeDiagram(HoverItem,Backstage,Popup==null?HoverGear.Box:Popup.Box);
+       panel.Diagram=chart;
+       bool star=chart.CoreParts.Contains(HoverItem);
+       if((star||chart.Blue(HoverItem))&&(Popup==null||!Popup.Box.IntersectsWith(HoverGear.Box)))
+          display.Add(new Mark(HoverGear.Box,"",gold:star){Badge=true,ItemId=HoverItem});
+    }else if(Popup!=null)panel.Diagram=new RecipeDiagram(Popup.Id,Backstage,Popup.Box);
     else if(inspect!=null&&panel.Parts!=null&&panel.Parts.Id==inspect)
        panel.Diagram=new RecipeDiagram(inspect,Backstage,Rectangle.Empty);
     display.Add(panel);
@@ -135,6 +143,7 @@ public partial class Vision {
    var previousBoard=priorAuras;
    var previousMedals=priorRelics;
    var read=Inspect(lines,screen,state,profile);
+   if(read.Facts.Screen!="Result")wins=0;
    ConfirmCourier(read);
    RememberSockets(read);RememberInvestment(read);
    if(ObserveOnly)read.Marks.Clear();
@@ -143,14 +152,12 @@ public partial class Vision {
    if(!ObserveOnly)StabilizeShop(read,screen,lines);
    if(!ObserveOnly){
       read.State.Note=null;
-      if(read.Facts.Screen=="Shop"||read.Facts.Screen=="Vendor"||read.Mode=="Shifty"||read.Facts.Screen=="Smitty"||read.Facts.Screen=="Backstage"||read.Facts.Screen=="Reward"||
-          read.Facts.Screen=="Sockets"||read.Facts.Screen=="Augment Upgrader")
-      {
-         read.State.Note=new PlanNote(read);
-         if(DB.Heroes.Contains(read.State.Hero)){
-            var guide=new Coach(read.State);
-            read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
-         }
+      bool planScreen=read.Facts.Screen=="Shop"||read.Facts.Screen=="Vendor"||read.Mode=="Shifty"||read.Facts.Screen=="Smitty"||read.Facts.Screen=="Backstage"||read.Facts.Screen=="Reward"||
+          read.Facts.Screen=="Sockets"||read.Facts.Screen=="Augment Upgrader";
+      if(planScreen)read.State.Note=new PlanNote(read);
+      if((planScreen||read.HoverGear!=null)&&DB.Heroes.Contains(read.State.Hero)){
+         var guide=new Coach(read.State);
+         read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
       }
    }
    if(replay||cameraFrame){
@@ -193,6 +200,10 @@ public partial class Vision {
      if(!replay&&!cameraFrame&&!ObserveOnly)a.CourierClears=ReadCourier(screen,lines);
      if(counter&&UpgradeBoard(a,screen,lines,ObserveOnly)){wins=0;return a;}
      if(dashboard){a.Mode="Upgrades · waiting for the point counter";wins=0;return a;}
+   }
+   if(StageSummary(lines,w,h)){
+      ReadSummary(a,screen,lines);
+      return a;
    }
    List<Found> cards=null;
    if(!draft&&!exchange&&!shop&&!eventCard&&!gameArea&&
@@ -288,10 +299,9 @@ public partial class Vision {
      a.Facts.Screen="Result";a.Facts.Put("Result",ok?"Victory":"Defeat",Rectangle.Empty,"Result heading");
      bool final=has("gold earned|total damage|damage dealt|damage taken|accolades|boss damage|run summary|healing done");
      if(!ok&&has(@"\bdefeat\b")){a.Mode="Run ended · no new clear";wins=0;return a;}
-     if(ok&&known&&final&&!replay&&!cameraFrame&&observed>=5&&r.Diff==observed&&!has(@"victory\s*\?")){
-       if(prevVictory==r.Hero)wins++;else wins=1;prevVictory=r.Hero;
-       if(wins>=2){a.Clear=r.Hero;a.Mode="Confirmed clear · "+DB.Name(r.Hero);}
-     }else wins=0;
+     if(ok&&known&&final&&r.Diff==observed&&!has(@"victory\s*\?"))
+        ConfirmWin(a,r.Mine??r.Hero,observed);
+     else wins=0;
      return a;
    }
    wins=0;
@@ -360,12 +370,18 @@ public partial class Vision {
    var labels=lines.Where(l=>l.Y>h*.1&&l.Y<h*.89&&l.X>w*.06&&l.X<w*.96).ToList();
    bool socket=has("choose a socket|apply this augment|choose an empty socket|click an empty socket|drag into a socket");
    var scan=shop&&!socket?ScanShop(screen,lines,r.Gold,z):null;
-   // Backstage inventory inspection and small replay HUDs can show the
-   // tooltip without enough evidence for a shop. Never invent offers.
-   if(scan!=null)a.Popup=scan.Popup;
-   else if(!socket&&!ObserveOnly&&(a.Facts.Screen=="Backstage"||a.Facts.Screen=="Shop"))
-      a.Popup=ItemPopup.Find(screen,lines,EquipmentNames(EquipmentArt()),z);
-   if(a.Popup!=null)a.HoverItem=a.Popup.Id;
+   if(!socket&&!ObserveOnly){
+      if(identified&&ShopCursor.HasValue&&!eventCard)a.HoverGear=InventoryHover(bag,ShopCursor.Value);
+      if(scan!=null)a.Popup=scan.Popup;
+      else if(a.HoverGear!=null||a.ShoppingBreak)
+         a.Popup=ItemPopup.Find(screen,lines,EquipmentNames(EquipmentArt()),z);
+      if(a.HoverGear!=null&&a.HoverGear.Id==null){
+         if(a.Popup==null)a.HoverGear=null;
+         else a.HoverGear.Id=a.Popup.Id;
+      }
+      if(a.Popup!=null)a.HoverItem=a.Popup.Id;
+      else if(a.HoverGear!=null)a.HoverItem=a.HoverGear.Id;
+   }
    if(identified)ObserveSale(scan,a.Facts,screen,lines,bag,z);
    int bar=ReadHearts(a,screen,identified);
    if(lives<0&&bar>=0)r.Lives=lives=bar;

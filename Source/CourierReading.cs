@@ -31,23 +31,29 @@ public partial class Vision {
     var counts=lines.Where(l=>Math.Abs(l.Box.Left-left)<px(14)&&Math.Abs(l.Y-top-px(32))<px(10))
        .Select(l=>Number(l.Text,@"^\s*progress\s*(\d{1,2})\s*/\s*31\s*$",-1))
        .Where(n=>n>=0).Distinct().ToArray();
-    if(counts.Length!=1||counts[0]<1||counts[0]>DB.Heroes.Count)return null;
-    var cleared=new List<string>();
+    if(counts.Length!=1||counts[0]>DB.Heroes.Count)return null;
+    // A blank or obscured grid is not proof of zero clears. For 0/31,
+    // require every hero to be recognizable in gray before resetting.
+    bool empty=counts[0]==0;
+    var portraits=new List<string>();
     int margin=px(5);
     for(int i=0;i<DB.Heroes.Count;i++){
        int x=left+px(28+59*(i%15)),y=top+px(94+59*(i/15));
-       if(!screen.ColoredPortrait(x,y,px(18)))continue;
+       bool colored=screen.ColoredPortrait(x,y,px(18));
+       if(empty&&colored)return null;
+       if(!empty&&!colored)continue;
        var hits=new List<Found>();
        foreach(int side in new[]{px(52),px(56)}){
           var box=new Rectangle(x-side/2-margin,y-side/2-margin,side+2*margin,side+2*margin);
           hits.AddRange(screen.Search(Art.ViewArt,box,side,side,1,false,.88));
        }
        var best=hits.OrderByDescending(t=>t.Fit).FirstOrDefault();
-       if(best==null||best.Fit<.93||cleared.Contains(best.Id)||
+       if(best==null||best.Fit<.93||portraits.Contains(best.Id)||
           hits.Any(t=>t.Id!=best.Id&&t.Fit>best.Fit-.035))return null;
-       cleared.Add(best.Id);
+       portraits.Add(best.Id);
     }
-    return cleared.Count==counts[0]?cleared.ToArray():null;
+    if(empty)return new string[0];
+    return portraits.Count==counts[0]?portraits.ToArray():null;
  }
 }
 public partial class Plane {

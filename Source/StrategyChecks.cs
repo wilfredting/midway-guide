@@ -8,8 +8,12 @@ public static partial class Program {
     CheckLinaPriority(log);
     var lina=new Run{Hero="npc_dota_hero_lina",Spent=8,Ranks=new[]{3,2,1,2,0,0,0}};
     var guide=new Coach(lina);
+    Func<Pick> keeno=()=>guide.Vendors().First(p=>p.Id.StartsWith("tonko."));
+    Check(keeno().Id=="tonko.aoe_bonus","Lina keeps the general Keeno preference without Splintered Bolt");
     Check(guide.NextSkill()=="lina_dragon_slave_dc","Lina 3/2/1/2 finishes Dragon Slave");
     lina.AddRelic("splintered_bolt");
+    Check(keeno().Id=="tonko.cooldown_reduction"&&keeno().Why.Contains("Laguna Blade")&&keeno().Source=="splintered_bolt",
+       "Keeno favors repeated Laguna Blade casts with Splintered Bolt");
     Check(guide.NextSkill()=="lina_dragon_slave_dc","Splintered Bolt keeps Dragon Slave first when Laguna is locked");
     lina.ObserveRanks(new[]{3,5,1,2});
     Check(guide.NextSkill()=="lina_dragon_slave_dc","A fifth Light Strike Array rank cannot unlock Laguna early");
@@ -24,12 +28,29 @@ public static partial class Program {
     foreach(string hero in DB.Heroes){
        var plan=new Coach(new Run{Hero=hero,Stage=1,Gold=900,Lives=2}).Forecast();
        Check(plan.AugmentTargets.Length>=6&&plan.AugmentTargets.Length<=8,hero+" · modifier goals");
+       foreach(var target in plan.AugmentTargets){
+          var words=Coach.AugName(target,hero).Split('·');
+          var card=new Vision.AugmentCard{Rarity="rare",Lines=new List<Readout>{Line(words[0].Trim(),1730,220)}};
+          if(words.Length>1){
+             var stat=words.Last().Trim();
+             if(stat=="Cooldown Mana Cost"){
+                card.Lines.Add(Line("Cooldown: -16%",1730,256));card.Lines.Add(Line("Mana Cost: -8%",1730,276));
+             }else card.Lines.Add(Line(stat+": +2",1730,256));
+          }
+          Check(Vision.IsAugmentTarget(card,plan),hero+" · star for "+target);
+       }
        Check(plan.Loadout.Alternates.Length<=2&&plan.Loadout.EndgameItems.All(k=>DB.Names.ContainsKey(k)),hero+" · valid goals");
        Check(plan.FinalItems.Distinct().Count()==6&&plan.FinalItems.Contains("Wind Waker"),hero+" · six slots from the first shop · "+plan.FinalBuild);
        for(int stage=1;stage<=13;stage++){
           var model=new Coach(new Run{Hero=hero,Stage=stage,Gold=2000,Lives=2});
-          model.Items();
+          var stock=model.Items();
           var goals=model.Loadout;
+          var needs=new Requirements(goals,model.R);
+          Check(goals.CoreItems.Contains(FinalBoss.Wind)==(stage>=9)&&
+             needs.Missing.ContainsKey(FinalBoss.Wind)==(stage>=9)&&
+             needs.Missing.ContainsKey(FinalBoss.Euls)==(stage>=9)&&
+             (stage>=9||!stock.Any(p=>FinalBoss.IsEscape(p.Id)||FinalBoss.IsEscape(p.Goal))),
+             hero+" · start the Wind Waker path at 3-1 · round "+stage);
           Check(goals.EndgameItems.Distinct().Count()==6&&goals.EndgameItems.Last()==FinalBoss.Wind&&
              goals.EndgameItems.Count(EndgamePlan.IsFootwear)==1&&RecipePaths.Craftable(goals.Boots,hero)&&
              !goals.Alternates.Any(EndgamePlan.IsFootwear),hero+" · round "+stage+" · "+string.Join(",",goals.EndgameItems));
@@ -40,11 +61,13 @@ public static partial class Program {
     snap.AddRelic("dragon_shells");
     snap.Owned.AddRange(new[]{"item_boots","item_aether_lens","item_kaya_and_sange","item_octarine_core","item_black_king_bar","item_void_stone"});
     var forecast=new Coach(snap).Forecast();
-    Check(forecast.Loadout.CoreItems.Contains("item_dc_spell_prism")&&forecast.Loadout.CoreItems.Length==4,
+    Check(forecast.Loadout.CoreItems.Contains("item_dc_spell_prism")&&forecast.Loadout.CoreItems.Length==3,
        "Spell Prism is a caster goal · "+forecast.FinalBuild);
     var shopItems=new Coach(snap).Items();
     Check(shopItems.Any(p=>p.Id=="item_ring_of_health"&&p.Goal=="item_dc_spell_prism"),"Ring of Health advances Spell Prism");
-    Check(shopItems.Any(p=>p.Id=="item_void_stone"&&p.Goal!=null),"Second Void Stone needed");
+    Check(!shopItems.Any(p=>p.Id=="item_void_stone"&&p.Goal==FinalBoss.Wind),"No second Void Stone for Wind Waker in stage 2");
+    var late=snap.Clone();late.Stage=9;
+    Check(new Coach(late).Items().Any(p=>p.Id=="item_void_stone"&&p.Goal!=null),"Second Void Stone needed in stage 3");
     snap.Owned.Add("item_void_stone");
     Check(!new Coach(snap).Items().Any(p=>p.Id=="item_void_stone"&&p.Goal!=null),"Stop at two Void Stones");
     log("Nested parts and independent allocation");
@@ -133,12 +156,15 @@ public static partial class Program {
     Check(forecast.AugmentTargets.Length>=6&&!forecast.AugmentTargets.Take(3).Any(id=>id.Contains("lil_shredder")),"Spell plan prioritizes spell modifiers");
     var one=snap.Clone();one.Owned.Remove("item_void_stone");
     var view=new Reading{State=one,Backstage=new Coach(one).Forecast(),Shop=new Vision.ShopScan(),HoverItem="item_pers"};
+    Check(view.Display(false,true).Last().Parts.Rows.Any(t=>t.Id=="item_void_stone"&&t.Have),
+       "The first Void Stone is available to Perseverance before stage 3");
+    view.State=late;view.Backstage=new Coach(late).Forecast();
     var conflict=view.Display(false,true).Last().Parts;
     Check(conflict.Warning!=null&&conflict.Warning.Contains("Void Stone")&&conflict.Warning.Contains("Eul")&&
        !conflict.Rows.Any(t=>t.Id=="item_void_stone"&&t.Have),"Respect Eul's reservation while inspecting Perseverance");
     view.HoverItem=FinalBoss.Euls;
     Check(view.Display(false,true).Last().Parts.Rows.Any(t=>t.Id=="item_void_stone"&&t.Have),"Allocate the first stone once to Eul's");
-    view.HoverItem="item_pers";view.State=snap;
+    view.HoverItem="item_pers";view.State=late.Clone();view.State.Owned.Add("item_void_stone");
     Check(view.Display(false,true).Last().Parts.Warning==null,"A spare Void Stone is usable on the other path");
     var scan=new Vision.ShopScan();
     var first=new Vision.Shelf("item_bracer",150,new Rectangle(20,30,32,24),Rectangle.Empty);

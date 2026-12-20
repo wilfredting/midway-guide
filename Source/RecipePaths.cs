@@ -128,7 +128,7 @@ internal sealed class Requirements {
  internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null){
     this.plan=plan;shop=scan;owner=run.Hero;bag=Inventory(run,scan);
     priority=plan.CoreItems.OrderByDescending(k=>k==FinalBoss.Wind).ToList();
-    var goals=priority.Concat(plan.EndgameItems.Except(plan.CoreItems));
+    var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
     var original=bag.ToArray();
     foreach(string goal in goals)Visit(goal,goal,new HashSet<string>());
     foreach(string alt in plan.Alternates){
@@ -166,7 +166,7 @@ internal sealed class Requirements {
     return Missing.TryGetValue(id,out goals)?goals.FirstOrDefault(plan.EndgameItems.Contains):null;
  }
  internal bool OnPlan(string id,int stage){
-    return !plan.OtherBoots(id)&&(ActiveGoal(id)!=null||FinalBoss.IsEscape(id)||
+    return !plan.OtherBoots(id)&&!FinalBoss.Deferred(id,stage)&&(ActiveGoal(id)!=null||FinalBoss.IsEscape(id)||
        HeroStrategy.For(owner).Timing(id,stage)!=null);
  }
  internal string Conflict(string id,IEnumerable<string> owned){
@@ -204,11 +204,10 @@ internal sealed class Requirements {
        if(plan.Change!=null&&core&&goal!=FinalBoss.Wind){
           p.Score+=.09;p.Goal=goal;p.Why="★ "+DB.Name(goal)+" · "+plan.Reason;
        }
-       if(FinalBoss.IsEscape(id)&&r.Stage>=9||p.Goal==id&&p.Score>=.42)continue;
+       if(FinalBoss.IsEscape(id)&&r.Stage>=FinalBoss.StartStage||p.Goal==id&&p.Score>=.42)continue;
        if(id==goal&&p.Source!=null)continue;
        double floor=alternative?.19:core?.37:.27;
        if(id==goal&&r.Stage>4)floor+=.10;
-       if(goal==FinalBoss.Wind&&r.Stage<=4)floor=.19;
        if(p.Score<floor||p.Goal==null&&(core&&goal!=FinalBoss.Wind||goal==plan.Boots)){
           p.Score=Math.Max(p.Score,floor);
           var held=RecipePaths.Best(id,r.Owned,r.Hero,shop).FirstOrDefault(r.Owned.Contains);

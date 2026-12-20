@@ -107,14 +107,16 @@ public partial class Vision {
    if(stats==null)return null;
    if(exact!=null)return stats.FirstOrDefault(s=>s.augment!=null&&s.augment.Replace("_dc_","_")==exact.Replace("_dc_","_")&&s.offered>0);
    var names=new HashSet<string>();
-   foreach(var line in details){
+   var ordered=new List<string>();
+   foreach(var line in details.OrderBy(t=>t.Y)){
       int end=line.Text.IndexOf(':');
       if(end<1||Drawback.Parse(line.Text)!=null)continue;
       string label=DB.Key(line.Text.Substring(0,end));
       if(label=="levels")label="level";
-      if(label.Length>=4)names.Add(label);
+      if(label.Length>=4){names.Add(label);ordered.Add(label);}
    }
    if(names.Count==0)return null;
+   names.Add(string.Concat(ordered));
    var matches=stats.Where(s=>s.offered>0&&Coach.AugmentSkill(s.augment,coach.R.Hero)==skill&&
       names.Contains(DB.Key(Coach.AugName(s.augment,coach.R.Hero).Split('·').Last()))).Take(2).ToList();
    return matches.Count==1?matches[0]:null;

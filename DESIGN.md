@@ -59,7 +59,7 @@ If a new Souvenir favors spell damage, compare the spells the player has already
 | Decision | Agreed behavior | What to verify |
 | --- | --- | --- |
 | 17. Skill points during combat | When a point is available and the next ability is identifiable, show only a small outline on its level-up button. Keep explanations and other guidance out of combat. | The mark goes away when the player spends the point, even if they pick another ability. |
-| 18. Courier tracking | Keep a local checklist starting with Sniper. Record a distinct clear after a confirmed qualifying win. Flag unclear results for review after the run and allow manual corrections. | A missed result never erases existing credit. A repeat win leaves the count unchanged. |
+| 18. Courier tracking | Start with Sniper and add each confirmed qualifying win once. Allow manual corrections. Two matching scans of the Puppet King achievement tooltip replace the checklist when the portraits agree with the printed count. | Correct missing and extra checks together. Incomplete scans preserve saved progress. Hero unlocks stay separate. |
 | 19. Setup and privacy | Launch a Windows app before playing. Provide an alignment preview and a hide/show hotkey. Recognize visible Dota content locally, discard frames after use and save no screenshots during ordinary play. | Hide marks when Dota loses focus, the game leaves Midway, or a screen is unreadable. Check alignment at 2560 × 1440 in English. |
 | 20. Data updates | Check for updated guide data at launch, use a local copy throughout the run and flag outdated information after a balance change. Keep screenshots and player progress on the PC. | A failed update leaves the last working version intact. No connection is needed to make a decision during a run. |
 
@@ -138,7 +138,7 @@ These targets apply to the planned version. Live performance remains unverified.
 
 ### Final boss equipment
 
-44. Every hero plans for Eul’s Scepter of Divinity before the Grand Finale. Prefer Wind Waker if affordable. A Wind Waker covers both goals. An ally’s item does not cover the player's goal. Retain the last-life priority and require a verified shop price before recommending a purchase.
+44. Every hero reserves an endgame slot for Wind Waker. Start pursuing Eul’s Scepter of Divinity and Wind Waker at Stage 3-1. Prefer Wind Waker if affordable. A Wind Waker covers both goals. An ally’s item does not cover the player's goal. Retain the last-life priority and require a verified shop price before recommending a purchase.
 
 ## In-game build planning after 4.0
 
@@ -167,7 +167,7 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 | Decision | Agreed behavior |
 | --- | --- |
 | 60. Replay analysis | Calculate Tier 4+ souvenir combination results offline from historical replays and distribute the summaries with the guide. Include wins, losses and sample sizes. Account for the extra chances to collect souvenirs in longer runs. Label final combinations separately from choices made at a particular stage. |
-| 61. Core items | Usually star three or four of the six endgame items, including the Eul’s to Wind Waker path. Leave room for flexible choices. A star describes the build goal. A pin preserves one particular offer. |
+| 61. Core items | Star three core items and their ingredients. Add the Eul’s to Wind Waker path from Stage 3-1 onward. Leave room for flexible choices. A star describes the build goal. A pin preserves one particular offer. |
 | 62. Recipe routes | Highlight the preferred route based on owned parts, costs and availability. Show other valid routes on inspection. Mark the required copies along the preferred route as described in decisions 47 and 48. |
 | 63. Build fit | Recommend physical damage equipment on a spellcasting plan only for a verified interaction or a meaningful defensive benefit. Explain the benefit. If no useful purchase exists, consider saving or a budgeted reroll. Apply this to video priorities and components too. |
 | 64. Standalone augments | Prioritize equipment progress over buying ordinary standalone augments. Allow exceptional synergy, a meaningful ability breakpoint or surplus endgame gold. Rarity alone is insufficient. For Amplifier purchases, verify both a positive augment and room on the same item. Check adjacency for Adjacent Amplifier. |
@@ -205,7 +205,7 @@ Use the player’s shop sequence as an acceptance test for a confirmed spellcast
 | --- | --- |
 | Stage 2-1 · 2,846 gold · Pavise, Kaya and Aether Lens | A possible Solar Crest upgrade alone cannot justify recommending Pavise. Identify the build goal or concrete defensive need behind any green purchase. |
 | Stage 2-2 · 4,757 gold · the player hovers over Aether Lens | Keep the same plan and action as before the hover. Inspect Lens at the visible sale price of 1,680 gold. The 2,100 in its tooltip is the list price. If a target is hidden, suppress the obscured mark until the shop is readable again. |
-| Stage 2-3 · 5,443 gold · Eul’s and a discounted Blade of Alacrity | With no personal escape, mark the Eul’s path as core. A video preference for Dragon Lance cannot by itself justify buying the blade. Evaluate the visible drawbacks and reserves before choosing a purchase. |
+| Stage 2-3 · 5,443 gold · Eul’s and a discounted Blade of Alacrity | Defer Eul’s until Stage 3-1. Shared ingredients may still advance another active goal. A video preference for Dragon Lance cannot by itself justify buying the blade. Evaluate the visible drawbacks and reserves before choosing a purchase. |
 | Stage 2 finale · 9,259 gold · Boots of Speed and Aether Lens owned | With Force Boots planned, warn that Phase Boots would consume the reserved boots. Mark Force Staff and its missing parts according to the priority of Force Boots. |
 | Stage 3-1 · 11,455 gold · Crystalys and Vambrace | With both Bracers already owned, show both as covered on the applicable Vambrace route. A Daedalus timing in the video alone cannot make Crystalys the caster’s next purchase. |
 | Stage 3-2 · 13,949 gold · Mask of Madness with Scatterblast modifiers | Evaluate the modifiers separately from the recipe. A useful spell modifier on a component cannot by itself justify finishing Mask of Madness. |
