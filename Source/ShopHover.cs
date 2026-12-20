@@ -30,7 +30,9 @@ public partial class Vision {
           int left=line.Box.Left-z(91),top=line.Box.Top-z(18),width=z(360);
           if(left<0||left+width>image.W||top<0)continue;
           int start=left+z(9),span=width-z(18);
-          int y=Math.Max(0,top-z(6));
+          // The inventory title is vertically centered in a taller header.
+          // Its top is about 27 logical pixels below the border (shop: 18).
+          int y=Math.Max(0,top-z(13));
           for(;y<=top+z(6)&&y+z(6)<image.H;y++)
              if(image.Mean(start,y,span,1)<4&&image.Mean(start,y+z(5),span,1)>14)break;
           if(y>top+z(6)||y+z(70)>=image.H)continue;
@@ -40,6 +42,21 @@ public partial class Vision {
           if(patterns.Length==0)continue;
           var icon=image.Search(patterns,new Rectangle(left+z(8),y+z(6),z(78),z(58)),
              z(66),z(48),Math.Max(1,z(1)),false,exact?.84:.88).FirstOrDefault();
+          // Only extend the box across the socket column when the same
+          // black border and filled header continue above that column.
+          int wide=z(608),extra=left+width+z(9),length=wide-width-z(18);
+          if(left+wide<=image.W&&image.Mean(extra,y,length,1)<4&&image.Mean(extra,y+z(5),length,1)>14){
+             width=wide;
+             // A grade or other overlay can cover the lower half of the
+             // icon in a screenshot. Require the exact title and a strong
+             // match on the exposed half of a two-column header.
+             if(icon==null&&exact){
+                var pattern=new GearIcon{Id=id,Shape=GearShape(patterns[0].Mat,GearDetail.Header)};
+                var box=new Rectangle(left+z(14),y+z(10),z(66),z(48));
+                var hit=GearMatch(image,box,new[]{pattern},z,0,GearDetail.Header);
+                if(hit!=null&&hit.Fit>=.95)icon=hit;
+             }
+          }
           if(icon==null)continue;
           int bottom=y+z(70);
           while(bottom<image.H&&image.Mean(start,bottom,span,1)>=4)bottom++;

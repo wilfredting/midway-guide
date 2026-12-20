@@ -13,6 +13,20 @@ public partial class Vision {
  }
  static readonly string[] GradesByRarity={"common","uncommon","rare","legendary","eldritch"};
  internal static bool IsRarity(string text){return GradesByRarity.Contains(DB.Key(text));}
+ // The unsocketed augment tooltip follows the HUD tray, independently
+ // of the shop. Its rarity and penalty belong only to this inspection.
+ static AugmentCard ReadSocketHover(List<Readout> lines,int w,int h,Func<int,int> z){
+    var title=lines.FirstOrDefault(t=>t.X>w/2+z(240)&&t.Y>h-z(330)&&DB.Key(t.Text)=="clicktosocket");
+    if(title==null)return null;
+    var band=lines.FirstOrDefault(t=>Math.Abs(t.X-title.X)<z(24)&&t.Y>title.Y+z(42)&&
+       t.Y<title.Y+z(155)&&IsRarity(t.Text));
+    if(band==null)return null;
+    var block=lines.Where(t=>Math.Abs(t.X-band.X)<z(146)&&t.Y>title.Y+z(10)&&
+       (t.Y<=band.Y+z(7)||t.Y<=band.Y+z(38)&&Drawback.Parse(t.Text)!=null)).ToList();
+    var box=new Rectangle(band.X+z(104),band.Y-z(10),z(29),z(20));
+    if(box.Right>w||box.Bottom>h)return null;
+    return new AugmentCard{Box=box,Lines=block,Rarity=DB.Key(band.Text)};
+ }
  static string Rarity(List<Readout> details){
     return details.Select(l=>DB.Key(l.Text)).FirstOrDefault(GradesByRarity.Contains);
  }
@@ -36,7 +50,8 @@ public partial class Vision {
     });
  }
  static bool WorthPremium(Coach coach,List<Readout> details,string rarity){
-    if(rarity==null)return false;
+    // A tolerable penalty never justifies paying extra.
+    if(rarity==null||rarity=="eldritch")return false;
     var grade=Grade(coach,new AugmentCard{Lines=details,Rarity=rarity});
     return grade=="S"||grade=="A"||grade=="B";
  }
@@ -115,15 +130,21 @@ public partial class Vision {
        }
     }
  }
+ const double UncommonBonus=.04,RareBonus=.08,LegendaryBonus=.14;
  // Grade the modifier itself. A great roll on an expensive or off-plan
  // host should never override the separate BUY / SAVE / PIN decision.
  internal static string Grade(Coach coach,AugmentCard card){
     var details=card.Lines;
-    if(card.Rarity=="eldritch"){
-       var ranks=details.Select(l=>Drawback.Parse(l.Text)).Where(d=>d!=null).Select(d=>d.HarmRank).Distinct().ToArray();
-       return ranks.Length==1&&ranks[0]>0?"#"+ranks[0]:"?";
-    }
     var r=coach.R;
+    if(card.Rarity=="eldritch"){
+       var losses=details.Select(l=>Drawback.Parse(l.Text)).Where(d=>d!=null)
+          .GroupBy(d=>new{d.Stat,d.Amount,d.Percent}).Select(g=>g.First()).ToArray();
+       if(losses.Length!=1)return "?";
+       // Use the same cost as a mixed augment. Measure how much of a
+       // rarity bonus it would erase, with S reserved for no effective loss.
+       double cost=losses[0].Cost(r);
+       return cost==0?"S":cost<UncommonBonus?"A":cost<RareBonus?"B":cost<LegendaryBonus?"C":"D";
+    }
     var skill=ShopSkill(r.Hero,details);
     var bonus=SouvenirBonus(r,details);
     var loss=details.Select(l=>Drawback.Parse(l.Text)).FirstOrDefault(t=>t!=null);
@@ -148,7 +169,7 @@ public partial class Vision {
        value=other.Id.StartsWith(r.Hero.Substring("npc_dota_hero_".Length)+"_")?
           Math.Min(.28,other.Score):other.Score;
     }
-    value+=card.Rarity=="legendary"?.14:card.Rarity=="rare"?.08:card.Rarity=="uncommon"?.04:0;
+    value+=card.Rarity=="legendary"?LegendaryBonus:card.Rarity=="rare"?RareBonus:card.Rarity=="uncommon"?UncommonBonus:0;
     if(loss!=null)value-=loss.Cost(r);
     return value>=.52?"S":value>=.34?"A":value>=.24?"B":value>=.14?"C":"D";
  }

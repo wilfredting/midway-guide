@@ -42,11 +42,16 @@ public partial class Vision {
  }
  // Ignore socket gems, the hotkey and the lower-right charge count. Both
  // the observed patch and its reference must be centered after masking.
- static float[] GearShape(float[] input,bool charges=false){
+ enum GearDetail { Normal,Charges,Header,Clipped }
+ static float[] GearShape(float[] input,GearDetail detail=GearDetail.Normal){
     float sum=0,squares=0;var result=new float[34];int n=0;
     for(int i=0;i<48;i++){
        int x=i%6,y=i/6;
-       if(x<2&&(y<2||y>=4)||x>=4&&y>=7||charges&&x>=3&&y>=4)continue;
+       if(detail==GearDetail.Header){
+          if(y>=4)continue;
+       }else if(detail==GearDetail.Clipped){
+          if(y<3||x>=4&&y>=6)continue;
+       }else if(x<2&&(y<2||y>=4)||x>=4&&y>=7||detail==GearDetail.Charges&&x>=3&&y>=4)continue;
        float value=input[i];result[n++]=value;sum+=value;squares+=value*value;
     }
     float avg=sum/n;
@@ -56,7 +61,7 @@ public partial class Vision {
     return result;
  }
  class GearIcon {
-    internal string Id;internal float[] Shape,Masked;
+    internal string Id;internal float[] Shape,Masked,Clipped;
  }
  static string EquipmentId(string key){
     if(key.StartsWith("item_dc_vambrace_",StringComparison.Ordinal))return "item_dc_vambrace";
@@ -79,16 +84,16 @@ public partial class Vision {
       .ThenByDescending(t=>t.Id.StartsWith("item_dark_carnival_",StringComparison.Ordinal))
       .ThenBy(t=>t.Id.EndsWith("_roshan",StringComparison.Ordinal)).ToArray();
  }
- static Found GearMatch(Plane p,Rectangle slot,GearIcon[] art,Func<int,int> z,int extra=0,bool charges=false){
+ static Found GearMatch(Plane p,Rectangle slot,GearIcon[] art,Func<int,int> z,int extra=0,GearDetail detail=GearDetail.Normal){
     var input=new float[48];
-    int width=z(61)+extra,height=z(45);
+    int width=detail==GearDetail.Header?z(66):z(61)+extra,height=detail==GearDetail.Header?z(48):z(45);
     int d=Math.Max(1,z(1)),radius=Math.Max(2,d);
     Found match=null;
     for(int y=slot.Top-radius;y<=slot.Top+radius;y+=d)for(int x=slot.Left-radius;x<=slot.Left+radius;x+=d){
        if(x<0||x+width>p.W||y<0||y+height>p.H||!p.Sample(x,y,width,height,false,input))continue;
-       var shape=GearShape(input,charges);if(shape==null)continue;
+       var shape=GearShape(input,detail);if(shape==null)continue;
        foreach(var refIcon in art){
-          var other=charges?refIcon.Masked:refIcon.Shape;
+          var other=detail==GearDetail.Charges?refIcon.Masked:detail==GearDetail.Clipped?refIcon.Clipped:refIcon.Shape;
           if(other==null)continue;
           float fit=0;
           for(int i=0;i<shape.Length;i++)fit+=shape[i]*other[i];
@@ -208,6 +213,25 @@ public partial class Vision {
     internal string Layout;
  }
  InventoryHistory seenInventory;
+ // A lower-row tooltip can hide the top of an equipped item. Match the
+ // exposed portion for display only, never as evidence of ownership.
+ List<Found> VisibleGear(Plane screen,Func<int,int> z,List<Found> bag,ItemPopup popup){
+    if(popup==null||seenInventory==null||seenInventory.Slots==null)return bag;
+    var items=new List<Found>(bag);
+    for(int i=0;i<3;i++){
+       var slot=seenInventory.Slots[i];
+       if(seenInventory.Contents[i]!=null||!popup.Box.IntersectsWith(slot)||
+          popup.Box.Bottom>slot.Top+slot.Height/3)continue;
+       var hit=GearMatch(screen,slot,gearTemplates,z,0,GearDetail.Clipped);
+       // As with full HUD icons, one rounded pixel matters at 720p.
+       if(z(61)<50&&hit!=null&&hit.Fit>=.90&&hit.Fit<.94){
+          string candidate=hit.Id;
+          hit=GearMatch(screen,slot,gearTemplates.Where(t=>t.Id==candidate).ToArray(),z,1,GearDetail.Clipped);
+       }
+       if(hit!=null&&hit.Fit>=.94)items.Add(hit);
+    }
+    return items;
+ }
  // Inspect the current slot, never the order of the saved inventory. The
  // latter can include manual items and cannot locate duplicate copies.
  Found InventoryHover(List<Found> bag,Point cursor){
@@ -232,7 +256,8 @@ public partial class Vision {
     if(Art.Items.Count==0)return bag;
     if(gearTemplates==null){
        equipment=EquipmentArt();
-       gearTemplates=equipment.Select(t=>new GearIcon{Id=EquipmentId(t.Id),Shape=GearShape(t.Mat),Masked=GearShape(t.Mat,true)})
+       gearTemplates=equipment.Select(t=>new GearIcon{Id=EquipmentId(t.Id),Shape=GearShape(t.Mat),
+          Masked=GearShape(t.Mat,GearDetail.Charges),Clipped=GearShape(t.Mat,GearDetail.Clipped)})
           .Where(t=>t.Shape!=null).ToArray();
     }
     var occupied=new Rectangle[9];int index=-1;
@@ -251,7 +276,7 @@ public partial class Vision {
           hit=GearMatch(screen,rect,gearTemplates.Where(a=>a.Id==candidate).ToArray(),z,1);
        }
        if(hit!=null&&hit.Fit>=.81&&hit.Fit<.91){
-          var visible=GearMatch(screen,rect,gearTemplates,z,0,true);
+          var visible=GearMatch(screen,rect,gearTemplates,z,0,GearDetail.Charges);
           if(visible!=null&&visible.Id==hit.Id&&visible.Fit>=.94)hit=visible;
        }
        if(hit!=null&&hit.Fit>=.91)bag.Add(hit);

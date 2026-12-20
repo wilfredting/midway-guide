@@ -32,6 +32,8 @@ public class Reading {
  internal Vision.ItemPopup Popup;
  internal string HoverItem;
  internal Found HoverGear;
+ internal List<Found> Inventory=new List<Found>();
+ internal Vision.AugmentCard SocketHover;
  internal string SocketNote;
  internal Vision.Shelf HoverSlot;
  internal bool Obscured,ShoppingBreak;
@@ -48,16 +50,13 @@ public class Reading {
     var notes=PlanBadges.Add(this,display);
     var panel=new Mark(Rectangle.Empty,shortcut?"CTRL + ALT + F6":"RUN GUIDE"){
        Panel=Backstage,HideSide=!ShoppingBreak,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};
-    if(HoverGear!=null&&HoverGear.Id==HoverItem){
-       var chart=new RecipeDiagram(HoverItem,Backstage,Popup==null?HoverGear.Box:Popup.Box);
-       panel.Diagram=chart;
-       bool star=chart.CoreParts.Contains(HoverItem);
-       if((star||chart.Blue(HoverItem))&&(Popup==null||!Popup.Box.IntersectsWith(HoverGear.Box)))
-          display.Add(new Mark(HoverGear.Box,"",gold:star){Badge=true,ItemId=HoverItem});
-    }else if(Popup!=null)panel.Diagram=new RecipeDiagram(Popup.Id,Backstage,Popup.Box);
-    else if(inspect!=null&&panel.Parts!=null&&panel.Parts.Id==inspect)
+    if(Popup!=null||HoverGear!=null&&HoverGear.Id==HoverItem){
+       string id=Popup!=null?Popup.Id:HoverItem;
+       if(RecipePaths.Parents(id,Backstage.Hero).Any())
+          panel.Diagram=new RecipeDiagram(id,Backstage,Popup!=null?Popup.Box:HoverGear.Box,Shop);
+    }else if(inspect!=null&&panel.Parts!=null&&panel.Parts.Id==inspect)
        panel.Diagram=new RecipeDiagram(inspect,Backstage,Rectangle.Empty);
-    display.Add(panel);
+    if(!panel.HideSide||panel.Diagram!=null||Facts.Screen!="HUD")display.Add(panel);
     return display;
  }
  public Run State;public List<Mark> Marks=new List<Mark>();
@@ -155,7 +154,8 @@ public partial class Vision {
       bool planScreen=read.Facts.Screen=="Shop"||read.Facts.Screen=="Vendor"||read.Mode=="Shifty"||read.Facts.Screen=="Smitty"||read.Facts.Screen=="Backstage"||read.Facts.Screen=="Reward"||
           read.Facts.Screen=="Sockets"||read.Facts.Screen=="Augment Upgrader";
       if(planScreen)read.State.Note=new PlanNote(read);
-      if((planScreen||read.HoverGear!=null)&&DB.Heroes.Contains(read.State.Hero)){
+      bool hudPlan=read.HoverGear!=null||read.SocketHover!=null||read.Facts.Screen=="HUD"&&read.Inventory.Count>0;
+      if((planScreen||hudPlan)&&DB.Heroes.Contains(read.State.Hero)){
          var guide=new Coach(read.State);
          read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
       }
@@ -371,7 +371,8 @@ public partial class Vision {
    bool socket=has("choose a socket|apply this augment|choose an empty socket|click an empty socket|drag into a socket");
    var scan=shop&&!socket?ScanShop(screen,lines,r.Gold,z):null;
    if(!socket&&!ObserveOnly){
-      if(identified&&ShopCursor.HasValue&&!eventCard)a.HoverGear=InventoryHover(bag,ShopCursor.Value);
+      a.SocketHover=ReadSocketHover(lines,w,h,z);
+      if(identified&&ShopCursor.HasValue&&!eventCard&&a.SocketHover==null)a.HoverGear=InventoryHover(bag,ShopCursor.Value);
       if(scan!=null)a.Popup=scan.Popup;
       else if(a.HoverGear!=null||a.ShoppingBreak)
          a.Popup=ItemPopup.Find(screen,lines,EquipmentNames(EquipmentArt()),z);
@@ -381,6 +382,7 @@ public partial class Vision {
       }
       if(a.Popup!=null)a.HoverItem=a.Popup.Id;
       else if(a.HoverGear!=null)a.HoverItem=a.HoverGear.Id;
+      if(identified&&!eventCard)a.Inventory=VisibleGear(screen,z,bag,a.Popup);
    }
    if(identified)ObserveSale(scan,a.Facts,screen,lines,bag,z);
    int bar=ReadHearts(a,screen,identified);

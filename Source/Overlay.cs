@@ -48,15 +48,10 @@ public static partial class Ink {
          Rectangle badge=m.Box;badge.Offset(dx,dy);
          if(m.Grade!=null){
             Color tint=m.Grade=="S"?Gold:m.Grade=="A"?Mint:m.Grade=="B"?C("81C8FF"):m.Grade=="D"?Red:Dim;
-            int harm;
-            if(m.Grade.StartsWith("#")&&int.TryParse(m.Grade.Substring(1),out harm))tint=harm<=6?Red:Dim;
-            if(m.Gold){
-               float d=badge.Height;
-               Box(g,badge.Left-d-2*s,badge.Top,d,d,Bg,5*s,Gold,s);
-               Text(g,"★",badge.Left-d-2*s,badge.Top-s,d,d,.78f*d,Gold,true,1,"Segoe UI Symbol");
-            }
             Box(g,badge.X,badge.Y,badge.Width,badge.Height,Bg,5*s,tint,1.25f*s);
-            Text(g,m.Grade,badge.X,badge.Y,badge.Width,badge.Height,badge.Height*(m.Grade.Length>=3?.50f:m.Grade.Length>1?.61f:.70f),tint,true,1);
+            float star=m.Gold?badge.Height:0;
+            if(m.Gold)Text(g,"★",badge.X+2*s,badge.Y-s,star,star,.78f*star,Gold,true,1,"Segoe UI Symbol");
+            Text(g,m.Grade,badge.X+star,badge.Y,badge.Width-star,badge.Height,badge.Height*(m.Grade.Length>=3?.50f:m.Grade.Length>1?.61f:.70f),tint,true,1);
             continue;
          }
          if(m.Gold){

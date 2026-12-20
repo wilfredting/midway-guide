@@ -33,6 +33,7 @@ internal sealed class PlanNote {
 public sealed class RunPlan {
  internal readonly string[] FinalItems,BuildGoals;
  internal readonly EndgamePlan Loadout;
+ internal readonly HashSet<string> CoreParts,GoalParts;
  internal readonly string FocusId;
  internal readonly string[] AugmentTargets,Wishlist;
  internal readonly string WishlistHeader;
@@ -46,6 +47,8 @@ public sealed class RunPlan {
     var note=r.Note!=null&&r.Note.Key==PlanNote.Context(r)?r.Note:null;
     var live=note!=null&&note.Action!=null;
     Hero=r.Hero;Loadout=c.Loadout;Owned=r.Owned.ToArray();
+    CoreParts=RecipePaths.Ingredients(Loadout.CoreItems,Hero);
+    GoalParts=RecipePaths.Ingredients(Loadout.ShoppingItems.Concat(Loadout.Alternates).Except(Loadout.CoreItems),Hero);
     var relics=c.Relics();
     Wishlist=relics.Take(3).Select(p=>p.Id).ToArray();
     WishlistHeader="WISHLIST · TIER 4+";

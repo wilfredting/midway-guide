@@ -60,6 +60,20 @@ public sealed class Reader {
                 }
             }
         }
+        // The small tray card can lose the first letters of its effect or
+        // the rarity. Retry just this card, keeping unrelated HUD text out.
+        var tray=lines.FirstOrDefault(t=>t.X>image.Width/2+320*s&&t.Y>image.Height-440*s&&
+            DB.Key(t.Text).Contains("cktosock"));
+        if(tray!=null){
+            int x=(int)Math.Round((tray.X-image.Width/2)/s)-200;
+            int y=(int)Math.Round(tray.Y/s)-20;
+            var detail=new List<Readout>();
+            ReadDetail(image,detail,s,x,y,400,Math.Min(238,1440-y),image.Height<=900?3:2);
+            if(detail.Any(t=>DB.Key(t.Text)=="clicktosocket")&&detail.Any(t=>Vision.IsRarity(t.Text))){
+                lines.RemoveAll(t=>Math.Abs(t.X-tray.X)<200*s&&t.Y>=y*s&&t.Y<(y+238)*s);
+                lines.AddRange(detail);
+            }
+        }
         // A tilted background can make full-frame OCR split or rotate the
         // socket prompt, losing the selected augment. Isolate the card and
         // its instruction before deciding which kind of gear is eligible.

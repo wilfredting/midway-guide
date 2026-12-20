@@ -22,9 +22,21 @@ public static partial class Program {
     var judge=new Coach(new Run{Hero=DB.Sniper});
     Func<string[],string> penalty=lines=>Vision.Grade(judge,new Vision.AugmentCard{
        Rarity="eldritch",Lines=lines.Select(t=>Line(t,0,0)).ToList()});
-    for(int i=0;i<rolls.Length;i++)Check(penalty(new[]{rolls[i]})=="#"+(i+1),"Eldritch rank for "+rolls[i]);
-    Check(penalty(new[]{"ELDRITCH"})=="?"&&penalty(rolls)=="?","Unreadable or conflicting penalties stay unranked");
-    log("Eldritch · 11 relative penalty ranks and unknown rolls");
+    foreach(var roll in rolls)Check("SABCD".Contains(penalty(new[]{roll})),"Eldritch grade for "+roll);
+    Check(penalty(new[]{"ELDRITCH"})=="?"&&penalty(rolls)=="?"&&penalty(new[]{"Damage: -5","Damage: -9"})=="?",
+       "Unreadable or conflicting penalties stay unranked");
+    Check(penalty(new[]{"All stats: -1"})=="A"&&penalty(new[]{"All stats: -2"})=="B"&&
+       penalty(new[]{"All stats: -3"})=="C"&&penalty(new[]{"All stats: -6"})=="D",
+       "Larger losses get worse grades");
+    var caster=new Run{Hero="npc_dota_hero_lina",Stage=10,Lives=2};
+    caster.AddRelic("splintered_bolt");
+    string attack=penalty(new[]{"Damage: -10"});
+    judge=new Coach(caster);
+    Check(penalty(new[]{"Damage: -5"})=="A"&&penalty(new[]{"Damage: -10"})=="A"&&attack=="B",
+       "Lina's spellcasting build tolerates attack damage loss better than Sniper");
+    caster.AddRelic("berserkers_blood");
+    Check(penalty(new[]{"Mana: -30"})=="S","A zero-cost mana penalty earns S");
+    log("Eldritch · 11 penalty types, build and amount sensitivity, S through D and unknown rolls");
     var escapeShop=new Vision.ShopScan();
     var column=Quote(FinalBoss.Wind,6800);
     column.Parts.Add(Quote(FinalBoss.Euls,2600));

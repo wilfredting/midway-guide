@@ -23,14 +23,18 @@ internal sealed class RecipeDiagram {
  internal readonly string Id;
  readonly string hero;
  internal readonly Rectangle Popup;
- internal readonly HashSet<string> Goals,Core,CoreParts=new HashSet<string>(),GoalParts=new HashSet<string>();
+ internal readonly RectangleF[] Offers;
+ internal readonly HashSet<string> Goals,Core,CoreParts,GoalParts;
  internal readonly List<Step[]> Paths=new List<Step[]>();
  internal IEnumerable<Step> Rows{get{return Paths.SelectMany(p=>p);}}
- internal RecipeDiagram(string id,RunPlan plan,Rectangle popup){
+ internal RecipeDiagram(string id,RunPlan plan,Rectangle popup,Vision.ShopScan shop=null){
     Id=id;Popup=popup;hero=plan.Hero;
+    Offers=shop==null?new RectangleF[0]:shop.Slots.Concat(shop.InspectOnly)
+       .Where(row=>!row.Area.IsEmpty).Select(row=>(RectangleF)row.Area).ToArray();
     Core=new HashSet<string>(plan.Loadout.CoreItems);
     Goals=new HashSet<string>(plan.Loadout.ShoppingItems.Concat(plan.Loadout.Alternates));
-    foreach(string key in Goals)Include(key,Core.Contains(key)?CoreParts:GoalParts);
+    CoreParts=plan.CoreParts;
+    GoalParts=plan.GoalParts;
     if(!DB.Data.Guides.Obtainable(id,hero))return;
     var roots=RecipePaths.Choices(id).Where(p=>RecipePaths.Craftable(id,hero)&&p.Length>0)
        .Select(p=>new Step(id,p,null)).ToArray();
@@ -46,10 +50,6 @@ internal sealed class RecipeDiagram {
  }
  // A shared part can carry both a blue route outline and a core star.
  internal bool Blue(string id){return GoalParts.Contains(id)&&!Core.Contains(id);}
- void Include(string id,HashSet<string> parts){
-    if(!parts.Add(id)||!RecipePaths.Craftable(id,hero))return;
-    foreach(var part in RecipePaths.Choices(id).SelectMany(p=>p))Include(part,parts);
- }
  int Priority(string id){
     return Core.Contains(id)?0:CoreParts.Contains(id)?1:Goals.Contains(id)?2:GoalParts.Contains(id)?3:4;
  }

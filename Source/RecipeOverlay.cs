@@ -16,16 +16,44 @@ public static partial class Ink {
     internal int[] Widths;
     internal float Scale;
  }
+ // Try space directly above the item first. If occupied, slide along
+ // the same row or to the next clear row, staying inside this zone.
+ static IEnumerable<RectangleF> Positions(RectangleF box,RectangleF zone,List<RectangleF> avoid,float gap){
+    yield return box;
+    if(!avoid.Any(box.IntersectsWith))yield break;
+    var rows=new HashSet<float>{box.Top,zone.Top,zone.Bottom-box.Height};
+    foreach(var a in avoid){
+       rows.Add(a.Bottom+gap);
+       rows.Add(a.Top-gap-box.Height);
+    }
+    foreach(float y in rows){
+       if(y<zone.Top||y+box.Height>zone.Bottom+.01f)continue;
+       var row=new RectangleF(box.X,y,box.Width,box.Height);
+       if(!avoid.Any(row.IntersectsWith)){yield return row;continue;}
+       foreach(var a in avoid){
+          if(a.Bottom<=y||a.Top>=row.Bottom)continue;
+          float left=a.Left-gap-row.Width,right=a.Right+gap;
+          if(left>=zone.Left&&left+row.Width<=zone.Right)yield return new RectangleF(left,y,row.Width,row.Height);
+          if(right>=zone.Left&&right+row.Width<=zone.Right)yield return new RectangleF(right,y,row.Width,row.Height);
+       }
+    }
+ }
  internal static Chart Arrange(RecipeDiagram chart,Size view,float scale,List<RectangleF> avoid,bool warning){
     if(chart.Paths.Count==0)return null;
     var tip=chart.Popup;
+    if(chart.Offers.Length>0){
+       avoid=avoid.Concat(chart.Offers).ToList();
+       // The Backstage heading and the player-view controls sit above the shop.
+       avoid.Add(new RectangleF(view.Width/2-160*scale,0,320*scale,86*scale));
+       avoid.Add(new RectangleF(view.Width-272*scale,0,272*scale,338*scale));
+    }
     // Keep the wallet, reroll button, inventory and the plan panel readable.
     var area=RectangleF.FromLTRB(view.Width*.16f,8*scale,view.Width-8*scale,view.Height*.795f);
     Chart best=null;float score=float.MinValue;
     float gap=6*scale;
     var zones=new[]{
-       RectangleF.FromLTRB(area.Left,tip.Bottom+gap,area.Right,area.Bottom),
        RectangleF.FromLTRB(area.Left,area.Top,area.Right,tip.Top-gap),
+       RectangleF.FromLTRB(area.Left,tip.Bottom+gap,area.Right,area.Bottom),
        RectangleF.FromLTRB(tip.Right+gap,area.Top,area.Right,area.Bottom),
        RectangleF.FromLTRB(area.Left,area.Top,tip.Left-gap,area.Bottom)
     };
@@ -37,22 +65,24 @@ public static partial class Ink {
        int w=widths.Sum()+Pad*2*widths.Length,h=Pad*2+high*RowHeight+(warning?20:0);
        for(int i=0;i<zones.Length;i++){
           var z=RectangleF.Intersect(zones[i],area);
-          float s=Math.Min(scale,Math.Min(z.Width/w,z.Height/h));
-          if(s<=0)continue;
-          float x=i==3?z.Right-w*s:i==2?z.Left:Math.Max(z.Left,Math.Min(z.Right-w*s,tip.Left));
-          float y=i==1?z.Bottom-h*s:i==0?z.Top:Math.Max(z.Top,Math.Min(z.Bottom-h*s,tip.Top));
-          var box=new RectangleF(x,y,w*s,h*s);
-          // Shift past a highlighted row when a little space is available.
-          var positions=new List<RectangleF>{box};
-          foreach(var a in avoid.Where(box.IntersectsWith)){
-             if(a.Bottom+gap+box.Height<=z.Bottom)positions.Add(new RectangleF(x,a.Bottom+gap,box.Width,box.Height));
-             if(a.Top-gap-box.Height>=z.Top)positions.Add(new RectangleF(x,a.Top-gap-box.Height,box.Width,box.Height));
-          }
-          foreach(var option in positions){
-             float rank=s/scale-.015f*cols-.025f*i-Math.Abs(option.Y-y)/view.Height*.2f;
-             foreach(var a in avoid)if(option.IntersectsWith(a))rank-=.18f;
-             if(rank<=score)continue;
-             score=rank;best=new Chart{Box=option,Scale=s,Height=high,Widths=widths};
+          float fit=Math.Min(scale,Math.Min(z.Width/w,z.Height/h));
+          if(fit<=0)continue;
+          // A slightly smaller chart can fit between the last offer and
+          // the tooltip. Fall back to the sides or below for tall dialogs.
+          for(float s=fit;s>0;s-=scale*.125f){
+             float baseScore=s/scale-.015f*cols+(i==0?.36f:0);
+             if(baseScore<=score)break;
+             float middle=tip.Left+(tip.Width-w*s)/2;
+             float x=i==3?z.Right-w*s:i==2?z.Left:Math.Max(z.Left,Math.Min(z.Right-w*s,middle));
+             float y=i==0?z.Bottom-h*s:i==1?z.Top:Math.Max(z.Top,Math.Min(z.Bottom-h*s,tip.Top));
+             foreach(var option in Positions(new RectangleF(x,y,w*s,h*s),z,avoid,gap)){
+                float distance=Math.Abs(option.Y-y)/view.Height+Math.Abs(option.X-x)/view.Width;
+                float rank=baseScore-distance*.2f;
+                foreach(var a in avoid)if(option.IntersectsWith(a))rank-=.4f;
+                if(rank<=score)continue;
+                score=rank;best=new Chart{Box=option,Scale=s,Height=high,Widths=widths};
+             }
+             if(i!=0||s<=scale*.76f)break;
           }
        }
     }

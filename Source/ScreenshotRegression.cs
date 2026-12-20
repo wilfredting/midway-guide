@@ -100,26 +100,34 @@ public static partial class Program {
        var hero=new Run{Hero=run.Hero,Stage=7,Lives=2};
        hero.AddRelic("splintered_bolt");
        eye=new Vision();eye.Arm(hero.Hero);
+       var inventoryRun=hero.Clone();
        Func<int,int,Reading> hover=(x,y)=>{
-          eye.ShopCursor=new Point(x,y);
-          return eye.Evaluate(lines,screen,hero.Clone(),profile);
+          eye=eye.ForFrame();eye.ShopCursor=new Point(x,y);
+          var result=eye.Evaluate(lines,screen,inventoryRun.Clone(),profile);
+          inventoryRun=result.State;
+          return result;
        };
        var boots=hover(1685,1283);
-       Check(boots.State.Owned.Count==0&&boots.Display(false,true).Last().Diagram.Id=="item_dc_force_boots",
-          "Hover can inspect an item before the inventory confirms ownership");
+       Check(boots.State.Owned.Count==0&&boots.HoverItem=="item_dc_force_boots"&&
+          !boots.Display(false,true).Any(m=>m.Diagram!=null),
+          "Recognize finished Force Boots without showing how to craft them");
        boots=hover(1685,1283);
        var marks=boots.Display(false,true);
        Check(marks.Any(m=>m.Badge&&m.Gold&&m.Box.Contains(1685,1283))&&
-          marks.Last().HideSide&&marks.Last().Diagram.Id=="item_dc_force_boots"&&marks.Last().Diagram.Paths.Count>0,
+          !marks.Any(m=>m.Diagram!=null||m.Panel!=null&&!m.HideSide),
           "Show a star on core Force Boots without opening the shop");
        Check(!boots.Display(true,true).Any(m=>m.Badge||m.Diagram!=null),"Hidden plan also hides inventory recipes");
        var pack=hover(1510,1415).Display(false,true);
        Check(pack.Any(m=>m.Diagram!=null&&m.Diagram.Id=="item_vitality_booster"&&m.Diagram.Paths.Count>1),
           "Hover the backpack for all eligible build paths");
-       Check(!hover(1599,1405).Display(false,true).Any(m=>m.Badge||m.Diagram!=null),"An empty slot dismisses the recipe");
+       var away=hover(1599,1405).Display(false,true);
+       Check(!away.Any(m=>m.Diagram!=null)&&away.Any(m=>m.Badge&&m.Gold&&m.Box.Contains(1685,1283)),
+          "An empty slot dismisses the recipe and leaves the core star on Force Boots");
        lines.Add(Line("Backstage",1180,30));
-       Check(hover(1685,1283).Display(false,true).Any(m=>m.Diagram!=null&&!m.HideSide),"Keep the plan visible at a break");
+       Check(hover(1685,1283).Display(false,true).Any(m=>m.Panel!=null&&!m.HideSide),"Keep the plan visible at a break");
        log("Inventory hover · active slots, backpack, empty slot, plan toggle and Backstage");
+       CheckInventoryTooltips(log);
+       CheckSocketHover(log);
        place("laguna-offer",445,145);
        add("lina-five-slots",1020,1242);
        lines=new Reader().Scan(frame);

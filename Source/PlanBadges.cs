@@ -4,6 +4,27 @@ using System.Collections.Generic;
 using System.Drawing;
 namespace Midway {
 internal static class PlanBadges {
+ static void Inventory(Reading read,List<Mark> marks){
+    if(read.Facts.Screen!="HUD"&&read.Facts.Screen!="Shop"&&read.Facts.Screen!="Backstage")return;
+    var hovered=read.HoverGear;
+    // A verified tooltip can identify an otherwise unreadable locked slot.
+    // Use that evidence only for this frame and never mark the same slot twice.
+    var gear=read.Inventory.AsEnumerable();
+    if(hovered!=null&&hovered.Id==read.HoverItem)
+       gear=gear.Where(item=>!item.Box.IntersectsWith(hovered.Box)).Concat(new[]{hovered});
+    foreach(var item in gear){
+       bool star=read.Backstage.CoreParts.Contains(item.Id);
+       if(!star&&(item!=hovered||!read.Backstage.GoalParts.Contains(item.Id)))continue;
+       var box=item.Box;
+       if(read.Popup!=null&&read.Popup.Box.IntersectsWith(box)){
+          // Keep the star just below a tooltip clipping the slot's top edge.
+          int top=read.Popup.Box.Bottom;
+          if(!star||top>box.Top+box.Height/3)continue;
+          box=Rectangle.FromLTRB(box.Left,top+box.Height/4,box.Right,box.Bottom);
+       }
+       marks.Add(new Mark(box,"",gold:star){Badge=true,ItemId=item.Id});
+    }
+ }
  internal static List<string> Add(Reading read,List<Mark> marks){
     var notes=new List<string>();
     var panel=read.Backstage;
@@ -28,15 +49,23 @@ internal static class PlanBadges {
        notes.Add(pair);
     };
     foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,false);
-    if(shop==null)return notes;
-    if(read.SocketNote!=null)notes.Add(read.SocketNote);
-    if(shop.Cards.Any(c=>c.Rarity=="eldritch"))notes.Add("Eldritch · #1 worst, #11 mildest");
+    Inventory(read,marks);
+    if(shop==null&&read.SocketHover==null)return notes;
     var coach=new Coach(r);
-    foreach(var card in shop.Cards){
+    Action<Vision.AugmentCard> gradeCard=card=>{
        var grade=Vision.Grade(coach,card);
        if(card.Standalone&&card.Rarity!="eldritch"&&read.SocketNote!=null&&grade!="?")grade+="?";
-       marks.Add(new Mark(card.Box,"",gold:Vision.IsAugmentTarget(card,panel)){Badge=true,Grade=grade});
-    }
+       bool target=Vision.IsAugmentTarget(card,panel);
+       var box=card.Box;
+       if(target)box=Rectangle.FromLTRB(box.Left-box.Height,box.Top,box.Right,box.Bottom);
+       if(read.Popup==null||!read.Popup.Box.IntersectsWith(box))
+          marks.Add(new Mark(box,"",gold:target){Badge=true,Grade=grade});
+    };
+    if(read.SocketHover!=null)gradeCard(read.SocketHover);
+    if(shop==null)return notes;
+    if(read.SocketNote!=null)notes.Add(read.SocketNote);
+    if(shop.Cards.Any(c=>c.Rarity=="eldritch"))notes.Add("Eldritch · S least harm, D most");
+    foreach(var card in shop.Cards)gradeCard(card);
     var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop);
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))
        .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict&&!s.Owned).ToArray();

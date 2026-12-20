@@ -81,6 +81,16 @@ internal static class RecipePaths {
  internal static IEnumerable<string[]> Choices(string id){
     return routes.ContainsKey(id)?routes[id]:Enumerable.Empty<string[]>();
  }
+ internal static HashSet<string> Ingredients(IEnumerable<string> goals,string hero){
+    var parts=new HashSet<string>();
+    var pending=new Stack<string>(goals);
+    while(pending.Count>0){
+       var id=pending.Pop();
+       if(!parts.Add(id)||!Craftable(id,hero))continue;
+       foreach(var part in Choices(id).SelectMany(p=>p))pending.Push(part);
+    }
+    return parts;
+ }
  internal static string[] Best(string id,IEnumerable<string> owned,string hero,Vision.ShopScan shop=null){
     if(!routes.ContainsKey(id)||!InPool(id,hero,shop))return new string[0];
     var paths=routes[id];

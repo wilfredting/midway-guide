@@ -5,6 +5,90 @@ using System.Linq;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckSocketHover(Action<string> log){
+    var hero=new Run{Hero="npc_dota_hero_lina",Stage=10,Lives=2,Gold=5057,
+       Ranks=new[]{4,4,4,4,0,0,0},Spent=16};
+    hero.AddRelic("splintered_bolt");
+    foreach(int h in new[]{1440,1080,720})using(var image=new Bitmap(h*16/9,h)){
+       var eye=new Vision(true);eye.Arm(hero.Hero,true);
+       var plane=new Plane(image);
+       Func<int,int> px=n=>(int)Math.Round(n*h/1440.0);
+       Func<string,int,int,Readout> label=(t,x,y)=>new Readout(t,new Rectangle(px(x-55),px(y-7),px(110),px(14)));
+       var lines=new List<Readout>{label("Lina",858,1232),label("Backstage",1280,44),
+          label("Click to Socket",2045,1240),label("Splintered Bolt",1932,1272),
+          label("Extra Bolts: +2",1925,1305),label("Legendary",2045,1358),
+          label("Spell amplification: -4%",1960,1392)};
+       Func<Reading> read=()=>eye.ForFrame().Evaluate(lines,plane,hero.Clone(),new Profile());
+       var hover=read();
+       var card=hover.Display(false,true).SingleOrDefault(m=>m.Grade!=null);
+       Check(card!=null&&card.Grade=="S"&&!card.Gold&&card.Box.Contains(px(2208),px(1358))&&
+          !hover.Display(true,true).Any(m=>m.Grade!=null)&&hover.Shop==null,
+          "Grade Click to Socket without starring Extra Bolts for a damage target at "+h);
+       lines[4].Text="Damage: +150";
+       card=read().Display(false,true).Single(m=>m.Grade!=null);
+       Check(card.Gold&&card.Box.Width>card.Box.Height*2&&card.Box.Right<=px(2242),
+          "Combine the target star and grade inside the rarity strip at "+h);
+       lines.RemoveAt(2);
+       Check(!read().Display(false,true).Any(m=>m.Grade!=null),"A rarity alone cannot open a socket grade");
+    }
+    log("Click to Socket · grade, exact target star and missing prompt at three resolutions");
+ }
+ static void CheckInventoryTooltips(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_lina",Stage=6,Lives=2,Gold=5570};
+    run.AddRelic("splintered_bolt");
+    var eye=new Vision(true);eye.Arm(run.Hero,true);
+    using(var frame=new Bitmap(2560,1440)){
+       // Inventory tooltips have a second column for sockets and a vertically centered title.
+       Func<string,Point,List<Mark>> read=(id,cursor)=>{
+          int y=id=="item_force_staff"?501:893,bottom=id=="item_force_staff"?1205:1269;
+          var lines=new List<Readout>{Line("Lina",773,1218),Line("Backstage",1180,30),
+             Line("Re-roll Shop 47",1250,1171),Line("5,570",1053,1170),
+             Line("Maelstrom",573,160),Line("TOTAL: 3,590",573,332),
+             Line("Sange",976,160),Line("TOTAL: 2,050",976,332)};
+          using(var g=Graphics.FromImage(frame)){
+             g.Clear(Color.FromArgb(32,22,35));
+             g.FillRectangle(Brushes.Gray,1471,1248,1,135);
+             g.FillRectangle(Brushes.Gray,1736,1248,1,135);
+             g.DrawImage(Art.Icons[id=="item_ultimate_scepter"?id:"item_force_staff"],1477,1257,81,60);
+             g.DrawImage(Art.Icons["item_robe"],1477,1321,81,60);
+             g.FillRectangle(Brushes.White,1534,1321,23,24);
+             if(id!=null){
+                g.FillRectangle(Brushes.Black,1112,y,811,bottom-y);
+                g.FillRectangle(Brushes.DarkSlateGray,1115,y+3,805,bottom-y-6);
+                g.DrawImage(Art.Icons[id],1131,y+14,88,64);
+                if(id=="item_force_staff")g.FillRectangle(Brushes.Black,1158,y+47,61,31);
+                lines.Add(new Readout(DB.Name(id),new Rectangle(1233,y+36,200,20)));
+             }
+          }
+          eye=eye.ForFrame();eye.ShopCursor=cursor;
+          var result=eye.Evaluate(lines,new Plane(frame),run.Clone(),new Profile());
+          run=result.State;
+          var marks=result.Display(false,true);
+          if(id=="item_ultimate_scepter"){
+             Check(result.Popup!=null&&result.Popup.Id==id&&!marks.Any(m=>m.Diagram!=null),
+                "Hide the automatic recipe for a finished Scepter");
+          }else if(id!=null){
+             var chart=marks.Last().Diagram;
+             Check(chart!=null&&chart.Id==id&&chart.Paths.Count>0&&chart.Popup.Contains(1910,y+55),
+                "Read the full inventory tooltip including the socket column for "+id);
+             var avoid=new List<RectangleF>{new RectangleF(1305,382,347,81),new RectangleF(1707,600,360,135)};
+             var layout=Ink.Arrange(chart,frame.Size,4f/3,avoid,false);
+             Check(layout!=null&&layout.Box.Bottom<y&&!avoid.Concat(chart.Offers).Any(layout.Box.IntersectsWith),
+                "Read recipes above the inventory tooltip and clear of visible offers for "+id);
+          }else Check(!marks.Any(m=>m.Diagram!=null),"Dismiss inventory recipes on mouse-out");
+          return marks;
+       };
+       read(null,Point.Empty);
+       foreach(var marks in new[]{read("item_force_staff",new Point(1516,1285)),
+             read("item_robe",new Point(1516,1350)),read(null,Point.Empty)}){
+          Check(marks.Count(m=>m.Badge&&m.Gold&&m.ItemId=="item_force_staff"&&m.Box.Contains(1516,1285))==1,
+             "Keep one star on Force Staff across item hovers and mouse-out");
+       }
+       Check(!read("item_ultimate_scepter",new Point(1536,1285)).Any(m=>m.Badge&&m.ItemId=="item_force_staff"),
+          "A replaced inventory item loses its star immediately");
+       log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent star and mouse-out");
+    }
+ }
  static void CheckShopGrades(Action<string> log){
     var run=new Run{Hero="npc_dota_hero_snapfire",Stage=7,Lives=2,Spent=8,Ranks=new[]{4,1,1,2,0,0,0}};
     run.AddRelic("dragon_shells");
@@ -25,7 +109,7 @@ public static partial class Program {
           var shop=Vision.ScanShop(new Plane(picture),lines,0,z);
           var read=new Reading{State=run,Shop=shop,Backstage=plan,ShoppingBreak=true};
           var badges=read.Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Left).ToArray();
-          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&badges[1].Grade=="#2"&&
+          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&"AB".Contains(badges[1].Grade)&&!badges[1].Gold&&
              badges[2].Grade=="?"&&badges[3].Grade=="S","Rate each augment independently of price · "+
              height+" · "+wide+" · "+string.Join(",",badges.Select(t=>t.Grade)));
           Check(shop.Cards[0].Lines.Any(t=>t.Text=="AGILITY: -3")&&read.Primary==null,
