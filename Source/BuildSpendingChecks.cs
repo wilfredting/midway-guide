@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+
+namespace Midway {
+public static partial class Program {
+ // Replay prices without the previous version's BUY banner obscuring a row.
+ static Vision.Shelf Quote(string id,int price,params string[] details){
+    return new Vision.Shelf(id,price,new Rectangle(100,100,60,44),Rectangle.Empty){
+       HasIcon=true,Details=details.Select(t=>Line(t,0,0)).ToList()};
+ }
+ static Mark Decide(Run run,Vision.ShopScan shop){
+    var r=run.Clone();
+    var read=new Reading{State=r};
+    new Vision(true).Grid(read,shop,1440,new Coach(r),new List<Found>(),n=>n);
+    return read.Primary;
+ }
+ static void CheckBuildSpending(Action<string> log){
+    const string boots="item_treads_of_ermacor",crit="item_greater_crit";
+    var run=new Run{Hero="npc_dota_hero_snapfire",Stage=4,Lives=2,Gold=1623,
+       Owned=new List<string>{"item_boots","item_bracer","item_lesser_crit"},Spent=6,Ranks=new[]{2,0,3,1,0,0,0}};
+    run.AddRelic("eldwurms_heart");
+    var failures=new List<string>();
+    Action<bool,string> expect=(ok,detail)=>{if(!ok)failures.Add(detail);};
+    var gear=new Coach(run).Forecast();
+    var innate=new Vision.AugmentCard{Lines=Quote("",0,"BOOMSTICK","MAX DAMAGE AMP: +6%","COMMON").Details,Rarity="common"};
+    expect(Vision.Grade(new Coach(run),innate)!="?"&&Vision.Grade(new Coach(new Run{Hero="npc_dota_hero_mars"}),innate)=="?",
+       "Boomstick is a Snapfire modifier, not evidence of a Mars souvenir");
+    expect(gear.Direction==BuildPlan.Attack&&gear.Loadout.EndgameItems.Contains(boots),"Missing Treads · "+gear.FinalBuild);
+    var shop=new Vision.ShopScan();
+    var phase=Quote("item_phase_boots",950);
+    phase.Parts.Add(Quote("item_chainmail",500,"SHOP ITEM COST: +2%","ELDRITCH"));
+    phase.Parts.Add(Quote("item_blades_of_attack",450));
+    shop.Recipes.Add(phase);
+    var pick=Decide(run,shop);
+    expect(pick.PurchasePrice==0,"Crystalys already owned · "+pick.Title);
+    shop.Recipes.Clear();shop.Recipes.Add(Quote("item_bracer",727));
+    expect(Decide(run,shop).ItemId=="item_bracer","A second Bracer reaches Vambrace");
+    shop.Recipes.Clear();shop.Recipes.Add(phase);
+    run.Owned.Remove("item_lesser_crit");
+    pick=Decide(run,shop);
+    expect(pick.ItemId=="item_blades_of_attack"&&pick.BuildId==crit,"Shared part should advance Daedalus · "+pick.Title+" / "+pick.Why);
+    run.Stage=5;run.Gold=5831;run.Owned.AddRange(new[]{"item_lesser_crit","item_bracer"});
+    var mask=Quote("item_mask_of_madness",2580);
+    mask.Parts.Add(Quote("item_lifesteal",1680,"FIRESNAP COOKIE","IMPACT RADIUS: +170","LEGENDARY"));
+    shop.Recipes.Clear();shop.Recipes.Add(mask);
+    expect(Decide(run,shop).PurchasePrice==0,"Do not pay 780 extra for Cookie radius, even via a whole Mask");
+    mask.Parts[0]=Quote("item_lifesteal",900);
+    expect(Decide(run,shop).ItemId=="item_lifesteal","A clean Mask for Satanic is still useful");
+    mask.Parts[0]=Quote("item_lifesteal",1680,"FIRESNAP COOKIE","IMPACT RADIUS: +170","LEGENDARY");
+    shop.Recipes.Add(Quote("item_dc_vambrace",990));
+    shop.Augment=Quote("Augment Amplifier",1500,"AUGMENT AMPLIFIER","AUGMENT POWER: +25%","RARE");
+    expect(Decide(run,shop).ItemId=="item_dc_vambrace","Combine two Bracers");
+    shop.Recipes.Clear();
+    expect(Decide(run,shop).PurchasePrice==0,"No confirmed amplifier host");
+    var stageTwo=run.Clone();
+    stageTwo.Gold=1641;
+    stageTwo.Owned=new List<string>{"item_boots","item_dc_vambrace",crit};
+    var treads=Quote("item_power_treads",900);
+    treads.Parts.Add(Quote("item_gloves",450));
+    treads.Parts.Add(Quote("item_belt_of_strength",450));
+    var choice=new Vision.ShopScan{Augment=shop.Augment};
+    choice.Recipes.Add(treads);
+    choice.Cards.Add(new Vision.AugmentCard{Standalone=true,Lines=shop.Augment.Details,Rarity="rare",Box=shop.Augment.Icon});
+    var observed=new Reading{State=stageTwo.Clone(),Shop=choice,ShoppingBreak=true,Backstage=new Coach(stageTwo).Forecast()};
+    new Vision(true).Grid(observed,choice,1440,new Coach(observed.State),new List<Found>(),n=>n);
+    expect(observed.SocketNote!=null&&observed.Display(false,true).Any(m=>m.Grade=="S?"),
+       "Flag conditional Amplifier grade when its socket is unverified");
+    pick=Decide(stageTwo,choice);
+    expect(pick.ItemId==treads.Id&&pick.PurchasePrice==900&&pick.BuildId==boots,
+       "Finish Power Treads alongside Vambrace before saving a shared Belt for Dragon Lance · "+pick.Title);
+    stageTwo.Gold=899;
+    expect(Decide(stageTwo,choice).ItemId!=treads.Id,"Only recommend an affordable boots completion");
+    stageTwo.Gold=1641;
+    treads.Parts[1]=Quote("item_belt_of_strength",950,"FIRESNAP COOKIE","IMPACT RADIUS: +100","UNCOMMON");
+    treads.Price=1400;
+    expect(Decide(stageTwo,choice).ItemId!=treads.Id,"Never promote boots with a weak surcharge");
+    run.Owned=new List<string>{"item_power_treads","item_dc_vambrace",crit,"item_dragon_lance"};
+    run.Ranks=new[]{4,1,4,1,0,0,0};run.Spent=10;
+    run.Stage=6;run.Gold=846;
+    shop.Augment=null;
+    shop.Recipes.Add(Quote(boots,2000));
+    var glimmer=Quote("item_glimmer_cape",2060);
+    glimmer.Parts.Add(Quote("item_shawl",360));
+    shop.Recipes.Add(glimmer);
+    pick=Decide(run,shop);
+    expect(pick.Title=="SAVE"&&pick.PlanCost==2000&&pick.BuildId==boots,"Shawl · "+pick.Title+" / "+pick.Why);
+    shop.Specials.Add(Quote("item_shawl",360));
+    shop.Singles.Add(Quote("item_fluffy_hat",200));
+    expect(Decide(run,shop).PurchasePrice==0,"A sale cannot move unrelated gear into the build");
+    shop.Specials.Clear();shop.Singles.Clear();
+    run.Stage=8;run.Gold=1310;run.Owned.Add("item_satanic");
+    var staff=Quote("item_force_staff",2600);
+    staff.Parts.Add(Quote("item_fluffy_hat",400,"SCATTERBLAST","DAMAGE: +125","COMMON","HEALTH: -30"));
+    shop.Recipes[1]=staff;
+    pick=Decide(run,shop);
+    expect(pick.Title=="SAVE"&&pick.PlanCost==2000&&pick.BuildId==boots,"Fluffy Hat · "+pick.Title+" / "+pick.Why);
+    run.Gold=2000;
+    expect(Decide(run,shop).ItemId==boots,"Buy the completed boots once affordable");
+    run.Stage=10;run.Gold=3157;
+    run.Owned=new List<string>{boots,crit,"item_dragon_lance","item_satanic",FinalBoss.Euls};
+    var blade=Quote("item_blade_of_alacrity",2200,"SCATTERBLAST","LEVELS: +2","LEGENDARY");
+    var yasha=Quote("item_yasha",3700);
+    yasha.Parts.Add(blade);shop.Recipes.Clear();shop.Recipes.Add(yasha);
+    var card=new Vision.AugmentCard{Rarity="legendary",Lines=blade.Details};
+    string grade=Vision.Grade(new Coach(run),card);
+    expect(grade=="C"||grade=="D","Off-build Scatterblast +2 · "+grade);
+    pick=Decide(run,shop);
+    expect(pick.PurchasePrice==0&&pick.Why.Contains("1,200")&&pick.Why.Contains("Scatterblast"),
+       "Explain the 1,200 surcharge · "+pick.Why);
+    run.Gold=6000;
+    expect(Decide(run,shop).PurchasePrice==0,"Reject the surcharge via a whole Yasha");
+    shop.Recipes.Clear();
+    shop.Augment=Quote("Scatterblast",1500,"SCATTERBLAST","LEVELS: +2","LEGENDARY");
+    expect(Decide(run,shop).PurchasePrice==0,"An unrelated spell cannot bypass the plan in the standalone slot");
+    shop.Augment=null;shop.Recipes.Add(yasha);
+    run.Owned.Remove(crit);
+    var crystal=Quote("item_lesser_crit",2250);
+    crystal.Parts.Add(Quote("item_claymore",1600,"LIL' SHREDDER","ATTACKS: +1","COMMON"));
+    shop.Recipes[0]=crystal;
+    expect(Decide(run,shop).PurchasePrice==0,"Save Daedalus sockets even on desirable skill rolls");
+    crystal.Parts[0]=Quote("item_claymore",1350);
+    expect(Decide(run,shop).PurchasePrice>0,"Clean Crystalys path still available");
+    run.Owned=new List<string>{"item_phase_boots"};
+    var changed=new Coach(run).Forecast().Loadout;
+    expect(changed.Boots=="item_slippers_of_the_abyss"&&!changed.Ranked.Contains(boots),
+       "Buying Phase Boots commits to its available upgrade");
+    run.Owned.Clear();run.Relics.Clear();run.AddRelic("dragon_shells");
+    expect("SA".Contains(Vision.Grade(new Coach(run),card)),"Keep Dragon Shells synergy for a spellcaster");
+    Check(failures.Count==0,string.Join(" | ",failures));
+    log("Physical Snapfire · shared parts, boots, weak premiums, saving and linked caster control");
+ }
+}
+}

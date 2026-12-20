@@ -1,0 +1,19 @@
+# Data sources and third-party notices
+
+The [MIT License](LICENSE) covers the original Midway Guide code, build scripts, tests and documentation. This project grants no license to third-party material, including game assets, trademarks, videos or upstream datasets.
+
+## Dota 2
+
+Dota 2 belongs to Valve Corporation. Midway Guide is an independent community project. Hero and item names, identifiers, game mechanics, recipe costs and availability tables in `Source/Data` refer to the tested game versions. The app reads images from the user’s local installation. The Windows package does not include Valve’s game artwork.
+
+## Replay statistics
+
+[DC Build Brain](https://github.com/madonchik123/dc-build-brain) by madonchik123 provides [public replay statistics](https://github.com/madonchik123/dc-build-brain/tree/dc-brain-data). The embedded `tier4.gz` contains the guide’s calculated Tier 4+ figures and counts. The `combinations.tsv` table contains counts calculated from replay batches with [the aggregation script](https://github.com/wilfredting/midway-guide/blob/main/docs/build-combinations.cjs). The upstream project does not specify a redistribution license for its data. This project grants no rights to the upstream datasets.
+
+## Strategy
+
+The strategy tables include item priorities, skill choices and chapter timestamps based on [thewondercow’s Midway guide](https://www.youtube.com/watch?v=VjzXnWd2TuE). The video remains the creator’s work.
+
+## Optional services
+
+GitHub hosts app releases. Optional AI review uses the OpenAI API under the user’s own account. Each service has its own terms.

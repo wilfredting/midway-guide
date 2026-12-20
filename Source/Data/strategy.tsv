@@ -1,0 +1,34 @@
+# Selected priorities adapted from thewondercow, https://www.youtube.com/watch?v=VjzXnWd2TuE
+# Skill letters are positions in facts.tsv (q w e r d), not keyboard bindings. Dash = no guidance.
+# hero	chapter	route1	route2	early	by3-1	defer	avoid	vendors
+arc_warden	3:53	ewewerewwqqrqqr	qeqeqrqeewwrwwr	-	ultimate_scepter,dc_enchanted_quiver,aghanims_shard	-	octarine_core	bashy.glass_cannon,tubby.gold,tonko.gold,zappy.magic_resistance,splashy.gold
+axe	4:01	ewewerewwqqrqqr	eqeqereqqwwrwwr	shivas_guard	dc_enchanted_quiver,pipe,assault,dc_arcanists_armor	-	mjollnir	bashy.glass_cannon,tubby.gold,tonko.aoe_bonus,zappy.spell_amp,splashy.plunge,ogremagi.gain
+bex	4:09	qeqeqrqeewwrwwr	eqeqereqqwwrwwr	solar_crest	pipe,dc_arcanists_armor,octarine_core,solar_crest	-	radiance,bfury	bashy.glass_cannon,tubby.gold,tonko.aoe_bonus,zappy.spell_amp,splashy.splash,ogremagi.random_gold
+crystal_maiden	4:16	qeqeqrqeewwrwwr	qeqwqrqeeewrwwr	shawl,guardian_greaves,solar_crest	solar_crest,shawl,pipe,guardian_greaves,assault	-	bfury	bashy.glass_cannon,tubby.grow,tonko.aoe_bonus,zappy.spell_amp,splashy.plunge,ogremagi.gain
+dark_seer	4:24	rwwqwrweqqqreer	wewewrweeqqrqqr	octarine_core,shawl	pipe,octarine_core,shawl	-	guardian_greaves	bashy.gold,tubby.grow,tonko.gold,zappy.spell_amp,splashy.plunge,ogremagi.gain
+dawnbreaker	4:32	qeqeqrqeewwrwwr	eqeqereqqwwrwwr	shawl	pipe,dc_arcanists_armor,shawl,octarine_core	-	lifesteal	bashy.glass_cannon,tubby.shrink,tonko.cooldown_reduction,zappy.gold,splashy.plunge
+dazzle	4:40	qeqeqrqeewwrwwr	eqewereqqqwrwwr	solar_crest,sange	solar_crest,sange	-	phase_boots	bashy.glass_cannon,tubby.shrink,splashy.gold,ogremagi.random_gold
+gyrocopter	4:47	eqeqereqqwwrwwr	qeeqqreqewwrwwr	mage_slayer,octarine_core	dc_arcanists_armor,shivas_guard,mage_slayer,octarine_core,treads_of_ermacor	-	soul_booster	bashy.glass_cannon,tonko.aoe_bonus,zappy.magic_resistance,splashy.splash,ogremagi.random_gold
+hoodwink	4:55	qeqeqrqeewwrwwr	qeqwqrqeeewrwwr	hydras_breath,watchers_gaze	power_treads,dc_arcanists_armor,hydras_breath,watchers_gaze	octarine_core	mjollnir,aghanims_shard,solar_crest	bashy.glass_cannon,tubby.gold,tonko.gold,zappy.gold,splashy.splash,ogremagi.gain
+invoker	5:03	ewewewqewewe	weewewqewewe	-	shawl	-	-	bashy.gold,tubby.gold,tonko.cooldown_reduction,zappy.gold,splashy.gold,ogremagi.random_gold
+keeper_of_the_light	5:11	qeqeqdqeewwdwwd	qeqwqdqeeewdwwd	dc_arcanists_armor	consecrated_wraps,dc_spell_prism,dc_arcanists_armor,octarine_core	cyclone	-	bashy.glass_cannon,tubby.shrink,tonko.cooldown_reduction,zappy.spell_amp
+kez	5:18	qeqwqdqeeewdwwd	qeqeqdqeewwdwwd	hydras_breath	dc_trident,hydras_breath,watchers_gaze,greater_crit	-	-	bashy.glass_cannon,tubby.gold,zappy.gold,splashy.gold,ogremagi.random_gold
+kunkka	5:26	rwwqwrwqqqereer	wrwqwrwqqqereer	octarine_core,ultimate_scepter	dc_arcanists_armor,octarine_core,shivas_guard,ultimate_scepter,dc_spell_prism	-	aghanims_shard,solar_crest,greater_crit	bashy.glass_cannon,tubby.gold,tonko.cooldown_reduction,zappy.spell_amp,splashy.gold,ogremagi.gain
+largo	5:34	dewwedewweqdqqd	dwwewdweeeqdqqd	radiance,solar_crest	radiance,solar_crest,aghanims_shard,shivas_guard	-	-	bashy.gold,tubby.grow,tonko.cooldown_reduction,zappy.gold,splashy.plunge
+legion_commander	5:42	qeqeqrqeewwrwwr	rqqeqrqeeewrwwr	shawl,dc_arcanists_armor	dc_spell_prism,octarine_core,greater_crit	-	wind_waker,cyclone	bashy.glass_cannon,tubby.grow,tonko.cooldown_reduction,zappy.gold,splashy.gold,ogremagi.random_gold
+lina	5:49	rqqeqrqeeewrwwr	qeqeqrqeewwrwwr	power_treads,sange,octarine_core	power_treads,sange,dc_arcanists_armor,octarine_core	-	-	bashy.glass_cannon,tubby.grow,tonko.aoe_bonus,zappy.magic_resistance,splashy.gold,ogremagi.random_gold
+marci	5:57	wewewrweeqqrqqr	ewewerewwqqrqqr	dc_spell_prism	dc_spell_prism,dc_trident,octarine_core,aghanims_shard	-	-	bashy.glass_cannon,tubby.gold,tonko.gold,zappy.spell_amp,splashy.plunge,ogremagi.gain
+mars	6:05	qwqwqrqwweereer	wqwqwrwqqeereer	octarine_core	dc_arcanists_armor,shivas_guard,assault,octarine_core,ultimate_scepter	greater_crit	bfury	bashy.glass_cannon,tubby.gold,tonko.aoe_bonus,zappy.gold,splashy.splash,ogremagi.random_gold
+mirana	6:13	qeqeqrqeewwrwwr	rqqeqrqeeewrwwr	wind_waker,greater_crit	dc_arcanists_armor,shawl,dc_spell_prism,octarine_core,greater_crit	-	monkey_king_bar	bashy.glass_cannon,tubby.shrink,tonko.cooldown_reduction,zappy.gold,ogremagi.gain
+muerta	6:20	wewewrweeqqrqqr	qeqeqrqeewwrwwr	dc_enchanted_quiver,greater_crit	cyclone,greater_crit,dc_enchanted_quiver,dc_ballista	-	-	bashy.glass_cannon,tubby.grow,zappy.magic_resistance,splashy.gold,ogremagi.random_gold
+oracle	6:28	wewewrweeqqrqqr	qeqwqrqeeewrwwr	solar_crest,aghanims_shard	pipe,dc_spell_prism,solar_crest	-	-	bashy.glass_cannon,tubby.gold,tonko.cooldown_reduction,zappy.gold,splashy.gold
+shredder	6:36	qeqeqrqeewwrwwr	eqeqereqqwwrwwr	dc_arcanists_armor	guardian_greaves,dc_arcanists_armor,dc_enchanted_quiver,ultimate_scepter	-	shawl	bashy.glass_cannon,tubby.shrink,zappy.spell_amp,splashy.gold,ogremagi.gain
+snapfire	6:44	eqeqereqqwwrwwr	eqewereqqqwrwwr	dragon_lance	dc_spell_prism,dc_ballista,greater_crit,dragon_lance	-	mjollnir	bashy.gold,tubby.gold,tonko.gold,zappy.gold,splashy.gold,ogremagi.random_gold
+sniper	6:51	rwwewrweeeqrqqr	rqqwqrqwwwereer	ultimate_scepter,hydras_breath	ultimate_scepter,dc_spell_prism,greater_crit,hydras_breath	-	mjollnir	bashy.glass_cannon,tubby.shrink,tonko.gold,zappy.spell_amp,splashy.plunge,ogremagi.random_gold
+spirit_breaker	6:59	qeqeqrqeewwrwwr	eqqeqrqeewwrwwr	-	dc_arcanists_armor,solar_crest	-	-	bashy.gold,tubby.grow,tonko.gold,zappy.magic_resistance,splashy.gold
+techies	7:07	wqwewrwqqeerqer	wewewrweeqqrqqr	sange	dc_arcanists_armor,consecrated_wraps,shivas_guard,solar_crest	-	-	bashy.glass_cannon,tubby.grow,tonko.gold,splashy.gold,ogremagi.random_gold
+troll_warlord	7:15	qwqwqrqwweereer	qwqeqrqwwwereer	null_talisman	null_talisman,cyclone,treads_of_ermacor,watchers_gaze	mjollnir	-	bashy.glass_cannon,tubby.gold,tonko.cooldown_reduction,zappy.spell_amp,splashy.splash,ogremagi.gain
+ursa	7:22	ewewerewwqqrqqr	qrqeqrqeeewrwwr	aghanims_shard	dc_trident,dc_spell_prism,treads_of_ermacor,aghanims_shard	-	ultimate_scepter	bashy.gold,tubby.grow,tonko.gold,zappy.spell_amp,splashy.gold,ogremagi.random_gold
+venomancer	7:30	reqeweewqwwrqqr	rwwqwrwqqqereer	ultimate_scepter	power_treads,shivas_guard,cyclone	-	-	bashy.glass_cannon,tubby.shrink,tonko.cooldown_reduction,zappy.gold,splashy.gold,ogremagi.random_gold
+void_spirit	7:38	eqeqereqqwwrwwr	reewerewwwqrqqr	dc_enchanted_quiver	dc_spell_prism,sange,shawl	-	mjollnir	bashy.glass_cannon,tubby.shrink,tonko.gold,zappy.spell_amp,splashy.plunge,ogremagi.gain
+windrunner	7:46	wewewrweeqqrqqr	wewqwrweeeqrqqr	sange	dc_arcanists_armor,dc_enchanted_quiver,greater_crit,dc_spell_prism	-	aghanims_shard,ultimate_scepter	bashy.glass_cannon,tubby.gold,tonko.cooldown_reduction,zappy.gold,splashy.gold,ogremagi.random_gold

@@ -1,0 +1,12 @@
+item_power_treads	item_boots;item_gloves;item_robe
+item_power_treads	item_boots;item_gloves;item_boots_of_elves
+item_trident	item_kaya_and_sange;item_yasha
+item_trident	item_sange_and_yasha;item_kaya
+item_trident	item_yasha_and_kaya;item_sange
+item_dc_trident	item_kaya_and_sange;item_yasha
+item_dc_trident	item_sange_and_yasha;item_kaya
+item_dc_trident	item_yasha_and_kaya;item_sange
+item_dc_vambrace	item_null_talisman;item_null_talisman
+item_dc_vambrace	item_wraith_band;item_wraith_band
+item_dc_apex	item_dc_vambrace;item_mystic_staff
+item_dc_apex	item_dc_vambrace;item_eagle

@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+
+namespace Midway {
+public static partial class Program {
+ static void CheckHudAdvice(Action<string> log,Profile profile){
+   string hero="npc_dota_hero_windrunner";
+   var ids=DB.Skills[hero];
+   if(!Art.Items.ContainsKey("item_boots")||!ids.All(Art.Icons.ContainsKey))return;
+   using(var bmp=new Bitmap(2560,1440)){
+     var run=new Run{Hero=hero};
+     var reader=new Vision();reader.Arm(hero);
+     var lines=new List<Readout>{Line("Get Backstage",60,273),Line("Windranger",773,1218)};
+     using(var g=Graphics.FromImage(bmp)){
+       g.Clear(Ink.Bg);
+       int[] learned={2,2,1,0};
+       for(int i=0;i<4;i++){
+         int cx=1089+i*87;
+         if(i>=2)g.DrawImage(Art.Icons[ids[i]],cx-36,1262,72,72);
+         g.FillRectangle(Brushes.Gold,cx-39,1204,78,42);
+         int first=cx-(i==3?17:25);
+         for(int j=0;j<learned[i];j++)g.FillRectangle(Brushes.Wheat,first+j*17-5,1343,11,5);
+         g.DrawRectangle(Pens.Gold,first+17*learned[i]-5,1343,11,5);
+       }
+     }
+     var read=reader.Evaluate(lines,new Plane(bmp),run,profile);
+     Check(read.State.Ranks.Take(4).SequenceEqual(new[]{2,2,1,0})&&read.State.Spent==5,
+        "Ignore outlined pips and read ranks under cooldowns");
+     Check(read.Marks.Count==1&&read.Marks[0].Quiet&&read.Marks[0].Box.Contains(1350,1226),
+        "Level six points to Focus Fire");
+     using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Black,1048,1257,351,81);
+     var hidden=reader.Evaluate(lines,new Plane(bmp),new Run{Hero=hero},profile);
+     Check(hidden.State.Spent==5&&hidden.Marks.Count==1&&hidden.Marks[0].Title=="Level Focus Fire"&&
+       hidden.Marks[0].Box.Contains(1350,1226),"Nameplate, ranks and level buttons survive fully obscured ability icons");
+     using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Black,1048,1195,351,58);
+     Check(reader.Evaluate(lines,new Plane(bmp),run,profile).Marks.Count==0,"Hide level advice immediately after spending");
+     log("Four-skill HUD with cooldown numbers and empty outlined pips");
+     lines.Add(Line("Choose a socket to apply this augment to",1717,917));
+     using(var g=Graphics.FromImage(bmp)){
+       g.Clear(Ink.Bg);
+       g.DrawImage(Art.Icons["item_boots"],1213,965,80,59);
+       g.FillEllipse(Brushes.DimGray,1305,969,50,50);
+       g.FillEllipse(Brushes.Black,1311,977,38,34);
+     }
+     lines.Add(Line("Windrun",1602,786));
+     var slot=reader.Evaluate(lines,new Plane(bmp),run,profile);
+     Check(slot.Marks.Count==1&&slot.Marks[0].Box.Contains(1330,994)&&
+       slot.Marks[0].Title=="SLOT NOW · "+DB.Name("item_boots")&&slot.Marks[0].Why.Contains("Windrun"),"Place the augment in Boots on a fresh HUD");
+     var fresh=new Run{Hero=hero,Spent=1};fresh.Ranks[0]=1;
+     var hold=reader.Evaluate(lines,new Plane(bmp),fresh,profile).Marks.Single();
+     Check(hold.Title=="HOLD"&&hold.Box.IsEmpty&&hold.Why.Contains("Windrun"),"Hold for an unlearned skill");
+     var unknown=new Run{Hero=hero,Stage=13};
+     Check(reader.Evaluate(lines,new Plane(bmp),unknown,profile).Marks.Single().Title=="HOLD",
+       "A missing skill read cannot justify socketing at the last shop");
+     new Coach(unknown).SetPoints(12);
+     Check(unknown.Ranks[2]>0&&reader.Evaluate(lines,new Plane(bmp),unknown,profile).Marks.Single().Title=="HOLD",
+       "Manual totals project a build without confirming a particular ability");
+     Check(!SocketRules.Supports("item_active_bonus","item_boots")&&!SocketRules.Supports("item_active_bonus","item_ogre_axe")&&
+       !SocketRules.Supports("item_active_bonus","item_ristuls_devotion")&&!SocketRules.Supports("item_active_bonus","item_unknown")&&
+       SocketRules.Supports("item_active_bonus","item_phase_boots")&&SocketRules.Supports("item_active_bonus","item_shivas_guard")&&
+       !SocketRules.Supports("item_extra_charge","item_armlet"),"Use Midway's active bonus flags and reject unknown gear");
+     var active=lines.Take(lines.Count-1).ToList();
+     active.Add(Line("ITEM ACTIVE ABILITY",1660,786));
+     active.Add(Line("Windrun",1100,530));
+     var passive=reader.Evaluate(active,new Plane(bmp),run,profile).Marks.Single();
+     Check(passive.Title=="HOLD"&&passive.Box.IsEmpty&&passive.Why.Contains("active"),"An empty passive item cannot use Item Active Ability");
+     var shopBehind=lines.Concat(new[]{Line("ITEM ACTIVE ABILITY",1100,530)}).ToList();
+     Check(reader.Evaluate(shopBehind,new Plane(bmp),run,profile).Marks.Single().Why.Contains("Windrun"),
+       "Only consider the augment card above the socket grid");
+     using(var g=Graphics.FromImage(bmp))g.FillEllipse(Brushes.ForestGreen,1311,977,38,34);
+     Check(reader.Evaluate(lines,new Plane(bmp),run,profile).Marks.Single().Title=="HOLD","Do not replace a socketed augment");
+     if(Art.Icons.ContainsKey("item_phase_boots")){
+        using(var g=Graphics.FromImage(bmp)){
+          g.DrawImage(Art.Icons["item_phase_boots"],2025,965,80,59);
+          for(int i=0;i<3;i++){
+             int x=2142+i*43;
+             g.FillEllipse(Brushes.DimGray,x-25,969,50,50);
+             g.FillEllipse(i<2?Brushes.ForestGreen:Brushes.Black,x-19,977,38,34);
+          }
+          g.FillEllipse(Brushes.DimGray,1519,969,50,50);
+          g.FillEllipse(Brushes.Black,1525,977,38,34);
+        }
+        var plane=new Plane(bmp);
+        var empties=Vision.PlacementSockets(plane,lines[2],n=>(int)Math.Round(n*4.0/3));
+        Check(empties.Count==2&&empties[0].Box.Contains(1544,994)&&empties[1].Box.Contains(2228,994),
+          "Check the sixth socket and third socket separately, skipping filled neighbors");
+        var target=reader.Evaluate(active,plane,run,profile).Marks.Single();
+        Check(target.Title=="SLOT NOW · "+DB.Name("item_phase_boots")&&target.Box.Contains(2228,994),
+          "Choose the verified open socket on a compatible active item");
+        using(var g=Graphics.FromImage(bmp))g.FillEllipse(Brushes.Blue,2209,977,38,34);
+        Check(reader.Evaluate(active,new Plane(bmp),run,profile).Marks.Single().Title=="HOLD",
+          "Hold if active gear is full even when passive gear still has room");
+     }
+     log("Placement grid, occupied gear, later sockets, active compatibility and background shop isolation");
+     var captain=new Run{Hero="npc_dota_hero_kunkka"};
+     ids=DB.Skills[captain.Hero];
+     if(!ids.All(Art.Icons.ContainsKey))return;
+     using(var g=Graphics.FromImage(bmp)){
+       g.Clear(Ink.Bg);
+       g.DrawImage(Art.Icons[ids[2]],1188,1262,63,63);
+       g.DrawImage(Art.Icons[ids[3]],1341,1262,63,63);
+       g.FillRectangle(Brushes.Wheat,1111,1337,11,5);
+       g.FillRectangle(Brushes.Wheat,1128,1337,11,5);
+       g.FillRectangle(Brushes.Wheat,1188,1337,11,5);
+       g.FillRectangle(Brushes.Wheat,1290,1337,11,5);
+     }
+     var more=new Vision();more.Arm(captain.Hero);
+     var hud=new List<Readout>{Line("Get Backstage",60,273),Line("Kunkka",773,1218)};
+     var extra=more.Evaluate(hud,new Plane(bmp),captain,profile);
+     Check(extra.State.Ranks.Take(4).SequenceEqual(new[]{0,2,1,0})&&extra.Marks.Count==0,
+        "Skip the extra command between X Marks the Spot and Ghostship");
+     log("Kunkka ranks with Tidebringer obscured by cooldown");
+   }
+ }
+}
+}

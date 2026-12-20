@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Midway {
+// Pick actual end slots before giving credit to any shop ingredients.
+// A second route can be worth noticing without being a seventh active item.
+internal sealed class EndgamePlan {
+ internal readonly string[] EndgameItems,Alternates;
+ internal readonly string[] CoreItems,Ranked;
+ internal readonly string Change,Reason,Lower;
+ internal readonly string Boots;
+ static readonly HashSet<string> footwear=new HashSet<string>(
+    DB.Parts.Keys.Where(id=>Coach.BuiltInto(new[]{id}).Contains("item_boots")));
+ internal static bool IsFootwear(string id){return footwear.Contains(id);}
+ readonly HashSet<string> bootPath;
+ internal bool OtherBoots(string id){return IsFootwear(id)&&id!=Boots&&!bootPath.Contains(id);}
+ static string[] Pool(string direction){
+    string route=direction==BuildPlan.Attack?
+       "greater_crit monkey_king_bar satanic hydras_breath butterfly treads_of_ermacor dc_ballista":
+       direction==BuildPlan.Cast?
+       "dc_spell_prism octarine_core dc_force_boots kaya_and_sange bloodstone":
+       direction==BuildPlan.Aid?
+       "guardian_greaves dc_arcanists_armor octarine_core solar_crest shivas_guard lotus_orb":
+       "shivas_guard heart dc_arcanists_armor assault octarine_core guardian_greaves";
+    return (route+" black_king_bar ultimate_scepter dc_apex heart shivas_guard lotus_orb").Split(' ')
+       .Select(x=>"item_"+x).Distinct().ToArray();
+ }
+ internal EndgamePlan(Run r,BuildPlan plan,Dictionary<string,Pick> stock,Vision.ShopScan shop){
+    var strategy=HeroStrategy.For(r.Hero);
+    var pool=Pool(plan.Direction);
+    var consumed=Coach.BuiltInto(r.Owned.Concat(new[]{FinalBoss.Wind}));
+    var upgrades=RecipePaths.Personal(r.Hero).Where(id=>IsFootwear(id)&&RecipePaths.Craftable(id,r.Hero)&&
+       !RecipePaths.Parents(id,r.Hero).Any(IsFootwear)).ToArray();
+    var eligible=pool.Concat(r.Owned).Concat(strategy.Targets)
+       .Concat(stock.Values.Where(p=>p.Source!=null||p.Goal==p.Id).Select(p=>p.Id)).Distinct()
+       .Where(id=>!IsFootwear(id)&&DB.Names.ContainsKey(id)&&DB.Cost(id)>=2500&&DB.Data.Guides.Products.Contains(id)&&!FinalBoss.IsEscape(id)&&
+          RecipePaths.Craftable(id,r.Hero)&&
+          !plan.Excludes(id)&&!consumed.Contains(id)&&!r.AvoidDuplicate(id)&&
+          (!strategy.Discouraged(id,r.Stage)||r.Owned.Contains(id))).Concat(upgrades).ToArray();
+    var paths=eligible.ToDictionary(id=>id,id=>Coach.BuiltInto(new[]{id}));
+    Func<string,double> rate=id=>{
+       Pick p;stock.TryGetValue(id,out p);
+       int position=Array.IndexOf(pool,id);
+       double score=position<0?0:Math.Max(.08,.51-position*.055);
+       if(strategy.Targets.Contains(id))score+=.43;
+       if(p!=null&&p.Score>=.35&&shop!=null&&shop.Recipes.Any(s=>s.Pinned&&!s.Conflict&&s.Id==id)&&
+          r.Owned.Any(paths[id].Contains))score+=.74;
+       if(p!=null){
+          score+=Math.Min(.36,Math.Max(0,p.Score)*.45);
+          if(p.Source!=null&&plan.Matches(p.Source))score+=.32;
+          if(p.Goal==id)score+=.13;
+       }
+       if(r.Owned.Contains(id))score+=1.05+.05*r.SocketWeight(id);
+       foreach(string part in r.Owned.Where(paths[id].Contains))
+          score+=Math.Min(.38,DB.Cost(part)/6000.0)+.03*r.SocketWeight(part);
+       if(id=="item_dc_apex"&&r.Owned.Contains("item_dc_vambrace"))score+=.45;
+       return score;
+    };
+    // Keep a completed pair or finish the branch that consumed our Boots
+    // of Speed. A high-scoring shop column cannot start a second pair.
+    Boots=upgrades.OrderByDescending(r.Owned.Contains)
+       .ThenByDescending(id=>r.Owned.Any(part=>IsFootwear(part)&&paths[id].Contains(part)))
+       .ThenBy(id=>plan.Excludes(id)||strategy.Discouraged(id,r.Stage)||r.AvoidDuplicate(id))
+       .ThenByDescending(pool.Contains).ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).FirstOrDefault();
+    bootPath=Boots==null?new HashSet<string>():paths[Boots];
+    var ranked=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
+    Ranked=ranked;
+    Func<string,string,bool> incompatible=(a,b)=>paths[a].Contains(b)||paths[b].Contains(a)||
+       paths[a].Contains("item_boots")&&paths[b].Contains("item_boots")||
+       DB.Parts[a].Intersect(DB.Parts[b]).Any(t=>DB.Cost(t)>=1800);
+    var chosen=new List<string>();
+    if(Boots!=null)chosen.Add(Boots);
+    foreach(string id in ranked){
+       // A component and its parent, two upgrades of the same pair, or
+       // two competing boots cannot fill independent equipment slots.
+       if(id==Boots||chosen.Any(k=>incompatible(k,id)))continue;
+       chosen.Add(id);
+       if(chosen.Count==5)break;
+    }
+    chosen=ranked.Where(chosen.Contains).ToList();
+    EndgameItems=chosen.Concat(new[]{FinalBoss.Wind}).ToArray();
+    Alternates=ranked.Except(chosen).Where(id=>!chosen.Any(k=>paths[k].Contains(id)||paths[id].Contains(k)))
+       .Take(2).ToArray();
+    var review=r.Review;
+    if(review!=null&&review.Stamp==StrategyReview.Stamp(r)){
+       var main=review.core.Take(5).ToArray();
+       var ids=main.Concat(review.alternatives).ToArray();
+       bool usable=ids.Distinct().Count()==ids.Length&&ids.All(ranked.Contains)&&(Boots==null||main.Contains(Boots))&&
+          chosen.Where(r.Owned.Contains).All(main.Contains)&&
+          !main.Any(k=>main.Any(id=>id!=k&&incompatible(k,id)))&&
+          !review.alternatives.Any(id=>main.Any(k=>paths[k].Contains(id)||paths[id].Contains(k)));
+       if(usable&&(!main.SequenceEqual(chosen)||!review.alternatives.SequenceEqual(Alternates))){
+          var old=chosen.Concat(Alternates).ToArray();
+          var up=ids.Where((k,i)=>Array.IndexOf(old,k)<0||Array.IndexOf(old,k)>i).FirstOrDefault();
+          var lower=old.Where((k,i)=>Array.IndexOf(ids,k)<0||Array.IndexOf(ids,k)>i);
+          Change="AI · "+review.Event+(up==null?"":" · "+DB.Name(up));
+          Reason=review.reason=="fit"?plan.Direction+" fit":review.reason=="investment"?"Build on owned parts":"Prepare for "+plan.NextBoss;
+          Lower=string.Join(", ",lower.Select(DB.Name));
+          EndgameItems=review.core;Alternates=review.alternatives;
+       }
+    }
+    CoreItems=EndgameItems.Take(3).Concat(new[]{FinalBoss.Wind}).ToArray();
+ }
+}
+}

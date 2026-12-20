@@ -1,0 +1,48 @@
+# Midway Guide
+
+A Windows companion for Dota 2’s Midway of Madness. It reads visible game information and shows suggestions for builds, shopping, souvenirs and augments. You make every purchase and gameplay decision.
+
+**[Download the latest Windows x64 release](https://github.com/wilfredting/midway-guide/releases/latest)** · [Player guide](START%20HERE.md) · [How screen recognition works](VISION.md)
+
+## Getting started
+
+1. Download the Windows ZIP from **Releases** and extract it into a writable folder. Open the versioned **Midway Guide** executable. No installer is required.
+2. Set Dota 2 to English and borderless mode. Start at 2560 × 1440 for the best-tested layout. Windows English OCR and a local Dota 2 installation are needed for full recognition.
+3. Open **Run guide → Plan**. During shopping breaks, hover over an item for its recipes. Stars mark core ingredients and blue outlines mark other planned upgrades.
+
+When upgrading from 4.1 or earlier, close the old instance and copy the new executable beside your existing **Guide data** folder. Keep that folder private. It contains settings, progress and any screenshots or diagnostics you save.
+
+## Updates
+
+From 4.2.0 onward, click **Check for updates** in the footer. The guide also checks GitHub on startup when **Overlay → Auto-check** is on. The button changes to **Update to** followed by the new version when a stable release is available.
+
+After you confirm, the guide downloads the Windows executable, checks its size, SHA-256 digest and Windows product version, then saves it beside your current copy. You can restart immediately or finish your run first. Use the new versioned executable for future launches. Existing shortcuts still point to their original file.
+
+## What the guide uses
+
+- The planner runs locally. **Overlay → Auto-check** also controls startup updates of aggregate data from [DC Build Brain](https://github.com/madonchik123/dc-build-brain). **Refresh stats** only refreshes this data.
+- Optional AI review sends selected build facts to the OpenAI API when enabled. It requires a separately billed API key. The Windows app saves keys in Credential Manager.
+- The guide reads artwork from your installed game. The tested locations are the Steam library on drive D and the default Steam folder under Program Files (x86). Changed game builds, language or hidden UI can cause recognition errors.
+- This is an unofficial community tool. Valve has not endorsed it. Review the [design and limitations](DESIGN.md) before using the overlay.
+
+## Build from source
+
+On 64-bit Windows with .NET Framework 4.8 and Windows PowerShell, run this from the repository root.
+
+```powershell
+powershell.exe -NoProfile -File .\Source\build.ps1 -Developer
+```
+
+The command compiles a developer executable under `build\` and runs the offline strategy checks. It requires no API key or private captures. See `build\report.txt` for the results.
+
+Release builds also verify 41 private reference screenshots against the committed hashes and run the full recognition suite. The original screenshots may include player names or chat and are excluded from the repository. See [release checks](START%20HERE.md#screenshot-regression-tests).
+
+For maintainers, [GuideVersion.cs](Source/GuideVersion.cs) defines the version. Run `powershell.exe -NoProfile -File .\Source\package.ps1` with the full test fixtures available. Upload the three files in `Release\vX.Y.Z\` to a stable GitHub release tagged `vX.Y.Z`. Keep the executable name unchanged so the updater can identify it. Publish only after the uploads finish.
+
+To regenerate the bundled statistical summary, run the developer executable with `--test --pool-feed PATH_TO_META_JSON` using a locally downloaded feed. It writes `tier4.gz` beside that executable. The summary contains pooled estimates and Tier 4+ sample counts. Keep the upstream JSON outside the repository.
+
+## License and credits
+
+Midway Guide’s original code and documentation use the [MIT License](LICENSE). Keep the copyright and permission notice with copies and substantial portions of the software. The license excludes third-party material. See [data sources and third-party notices](THIRD-PARTY-NOTICES.md).
+
+The strategy tables draw on [thewondercow’s guide](https://www.youtube.com/watch?v=VjzXnWd2TuE) and Tier 4+ replay statistics from [DC Build Brain](https://github.com/madonchik123/dc-build-brain). Recipe and availability tables reflect the tested Dota client builds. Dota 2 and its artwork belong to Valve. The separate [Shuffle Memory](https://github.com/wilfredting/shuffle-memory) app handles Mystery Shuffle.

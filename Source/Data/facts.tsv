@@ -1,0 +1,2231 @@
+name	arc_warden_flux_dc	Flux
+name	arc_warden_magnetic_field_dc	Magnetic Field
+name	arc_warden_spark_wraith_dc	Spark Wraith
+name	arc_warden_tempest_double_dc	Tempest Double
+name	axe_battle_hunger_dc	Battle Hunger
+name	axe_berserkers_call_dc	Berserker's Call
+name	axe_counter_helix_dc	Counter Helix
+name	axe_culling_blade_dc	Culling Blade
+name	crystal_maiden_brilliance_aura_dc	Arcane Aura
+name	crystal_maiden_crystal_nova	Crystal Nova
+name	crystal_maiden_freezing_field_dc	Freezing Field
+name	crystal_maiden_frostbite_dc	Frostbite
+name	dark_seer_ion_shell	Ion Shell
+name	dark_seer_surge_dc	Surge
+name	dark_seer_vacuum_dc	Vacuum
+name	dark_seer_wall_of_replica_dc	Wall of Replica
+name	dawnbreaker_celestial_hammer	Celestial Hammer
+name	dawnbreaker_fire_wreath	Starbreaker
+name	dawnbreaker_solar_guardian	Solar Guardian
+name	dazzle_nothl_projection_dc	Nothl Projection
+name	dazzle_poison_touch	Poison Touch
+name	dazzle_shadow_wave_dc	Shadow Wave
+name	dazzle_shallow_grave	Shallow Grave
+name	gyrocopter_call_down	Call Down
+name	gyrocopter_flak_cannon	Flak Cannon
+name	gyrocopter_homing_missile_dc	Homing Missile
+name	gyrocopter_rocket_barrage_dc	Rocket Barrage
+name	hoodwink_acorn_shot	Acorn Shot
+name	hoodwink_bushwhack	Bushwhack
+name	hoodwink_scurry	Scurry
+name	hoodwink_sharpshooter	Sharpshooter
+name	invoker_exort	Exort
+name	invoker_cold_snap_dc	Cold Snap
+name	invoker_ice_wall	Ice Wall
+name	invoker_alacrity	Alacrity
+name	invoker_chaos_meteor	Chaos Meteor
+name	invoker_sun_strike_dc	Sun Strike
+name	invoker_deafening_blast	Deafening Blast
+name	invoker_quas	Quas
+name	invoker_wex	Wex
+name	item_abyssal_blade	Abyssal Blade
+name	item_aegis	Aegis of the Immortal
+name	item_aeon_disk	Aeon Disk
+name	item_aether_lens	Aether Lens
+name	item_aghanims_shard	Aghanim's Shard
+name	item_aghanims_shard_2	Aghanim's Shard Consumed
+name	item_aghanims_shard_roshan	Aghanim's Shard - Consumable
+name	item_ancient_guardian	Ancient Guardian
+name	item_ancient_janggo	Drum of Endurance
+name	item_angels_demise	Khanda
+name	item_apex	Apex
+name	item_dc_apex	Apex
+name	item_arcane_blink	Arcane Blink
+name	item_arcane_boots	Arcane Boots
+name	item_arcane_ring	Arcane Ring
+name	item_armlet	Armlet of Mordiggian
+name	item_ascetic_cap	Ascetic's Cap
+name	item_assault	Assault Cuirass
+name	item_avianas_feather	Aviana's Feather
+name	item_ballista	Ballista
+name	item_banana	Banana
+name	item_basher	Skull Basher
+name	item_belt_of_strength	Belt of Strength
+name	item_berserkers_sabatons	Sabatons of Mordiggian
+name	item_bfury	Battle Fury
+name	item_black_grimoire	Black Grimoire\n(Warlock)
+name	item_black_king_bar	Black King Bar
+name	item_black_powder_bag	Blast Rig
+name	item_blade_mail	Blade Mail
+name	item_blade_of_alacrity	Blade of Alacrity
+name	item_blades_of_attack	Blades of Attack
+name	item_blight_stone	Orb of Blight
+name	item_blink	Blink Dagger
+name	item_blitz_knuckles	Blitz Knuckles
+name	item_blood_grenade	Blood Grenade
+name	item_bloodslinger	Bloodslinger
+name	item_bloodstone	Bloodstone
+name	item_bloodthorn	Bloodthorn
+name	item_book_of_shadows	Book of Shadows
+name	item_boots	Boots of Speed
+name	item_boots_of_bearing	Boots of Bearing
+name	item_boots_of_elves	Band of Elvenskin
+name	item_bottle	Bottle
+name	item_bottle_arcane	Rune: Arcane
+name	item_bottle_bounty	Rune: Bounty
+name	item_bottle_double_damage	Rune: Amplify Damage
+name	item_bottle_haste	Rune: Haste
+name	item_bottle_illusion	Rune: Illusion
+name	item_bottle_invisible	Rune: Invisibility
+name	item_bottle_regeneration	Rune: Regeneration
+name	item_bottle_shield	Rune: Shield
+name	item_bottle_water	Rune: Water
+name	item_bottle_xp	Rune: Wisdom
+name	item_bracer	Bracer
+name	item_branches	Iron Branch
+name	item_broadsword	Broadsword
+name	item_broom_handle	Broom Handle
+name	item_buckler	Buckler
+name	item_bullwhip	Bullwhip
+name	item_butterfly	Butterfly
+name	item_caduceus	Caduceus
+name	item_chainmail	Chainmail
+name	item_cheese	Cheese
+name	item_circlet	Circlet
+name	item_clarity	Clarity
+name	item_claymore	Claymore
+name	item_cloak	Cloak
+name	item_cloak_of_flames	Cloak of Flames
+name	item_clumsy_net	Clumsy Net
+name	item_consecrated_wraps	Consecrated Wraps
+name	item_cornucopia	Cornucopia
+name	item_courier	Animal Courier
+name	item_craggy_coat	Craggy Coat
+name	item_crellas_crozier	Crella's Crozier
+name	item_crimson_guard	Crimson Guard
+name	item_crown	Crown
+name	item_cyclone	Eul's Scepter of Divinity
+name	item_dagon	Dagon
+name	item_dagon_2	Dagon
+name	item_dagon_2L	Dagon (level 2)
+name	item_dagon_3	Dagon
+name	item_dagon_3L	Dagon (level 3)
+name	item_dagon_4	Dagon
+name	item_dagon_4L	Dagon (level 4)
+name	item_dagon_5	Dagon
+name	item_dagon_5L	Dagon (level 5)
+name	item_dandelion_amulet	Dandelion Amulet
+name	item_dark_carnival_affix_eldritch_agility	Eldritch
+name	item_dark_carnival_affix_eldritch_all_stats	Eldritch
+name	item_dark_carnival_affix_eldritch_attack_damage	Eldritch
+name	item_dark_carnival_affix_eldritch_attack_speed	Eldritch
+name	item_dark_carnival_affix_eldritch_intellect	Eldritch
+name	item_dark_carnival_affix_eldritch_item_gold_cost	Eldritch
+name	item_dark_carnival_affix_eldritch_max_health	Eldritch
+name	item_dark_carnival_affix_eldritch_max_mana	Eldritch
+name	item_dark_carnival_affix_eldritch_move_speed	Eldritch
+name	item_dark_carnival_affix_eldritch_spell_amplification	Eldritch
+name	item_dark_carnival_affix_eldritch_strength	Eldritch
+name	item_dark_carnival_affix_event_npc_glass_cannon	Glass Cannon
+name	item_dark_carnival_affix_event_npc_life_broker_shop_discount	Hexed Bargin
+name	item_dark_carnival_affix_event_npc_splashy_plunge_agi_int	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_plunge_agi_str	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_plunge_int_agi	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_plunge_int_str	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_plunge_str_agi	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_plunge_str_int	Plunge
+name	item_dark_carnival_affix_event_npc_splashy_splash_agi_int	Splash
+name	item_dark_carnival_affix_event_npc_splashy_splash_agi_str	Splash
+name	item_dark_carnival_affix_event_npc_splashy_splash_int_agi	Splash
+name	item_dark_carnival_affix_event_npc_splashy_splash_int_str	Splash
+name	item_dark_carnival_affix_event_npc_splashy_splash_str_agi	Splash
+name	item_dark_carnival_affix_event_npc_splashy_splash_str_int	Splash
+name	item_dark_carnival_affix_event_npc_tiny_grow	Grow
+name	item_dark_carnival_affix_event_npc_tiny_shrink	Shrink
+name	item_dark_carnival_affix_event_npc_tonko_aoe_bonus	Tonko's Area of Effect
+name	item_dark_carnival_affix_event_npc_tonko_cooldown_reduction	Tonko's Cooldown Reduction
+name	item_dark_carnival_affix_event_npc_zappy_magic_resistance	Zappy's Magic Resistance
+name	item_dark_carnival_affix_event_npc_zappy_spell_amp	Zappy's Spell Amplification
+name	item_dark_carnival_affix_item_active_bonus	Item Active Ability
+name	item_dark_carnival_affix_item_extra_charge	Item Extra Charge
+name	item_dark_carnival_affix_item_stat_bonus	Item Base Stats
+name	item_dark_carnival_affix_support_adjacent	Adjacent Amplifier
+name	item_dark_carnival_affix_support_all	Augment Amplifier
+name	item_dark_carnival_aghanims_tome	Aghanim's Tome
+name	item_dark_carnival_enchantment_paper	Augment
+name	item_dark_carnival_fragile_egg	Fragile Egg
+name	item_dark_carnival_health_potion	Health Potion
+name	item_dark_carnival_kazurai_katana	Flightless Tachi
+name	item_dark_carnival_kraken_shell_fish	Fish
+name	item_dark_carnival_relic_adepts_talon	Adept's Talon
+name	item_dark_carnival_relic_admirals_cutlass	Admiral's Cutlass
+name	item_dark_carnival_relic_aether_echoes	Aether Echoes
+name	item_dark_carnival_relic_aggrons_lucky_tibia	Aggron's Lucky Tibia
+name	item_dark_carnival_relic_arcane_bolt	Staff of the Scion
+name	item_dark_carnival_relic_arctic_coat	Arctic Coat
+name	item_dark_carnival_relic_attunement_core	Attunement Core
+name	item_dark_carnival_relic_autocannon	Autocannon
+name	item_dark_carnival_relic_aviators_radio	Aviator's Radio
+name	item_dark_carnival_relic_bandits_net	Bandit's Net
+name	item_dark_carnival_relic_barbed_plate	Barbed Plate
+name	item_dark_carnival_relic_bear_scouts_sash	Bear Scout's Sash
+name	item_dark_carnival_relic_behemoths_sinew	Behemoth's Sinew
+name	item_dark_carnival_relic_berserkers_blood	Nothl Spear
+name	item_dark_carnival_relic_berserkers_kit	Berserker's Kit
+name	item_dark_carnival_relic_blade_dance	Yurnero's Katana
+name	item_dark_carnival_relic_bladed_fletchettes	Bladed Fletchettes
+name	item_dark_carnival_relic_blastfire_wraith	Blastfire Wraith
+name	item_dark_carnival_relic_block_of_cheese	Block of Cheese
+name	item_dark_carnival_relic_bloody_stew	Bloody Stew
+name	item_dark_carnival_relic_bombastic_ordnance	Bombastic Ordnance
+name	item_dark_carnival_relic_bone_guard	Skeletal Grimoire
+name	item_dark_carnival_relic_boomstick	Boomstick
+name	item_dark_carnival_relic_bottomless_gullet	Bottomless Gullet
+name	item_dark_carnival_relic_brightest_core	Brightest Core
+name	item_dark_carnival_relic_bristleback	Rigwarl's Backplate
+name	item_dark_carnival_relic_bronze_legion_emblem	Bronze Legion Emblem
+name	item_dark_carnival_relic_captains_wheel	Captain's Wheel
+name	item_dark_carnival_relic_caustic_finale	King's Pincer
+name	item_dark_carnival_relic_celestial_saddle	Celestial Saddle
+name	item_dark_carnival_relic_chaotic_sacrifice	Chaotic Sacrifice
+name	item_dark_carnival_relic_charge_of_darkness	Taurhorn Hooves
+name	item_dark_carnival_relic_chilling_cane	Chilling Cane
+name	item_dark_carnival_relic_claddish_cutlass	Claddish Cutlass
+name	item_dark_carnival_relic_clasureme_cloak	Claszureme Cloak
+name	item_dark_carnival_relic_cluster_charge	Cluster Charge
+name	item_dark_carnival_relic_colosseum	Colosseum
+name	item_dark_carnival_relic_commanders_warhorn	Commander's Warhorn
+name	item_dark_carnival_relic_conifer_caltrops	Conifer Caltrops
+name	item_dark_carnival_relic_counter_helix	Axe
+name	item_dark_carnival_relic_curiosity	Grand Magus Staff
+name	item_dark_carnival_relic_damathryx_belt	Damathryx' Belt
+name	item_dark_carnival_relic_dancing_dragon	Dragon Wings
+name	item_dark_carnival_relic_dark_rift_scythe	Aziyog Scythe
+name	item_dark_carnival_relic_deadeye_flintlocks	Deadeye Flintlocks
+name	item_dark_carnival_relic_death_ward	Voodoo Staff
+name	item_dark_carnival_relic_deploy_turrets	Keen Beacon
+name	item_dark_carnival_relic_dezun_charm	Dezun Charm
+name	item_dark_carnival_relic_dimensional_blade	Dimensional Blade
+name	item_dark_carnival_relic_dirty_claws	Dirty Claws
+name	item_dark_carnival_relic_double_bubble	Double Bubble
+name	item_dark_carnival_relic_dragon_shells	Dragon Shells
+name	item_dark_carnival_relic_drum_magazine	Drum Magazine
+name	item_dark_carnival_relic_eldwurms_heart	Slyrak's Heart
+name	item_dark_carnival_relic_emberfall_gauntlets	Gaster's Focusing Lens
+name	item_dark_carnival_relic_enchantress_wisps	Overprotective Wisps
+name	item_dark_carnival_relic_executioners_whetstone	Executioner's Whetstone
+name	item_dark_carnival_relic_false_prophets_manuscripts	False Prophet's Manuscripts
+name	item_dark_carnival_relic_fatal_bonds	Ultimyr Hellchains
+name	item_dark_carnival_relic_fatespinners_threads	Fatespinner's Threads
+name	item_dark_carnival_relic_fire_remnant	Xin's Flame
+name	item_dark_carnival_relic_flak_bombs	Flak Bombs
+name	item_dark_carnival_relic_flux_repulsor	Flux Capacitor
+name	item_dark_carnival_relic_frenzied_whistle	Frenzied Whistle
+name	item_dark_carnival_relic_frogling_flippers	Frogling Flippers
+name	item_dark_carnival_relic_froglings	Frogling Bell
+name	item_dark_carnival_relic_frostbite_skull	Frostburn Skull
+name	item_dark_carnival_relic_frostbound_compass	Sadron's Fourfold Splinter
+name	item_dark_carnival_relic_frosty_locket	Frosty Locket
+name	item_dark_carnival_relic_gatling_core	Gatling Core
+name	item_dark_carnival_relic_goblins_greed	Razzil's Midas Tonic
+name	item_dark_carnival_relic_gorgons_gem	Gorgon's Gem
+name	item_dark_carnival_relic_gravediggers_cloak	Gravedigger's Cloak
+name	item_dark_carnival_relic_gummy_vitamin	Gummy Vitamin
+name	item_dark_carnival_relic_healing_hammer	Paragon's Hammer
+name	item_dark_carnival_relic_healing_ward	Calming Mask
+name	item_dark_carnival_relic_heavy_dice	Heavy Dice
+name	item_dark_carnival_relic_hexbloom_orchid	Hexbloom Orchid
+name	item_dark_carnival_relic_holy_persuasion	Aiushtha's Pendant
+name	item_dark_carnival_relic_hypnotic_salts	Hypnotic Salts
+name	item_dark_carnival_relic_imperators_regalia	Imperator's Regalia
+name	item_dark_carnival_relic_ishkafels_kaleidoscope	Ishkafel's Kaleidoscope
+name	item_dark_carnival_relic_jaw_of_the_vile	Jaw of the Vile
+name	item_dark_carnival_relic_juxtapose	Azwraith's Spear
+name	item_dark_carnival_relic_kazurai_katana	Flightless Tachi
+name	item_dark_carnival_relic_kraken_shell	Fishing Pole
+name	item_dark_carnival_relic_kraws_old_faithful	Kraw's Old Faithful
+name	item_dark_carnival_relic_legion_standard	Legion Standard
+name	item_dark_carnival_relic_lifeline_chain	Lifeline Chain
+name	item_dark_carnival_relic_lightning_hands	Olympian Gauntlets
+name	item_dark_carnival_relic_mark	Shodo Tanto
+name	item_dark_carnival_relic_medic_spring	Medic Spring
+name	item_dark_carnival_relic_meteoric_lodestone	Tarak's Triune Orb
+name	item_dark_carnival_relic_miasma_fang	Miasma Fang
+name	item_dark_carnival_relic_miniature_igloo	Miniature Igloo
+name	item_dark_carnival_relic_monkeys_paw	Monkey's Paw
+name	item_dark_carnival_relic_moon_glaive	Nightsilver Glaive
+name	item_dark_carnival_relic_moonlit_fletching	Moonlit Fletching
+name	item_dark_carnival_relic_moonstrider_saddle	Moonstrider Saddle
+name	item_dark_carnival_relic_napalm_array	Napalm Array
+name	item_dark_carnival_relic_nesting_urn	Nesting Urn
+name	item_dark_carnival_relic_nishai_totem	Nishai Totem
+name	item_dark_carnival_relic_nivan_dice	Nivan Dice
+name	item_dark_carnival_relic_nothl_sigil	Nothl Sigil
+name	item_dark_carnival_relic_oblivion_pendant	Oblivion Pendant
+name	item_dark_carnival_relic_octarine_wand	Octarine Wand
+name	item_dark_carnival_relic_old_pebble	Old Pebble
+name	item_dark_carnival_relic_overload	Lightning General's Hat
+name	item_dark_carnival_relic_oyo_malt_draught	Oyo Malt Draught
+name	item_dark_carnival_relic_planeshifting_gauntlets	Planeshifting Gauntlets
+name	item_dark_carnival_relic_pocket_mirror	Pocket Mirror
+name	item_dark_carnival_relic_porters_gauntlets	Porter's Gauntlets
+name	item_dark_carnival_relic_prayer_beads	Prayer Beads
+name	item_dark_carnival_relic_proximity_mine	Explosive Boots
+name	item_dark_carnival_relic_purification	Circlet of the Omniscience
+name	item_dark_carnival_relic_pyrebrand	Pyrebrand
+name	item_dark_carnival_relic_pyromancers_flint	Flameweaver's Spark
+name	item_dark_carnival_relic_qaldins_pincer	Qaldin's Pincer
+name	item_dark_carnival_relic_quantum_knuckles	Quantum Knuckles
+name	item_dark_carnival_relic_rage_band	Rage Band
+name	item_dark_carnival_relic_raging_rotor	Raging Rotor
+name	item_dark_carnival_relic_rampage_paws	Rampage Paws
+name	item_dark_carnival_relic_red_mist_war_drum	Bloody Banner
+name	item_dark_carnival_relic_resonant_uchigatana	Resonant Uchigatana
+name	item_dark_carnival_relic_resounding_gong	Buluphont's Aureal Halo
+name	item_dark_carnival_relic_restless_round	Restless Round
+name	item_dark_carnival_relic_revenant_charm	Revenant Charm
+name	item_dark_carnival_relic_reverberating_gloves	Reverberating Gloves
+name	item_dark_carnival_relic_rift_aid_kit	Rift Aid Kit
+name	item_dark_carnival_relic_riftshadow_crystal	Riftshadow Crystal
+name	item_dark_carnival_relic_rocket_rig	Rocket Rig
+name	item_dark_carnival_relic_royal_escort_sash	Royal Escort Sash
+name	item_dark_carnival_relic_runic_infusion	Rune Cache
+name	item_dark_carnival_relic_sanctified_shroud	Sanctified Shroud
+name	item_dark_carnival_relic_satchel	Souvenir Bag
+name	item_dark_carnival_relic_sawed_off_barrel	Sawed-off Barrel
+name	item_dark_carnival_relic_scattering_prism	Scattering Prism
+name	item_dark_carnival_relic_sea_legs	Sea Legs
+name	item_dark_carnival_relic_seed_repeater	Seed Repeater
+name	item_dark_carnival_relic_serpent_locket	Serpent Locket
+name	item_dark_carnival_relic_shadow_wave	Shadow Priest's Chasuble
+name	item_dark_carnival_relic_shadowhawks_charm	Shadowhawk's Charm
+name	item_dark_carnival_relic_sharp_shredders	Sharp Shredders
+name	item_dark_carnival_relic_shopkeeper_voucher	Shopkeeper Voucher
+name	item_dark_carnival_relic_shopkeepers_favor	Shopkeeper's Favor
+name	item_dark_carnival_relic_shukuchi	Loomkeeper's Chausses
+name	item_dark_carnival_relic_side_gunner	Side Gunner
+name	item_dark_carnival_relic_smoldering_soul	Smoldering Soul
+name	item_dark_carnival_relic_solar_mirror	Sol Apex Mirror
+name	item_dark_carnival_relic_spare_coil	Spare Coil
+name	item_dark_carnival_relic_spectral_prowlers	Spectral Prowlers
+name	item_dark_carnival_relic_spellslinger	Spellslinger
+name	item_dark_carnival_relic_spiteblood_gland	Spiteblood Gland
+name	item_dark_carnival_relic_splintered_bolt	Splintered Bolt
+name	item_dark_carnival_relic_spread_shooter	Spread Shooter
+name	item_dark_carnival_relic_springstep_boots	Springstep Boots
+name	item_dark_carnival_relic_squirrel_scope	Squirrel Scope
+name	item_dark_carnival_relic_starcallers_sight	Starcaller's Sight
+name	item_dark_carnival_relic_stomping_metronome	Stomping Metronome
+name	item_dark_carnival_relic_stonehall_gauntlet	Stonehall Gauntlet
+name	item_dark_carnival_relic_stormcrafters_armor	Stormcrafter's Armor
+name	item_dark_carnival_relic_strygwyrs_tooth	Strygwyr's Tooth
+name	item_dark_carnival_relic_sugarsnaps	Sugarsnaps
+name	item_dark_carnival_relic_sun_beam	Bright Feather
+name	item_dark_carnival_relic_sunbreeze_twine	Sunbreeze Twine
+name	item_dark_carnival_relic_sunburst_quiver	Sunburst Quiver
+name	item_dark_carnival_relic_supernova	Phoenix Ash
+name	item_dark_carnival_relic_swan_song_score	Swan Song Score
+name	item_dark_carnival_relic_tag_team	Snowball from Cobalt
+name	item_dark_carnival_relic_tailwind	Zaru'Kina Cape
+name	item_dark_carnival_relic_tempest_wraps	Tempest Wraps
+name	item_dark_carnival_relic_tether	Fundamental Threads
+name	item_dark_carnival_relic_tiny_boat	Tiny Boat
+name	item_dark_carnival_relic_total_rebuke	Total Rebuke
+name	item_dark_carnival_relic_training_scope	Training Scope
+name	item_dark_carnival_relic_trample_hooves	Trample Claws
+name	item_dark_carnival_relic_trick_hatchets	Trick Hatchets
+name	item_dark_carnival_relic_unicycle	Unicycle
+name	item_dark_carnival_relic_veil_of_avernus	Veil of Avernus
+name	item_dark_carnival_relic_veilwalkers_shroud	Veilwalker's Shroud
+name	item_dark_carnival_relic_warped_saw	Warped Saw
+name	item_dark_carnival_relic_wheel_of_fortune	Wheel of Fortune
+name	item_dark_carnival_relic_whirling_death	Rizzrak's Saw
+name	item_dark_carnival_relic_whirlwind_rig	Whirlwind Rig
+name	item_dark_carnival_relic_wild_raptors	Slom Whistle
+name	item_dark_carnival_relic_wingmans_badge	Wingman's Badge
+name	item_dark_carnival_relic_wisp_spirits	Ball of Light
+name	item_dark_carnival_relic_wizards_staff	Wizard's Staff
+name	item_dark_carnival_scroll_of_aghanim	Scroll of Aghanim
+name	item_dark_carnival_socket_tool_duplicate	Augment Duplicator
+name	item_dark_carnival_socket_tool_extract	Augment Extractor
+name	item_dark_carnival_socket_tool_upgrade	Augment Upgrader
+name	item_dark_carnival_souvenir_activator	Souvenirs
+name	item_dark_carnival_tome_of_aghanim	Tome of Aghanim
+name	item_dark_carnival_unwavering_condition	Unwavering Condition
+name	item_dc_acorn_shot_tome	Acorn Shot Tome
+name	item_dc_arcanists_armor	Arcanist's Armor
+name	item_dc_ballista	Ballista
+name	item_dc_bandits_arbalest	Bandit's Arbalest
+name	item_dc_boots_of_bearing	Boots of Bearing
+name	item_dc_bronze_legion_gauntlets	Bronze Legion Gauntlets
+name	item_dc_bushwhack_tome	Bushwhack Tome
+name	item_dc_cluster_bomb	Cluster Bomb
+name	item_dc_conjurers_catalyst	Conjurer's Catalyst
+name	item_dc_crusaders_sabatons	Crusader's Sabatons
+name	item_dc_demolitionists_boots	Demolitionist's Boots
+name	item_dc_devils_will	Devil's Will
+name	item_dc_divine_regalia	Divine Regalia
+name	item_dc_divine_regalia_broken	Disgraced Regalia
+name	item_dc_elven_tunic	Elven Tunic
+name	item_dc_enchanted_quiver	Enchanted Quiver
+name	item_dc_explosive_spring	Explosive Spring
+name	item_dc_fairy_trinket	Fairy's Trinket
+name	item_dc_force_boots	Force Boots
+name	item_dc_giants_ring	Giant's Ring
+name	item_dc_grove_bow	Grove Bow
+name	item_dc_havoc_hammer	Havoc Hammer
+name	item_dc_imp_claw	Imp Claw
+name	item_dc_ironwood_tree	Ironwood Tree
+name	item_dc_keen_optic	Keen Optic
+name	item_dc_khanda	Khanda
+name	item_dc_minotaur_horn	Minotaur Horn
+name	item_dc_mistwoods_striders	Mistwoods Striders
+name	item_dc_moment_of_courage_tome	Moment of Courage Tome
+name	item_dc_ofrenda	Ofrenda
+name	item_dc_ogre_seal_totem	Ogre Seal Totem
+name	item_dc_overwhelming_odds_tome	Overwhelming Odds Tome
+name	item_dc_paladin_sword	Paladin Sword
+name	item_dc_penta_edged_sword	Penta-Edged Sword
+name	item_dc_press_the_attack_tome	Press the Attack Tome
+name	item_dc_princes_knife	Prince's Knife
+name	item_dc_proximity_mine_tome	Proximity Mine Tome
+name	item_dc_pyrebrand	Pyrebrand
+name	item_dc_quickening_charm	Quickening Charm
+name	item_dc_reactive_tazer_tome	Reactive Tazer Tome
+name	item_dc_revenants_tome	Revenant's Tome
+name	item_dc_scurry_tome	Scurry Tome
+name	item_dc_sharpshooter_tome	Sharpshooter Tome
+name	item_dc_spell_prism	Spell Prism
+name	item_dc_sticky_bomb_tome	Sticky Bomb Tome
+name	item_dc_stygian_desolator	Stygian Desolator
+name	item_dc_telescope	Telescope
+name	item_dc_tesla_coil	Stasis Trap
+name	item_dc_timeless_relic	Timeless Relic
+name	item_dc_tomokan_ballista	Tomo'kan Ballista
+name	item_dc_tranquil_boots	Tranquil Boots
+name	item_dc_trickster_cloak	Trickster Cloak
+name	item_dc_trident	Trident
+name	item_dc_vambrace	Vambrace
+name	item_dc_vambrace_agi	Agility
+name	item_dc_vambrace_int	Intelligence
+name	item_dc_vambrace_str	Strength
+name	item_demon_edge	Demon Edge
+name	item_desolator	Desolator
+name	item_devastator	Parasma
+name	item_diadem	Diadem
+name	item_diffusal_blade	Diffusal Blade
+name	item_disperser	Disperser
+name	item_doubloon	Doubloon
+name	item_dragon_lance	Dragon Lance
+name	item_dragon_scale	Dragon Scale
+name	item_dust	Dust of Appearance
+name	item_eagle	Eaglesong
+name	item_echo_sabre	Echo Sabre
+name	item_eldwurms_edda	Eldwurm's Edda
+name	item_elixer	Elixir
+name	item_elven_tunic	Elven Tunic
+name	item_enchanted_mango	Enchanted Mango
+name	item_enchanted_quiver	Enchanted Quiver
+name	item_energy_booster	Energy Booster
+name	item_enhancement_alert	Alert
+name	item_enhancement_audacious	Audacious
+name	item_enhancement_boundless	Boundless
+name	item_enhancement_brawny	Brawny
+name	item_enhancement_crude	Crude
+name	item_enhancement_curious	Unleashed
+name	item_enhancement_dominant	Dominant
+name	item_enhancement_evolved	Evolved
+name	item_enhancement_feverish	Feverish
+name	item_enhancement_fierce	Fierce
+name	item_enhancement_fleetfooted	Fleetfooted
+name	item_enhancement_greedy	Greedy
+name	item_enhancement_hulking	Hulking
+name	item_enhancement_keen_eyed	Keen-eyed
+name	item_enhancement_manic	Manic
+name	item_enhancement_mystical	Mystical
+name	item_enhancement_nimble	Nimble
+name	item_enhancement_quickened	Quickened
+name	item_enhancement_restorative	Restorative
+name	item_enhancement_thick	Thick
+name	item_enhancement_timeless	Timeless
+name	item_enhancement_titanic	Titanic
+name	item_enhancement_tough	Tough
+name	item_enhancement_vampiric	Vampiric
+name	item_enhancement_vast	Vast
+name	item_enhancement_vital	Vital
+name	item_enhancement_wise	Wise
+name	item_essence_distiller	Essence Distiller
+name	item_eternal_shroud	Eternal Shroud
+name	item_ethereal_blade	Ethereal Blade
+name	item_ex_machina	Ex Machina
+name	item_eye_of_the_vizier	Eye of the Vizier
+name	item_faded_broach	Faded Broach
+name	item_faerie_fire	Faerie Fire
+name	item_falcon_blade	Falcon Blade
+name	item_famango	Healing Lotus
+name	item_flask	Healing Salve
+name	item_flicker	Flicker
+name	item_fluffy_hat	Fluffy Hat
+name	item_flying_courier	Flying Courier
+name	item_foragers_health	Vital Toadstool
+name	item_foragers_mana	Tomo'kan Ringcap
+name	item_foragers_stats	Ironwood Nut
+name	item_force_boots	Force Boots
+name	item_force_field	Arcanist's Armor
+name	item_force_staff	Force Staff
+name	item_furion_gold_bag	Bag of Gold
+name	item_fusion_rune	Fusion Rune
+name	item_gauntlets	Gauntlets of Strength
+name	item_gem	Gem of True Sight
+name	item_ghost	Ghost Scepter
+name	item_giants_ring	Giant's Ring
+name	item_glimmer_cape	Glimmer Cape
+name	item_gloves	Gloves of Haste
+name	item_great_famango	Great Healing Lotus
+name	item_greater_crit	Daedalus
+name	item_greater_faerie_fire	Greater Faerie Fire
+name	item_greater_famango	Greater Healing Lotus
+name	item_grisgris	Gris-Gris
+name	item_grove_bow	Grove Bow
+name	item_guardian_greaves	Guardian Greaves
+name	item_gungir	Gleipnir
+name	item_halloween_candy_corn	Greevil Taffy
+name	item_hand_of_midas	Hand of Midas
+name	item_harpoon	Harpoon
+name	item_havoc_hammer	Havoc Hammer
+name	item_headdress	Headdress
+name	item_heart	Heart of Tarrasque
+name	item_heavens_halberd	Heaven's Halberd
+name	item_heavy_blade	Witchbane
+name	item_helm_of_iron_will	Helm of Iron Will
+name	item_helm_of_the_dominator	Helm of the Dominator
+name	item_helm_of_the_overlord	Helm of the Overlord
+name	item_holy_locket	Holy Locket
+name	item_hood_of_defiance	Hood of Defiance
+name	item_horn_of_battle	Horn of Battle
+name	item_horn_of_battle_greater	Greater Horn of Battle
+name	item_hurricane_pike	Hurricane Pike
+name	item_hydras_breath	Hydra's Breath
+name	item_hyperstone	Hyperstone
+name	item_illusionsts_cape	Illusionist's Cape
+name	item_imp_claw	Imp Claw
+name	item_infused_raindrop	Infused Raindrops
+name	item_invis_sword	Shadow Blade
+name	item_ironwood_tree	Ironwood Tree
+name	item_javelin	Javelin
+name	item_kaya	Kaya
+name	item_kaya_and_sange	Kaya and Sange
+name	item_keen_optic	Keen Optic
+name	item_lance_of_pursuit	Lance of Pursuit
+name	item_lesser_crit	Crystalys
+name	item_lifesteal	Morbid Mask
+name	item_light_collector	Light Collector
+name	item_lotus_orb	Lotus Orb
+name	item_madstone_bundle	Madstone Bundle
+name	item_maelstrom	Maelstrom
+name	item_mage_slayer	Mage Slayer
+name	item_magic_stick	Magic Stick
+name	item_magic_wand	Magic Wand
+name	item_mango_tree	Mango Tree
+name	item_manta	Manta Style
+name	item_mantle	Mantle of Intelligence
+name	item_martyrs_plate	Martyr's Plate
+name	item_mask_of_madness	Mask of Madness
+name	item_mekansm	Mekansm
+name	item_meteor_hammer	Meteor Hammer
+name	item_mirror_shield	Mirror Shield
+name	item_mithril_hammer	Mithril Hammer
+name	item_mjollnir	Mjollnir
+name	item_monkey_king_bar	Monkey King Bar
+name	item_moon_shard	Moon Shard
+name	item_muertas_gun	Mercy & Grace
+name	item_mutation_tombstone	Tombstone
+name	item_mysterious_hat	Fairy's Trinket
+name	item_mystic_staff	Mystic Staff
+name	item_necronomicon	Necronomicon
+name	item_necronomicon_2	Necronomicon
+name	item_necronomicon_2L	Necronomicon (level 2)
+name	item_necronomicon_3	Necronomicon
+name	item_necronomicon_3L	Necronomicon (level 3)
+name	item_necronomicon_4	Book of the Dead
+name	item_nether_shawl	Nether Shawl
+name	item_null_talisman	Null Talisman
+name	item_nullifier	Nullifier
+name	item_oblivion_staff	Oblivion Staff
+name	item_ocean_heart	Ocean Heart
+name	item_octarine_core	Octarine Core
+name	item_ofrenda	Beloved Memory
+name	item_ofrenda_pledge	Forebearer's Fortune
+name	item_ofrenda_shovel	Scrying Shovel
+name	item_ogre_axe	Ogre Axe
+name	item_orb_of_corrosion	Orb of Corrosion
+name	item_orb_of_frost	Orb of Frost
+name	item_orb_of_venom	Orb of Venom
+name	item_orchid	Orchid Malevolence
+name	item_overwhelming_blink	Overwhelming Blink
+name	item_paintball	Fae Grenade
+name	item_paladin_sword	Paladin Sword
+name	item_pavise	Pavise
+name	item_penta_edged_sword	Penta-Edged Sword
+name	item_pers	Perseverance
+name	item_phase_boots	Phase Boots
+name	item_philosophers_stone	Philosopher's Stone
+name	item_phoenix_ash	Phoenix Ash
+name	item_phylactery	Phylactery
+name	item_pipe	Pipe of Insight
+name	item_platemail	Platemail
+name	item_pocket_roshan	Pocket Roshan
+name	item_pocket_tower	Pocket Tower
+name	item_point_booster	Point Booster
+name	item_possessed_mask	Possessed Mask
+name	item_power_treads	Power Treads
+name	item_power_treads_agi	Agility
+name	item_power_treads_int	Intelligence
+name	item_power_treads_str	Strength
+name	item_princes_knife	Prince's Knife
+name	item_pupils_gift	Pupil's Gift
+name	item_quarterstaff	Quarterstaff
+name	item_quelling_blade	Quelling Blade
+name	item_quickening_charm	Quickening Charm
+name	item_quicksilver_amulet	Quicksilver Amulet
+name	item_radiance	Radiance
+name	item_rapier	Divine Rapier
+name	item_reaver	Reaver
+name	item_recipe_abyssal_blade	Abyssal Blade Recipe
+name	item_recipe_aeon_disk	Aeon Disk Recipe
+name	item_recipe_aether_lens	Aether Lens Recipe
+name	item_recipe_aghanims_shard	Aghanim's Shard Recipe
+name	item_recipe_aghanims_shard_2	Aghanim's Shard Consumed Recipe
+name	item_recipe_ancient_janggo	Drum of Endurance Recipe
+name	item_recipe_angels_demise	Khanda Recipe
+name	item_recipe_arcane_blink	Arcane Blink Recipe
+name	item_recipe_arcane_boots	Arcane Boots Recipe
+name	item_recipe_armlet	Armlet of Mordiggian Recipe
+name	item_recipe_assault	Assault Cuirass Recipe
+name	item_recipe_basher	Skull Basher Recipe
+name	item_recipe_bfury	Battle Fury Recipe
+name	item_recipe_black_king_bar	Black King Bar Recipe
+name	item_recipe_blade_mail	Blade Mail Recipe
+name	item_recipe_bloodstone	Bloodstone Recipe
+name	item_recipe_bloodthorn	Bloodthorn Recipe
+name	item_recipe_boots_of_bearing	Boots of Bearing Recipe
+name	item_recipe_bracer	Bracer Recipe
+name	item_recipe_broom_handle	Broom Handle Recipe
+name	item_recipe_buckler	Buckler Recipe
+name	item_recipe_caduceus	Caduceus Recipe
+name	item_recipe_consecrated_wraps	Consecrated Wraps Recipe
+name	item_recipe_crellas_crozier	Crella's Crozier Recipe
+name	item_recipe_crimson_guard	Crimson Guard Recipe
+name	item_recipe_cyclone	Eul's Scepter Recipe
+name	item_recipe_dagon	Dagon Recipe
+name	item_recipe_dc_ballista	Ballista Recipe
+name	item_recipe_dc_boots_of_bearing	Boots of Bearing Recipe
+name	item_recipe_dc_demolitionists_boots	Demolitionist's Boots Recipe
+name	item_recipe_dc_devils_will	Devil's Will Recipe
+name	item_recipe_dc_elven_tunic	Elven Tunic Recipe
+name	item_recipe_dc_enchanted_quiver	Enchanted Quiver Recipe
+name	item_recipe_dc_explosive_spring	Explosive Spring Recipe
+name	item_recipe_dc_fairy_trinket	Fairy's Trinket Recipe
+name	item_recipe_dc_force_boots	Force Boots Recipe
+name	item_recipe_dc_giants_ring	Giant's Ring Recipe
+name	item_recipe_dc_grove_bow	Grove Bow Recipe
+name	item_recipe_dc_havoc_hammer	Havoc Hammer Recipe
+name	item_recipe_dc_imp_claw	Imp Claw Recipe
+name	item_recipe_dc_keen_optic	Keen Optic Recipe
+name	item_recipe_dc_khanda	Khanda Recipe
+name	item_recipe_dc_minotaur_horn	Minotaur Horn Recipe
+name	item_recipe_dc_paladin_sword	Paladin Sword Recipe
+name	item_recipe_dc_penta_edged_sword	Penta-Edged Sword Recipe
+name	item_recipe_dc_princes_knife	Prince's Knife Recipe
+name	item_recipe_dc_quickening_charm	Quickening Charm Recipe
+name	item_recipe_dc_spell_prism	Spell Prism Recipe
+name	item_recipe_dc_telescope	Telescope Recipe
+name	item_recipe_dc_tesla_coil	Tesla Coil Recipe
+name	item_recipe_dc_timeless_relic	Timeless Relic Recipe
+name	item_recipe_dc_tranquil_boots	Tranquil Boots Recipe
+name	item_recipe_dc_trickster_cloak	Trickster Cloak Recipe
+name	item_recipe_dc_vambrace	Recipe: Vambrace
+name	item_recipe_devastator	Parasma Recipe
+name	item_recipe_diffusal_blade	Diffusal Blade Recipe
+name	item_recipe_disperser	Disperser Recipe
+name	item_recipe_dragon_lance	Dragon Lance Recipe
+name	item_recipe_essence_distiller	Essence Distiller Recipe
+name	item_recipe_eternal_shroud	Eternal Shroud Recipe
+name	item_recipe_ethereal_blade	Ethereal Blade Recipe
+name	item_recipe_falcon_blade	Falcon Blade Recipe
+name	item_recipe_fallen_sky	Recipe: Fallen Sky
+name	item_recipe_force_staff	Force Staff Recipe
+name	item_recipe_glimmer_cape	Glimmer Cape Recipe
+name	item_recipe_greater_crit	Daedalus Recipe
+name	item_recipe_guardian_greaves	Guardian Greaves Recipe
+name	item_recipe_gungir	Gleipnir Recipe
+name	item_recipe_hand_of_midas	Hand of Midas Recipe
+name	item_recipe_harpoon	Harpoon Recipe
+name	item_recipe_headdress	Headdress Recipe
+name	item_recipe_heart	Heart of Tarrasque Recipe
+name	item_recipe_heavens_halberd	Heaven's Halberd Recipe
+name	item_recipe_helm_of_the_dominator	Helm of the Dominator Recipe
+name	item_recipe_helm_of_the_overlord	Helm of the Overlord Recipe
+name	item_recipe_holy_locket	Holy Locket Recipe
+name	item_recipe_hurricane_pike	Hurricane Pike Recipe
+name	item_recipe_hydras_breath	Hydra's Breath Recipe
+name	item_recipe_iron_talon	Iron Talon Recipe
+name	item_recipe_kaya	Kaya Recipe
+name	item_recipe_kaya_and_sange	Kaya and Sange Recipe
+name	item_recipe_lesser_crit	Crystalys Recipe
+name	item_recipe_lotus_orb	Lotus Orb Recipe
+name	item_recipe_maelstrom	Maelstrom Recipe
+name	item_recipe_mage_slayer	Mage Slayer Recipe
+name	item_recipe_magic_wand	Magic Wand Recipe
+name	item_recipe_manta	Manta Style Recipe
+name	item_recipe_mask_of_madness	Mask of Madness Recipe
+name	item_recipe_mekansm	Mekansm Recipe
+name	item_recipe_meteor_hammer	Meteor Hammer Recipe
+name	item_recipe_mjollnir	Mjollnir Recipe
+name	item_recipe_monkey_king_bar	Monkey King Bar Recipe
+name	item_recipe_necronomicon	Necronomicon Recipe
+name	item_recipe_necronomicon_4	Recipe: Book of the Dead
+name	item_recipe_null_talisman	Null Talisman Recipe
+name	item_recipe_nullifier	Nullifier Recipe
+name	item_recipe_octarine_core	Octarine Core Recipe
+name	item_recipe_orb_of_corrosion	Orb of Corrosion Recipe
+name	item_recipe_orchid	Orchid Malevolence Recipe
+name	item_recipe_overwhelming_blink	Overwhelming Blink Recipe
+name	item_recipe_pavise	Pavise Recipe
+name	item_recipe_pelt_of_the_old_wolf	Pelt of the Old Wolf Recipe
+name	item_recipe_phylactery	Phylactery Recipe
+name	item_recipe_pipe	Pipe of Insight Recipe
+name	item_recipe_radiance	Radiance Recipe
+name	item_recipe_rapier	Divine Rapier Recipe
+name	item_recipe_refresher	Refresher Orb Recipe
+name	item_recipe_ring_of_basilius	Ring of Basilius Recipe
+name	item_recipe_ristuls_devotion	Ristul's Devotion Recipe
+name	item_recipe_rod_of_atos	Rod of Atos Recipe
+name	item_recipe_sange	Sange Recipe
+name	item_recipe_satanic	Satanic Recipe
+name	item_recipe_sheepstick	Scythe of Vyse Recipe
+name	item_recipe_shivas_guard	Shiva's Guard Recipe
+name	item_recipe_silver_edge	Silver Edge Recipe
+name	item_recipe_skadi	Eye of Skadi Recipe
+name	item_recipe_skypiercer	Skypiercer Recipe
+name	item_recipe_slippers_of_the_abyss	Recipe: Slippers of the Abyss
+name	item_recipe_solar_crest	Solar Crest Recipe
+name	item_recipe_soul_ring	Soul Ring Recipe
+name	item_recipe_specialists_array	Specialist's Array Recipe
+name	item_recipe_sphere	Linken's Sphere Recipe
+name	item_recipe_spirit_vessel	Spirit Vessel Recipe
+name	item_recipe_starforge	Starforge Recipe
+name	item_recipe_swift_blink	Swift Blink Recipe
+name	item_recipe_tranquil_boots	Tranquil Boots Recipe
+name	item_recipe_travel_boots	Boots of Travel Recipe
+name	item_recipe_treads_of_ermacor	Recipe: Treads of Ermacor
+name	item_recipe_trident	Trident Recipe
+name	item_recipe_ultimate_scepter_2	Aghanim's Blessing Recipe
+name	item_recipe_urn_of_shadows	Urn of Shadows Recipe
+name	item_recipe_vampire_fangs	Vampire Fangs Recipe
+name	item_recipe_veil_of_discord	Veil of Discord Recipe
+name	item_recipe_vladmir	Vladmir's Offering Recipe
+name	item_recipe_wand_of_the_brine	Recipe: Wand of the Brine
+name	item_recipe_watchers_gaze	Recipe: Watcher's Gaze
+name	item_recipe_wind_waker	Wind Waker Recipe
+name	item_recipe_witch_blade	Witch Blade Recipe
+name	item_recipe_wraith_band	Wraith Band Recipe
+name	item_recipe_wraith_pact	Wraith Pact Recipe
+name	item_recipe_yasha	Yasha Recipe
+name	item_recipe_yasha_and_kaya	Yasha and Kaya Recipe
+name	item_refresher	Refresher Orb
+name	item_refresher_shard	Refresher Shard
+name	item_relic	Sacred Relic
+name	item_repair_kit	Repair Kit
+name	item_ring_of_aquila	Ring of Aquila
+name	item_ring_of_basilius	Ring of Basilius
+name	item_ring_of_health	Ring of Health
+name	item_ring_of_protection	Ring of Protection
+name	item_ring_of_regen	Ring of Regen
+name	item_ring_of_tarrasque	Ring of Tarrasque
+name	item_ristuls_devotion	Ristul's Devotion
+name	item_river_painter	River Vial: Chrome
+name	item_river_painter2	River Vial: Dry
+name	item_river_painter3	River Vial: Slime
+name	item_river_painter4	River Vial: Oil
+name	item_river_painter5	River Vial: Electrified
+name	item_river_painter6	River Vial: Potion
+name	item_river_painter7	River Vial: Blood
+name	item_robe	Robe of the Magi
+name	item_rod_of_atos	Rod of Atos
+name	item_roshans_banner	Roshan's Banner
+name	item_royal_jelly	Royal Jelly
+name	item_royale_with_cheese	Block of Cheese
+name	item_safety_bubble	Safety Bubble
+name	item_sange	Sange
+name	item_sange_and_yasha	Sange and Yasha
+name	item_satanic	Satanic
+name	item_seeds_of_serenity	Seeds of Serenity
+name	item_seer_stone	Seer Stone
+name	item_shadow_amulet	Shadow Amulet
+name	item_shawl	Shawl
+name	item_sheepstick	Scythe of Vyse
+name	item_shivas_guard	Shiva's Guard
+name	item_silver_edge	Silver Edge
+name	item_skadi	Eye of Skadi
+name	item_skypiercer	Skypiercer
+name	item_slippers	Slippers of Agility
+name	item_slippers_of_the_abyss	Slippers of the Abyss
+name	item_smoke_of_deceit	Smoke of Deceit
+name	item_sobi_mask	Sage's Mask
+name	item_solar_crest	Solar Crest
+name	item_soul_booster	Soul Booster
+name	item_soul_ring	Soul Ring
+name	item_specialists_array	Specialist's Array
+name	item_spell_prism	Spell Prism
+name	item_sphere	Linken's Sphere
+name	item_spirit_vessel	Spirit Vessel
+name	item_splintmail	Splintmail
+name	item_spy_gadget	Telescope
+name	item_staff_of_wizardry	Staff of Wizardry
+name	item_starforge	Starforge
+name	item_stone_of_recall	Stone of Recall
+name	item_stonefeather_satchel_feathers	Pound of Feathers
+name	item_stonefeather_satchel_rocks	Pound of Rocks
+name	item_stormcrafter	Stormcrafter
+name	item_stout_shield	Stout Shield
+name	item_swift_blink	Swift Blink
+name	item_talisman_of_evasion	Talisman of Evasion
+name	item_tango	Tango
+name	item_tango_single	Tango (Shared)
+name	item_the_leveller	The Leveller
+name	item_third_eye	Third Eye
+name	item_tiara_of_selemene	Tiara of Selemene
+name	item_tidehunter_fish	Leviathan's Fish
+name	item_tier1_token	Tier 1 Token
+name	item_tier2_token	Tier 2 Token
+name	item_tier3_token	Tier 3 Token
+name	item_tier4_token	Tier 4 Token
+name	item_tier5_token	Tier 5 Token
+name	item_timeless_relic	Timeless Relic
+name	item_titan_sliver	Titan Sliver
+name	item_tome_of_aghanim	Tome of Aghanim
+name	item_tome_of_knowledge	Tome of Knowledge
+name	item_tpscroll	Town Portal Scroll
+name	item_tranquil_boots	Tranquil Boots
+name	item_travel_boots	Boots of Travel
+name	item_travel_boots_2	Boots of Travel 2
+name	item_treads_of_ermacor	Treads of Ermacor
+name	item_treads_of_ermacor_agi	Agility
+name	item_treads_of_ermacor_int	Intelligence
+name	item_treads_of_ermacor_str	Strength
+name	item_trickster_cloak	Trickster Cloak
+name	item_trident	Trident
+name	item_ultimate_orb	Ultimate Orb
+name	item_dc_vermillion_robe	Vermillion Robe
+name	item_dc_vindicators_axe	Vindicator's Axe
+name	item_chasm_stone	Chasm Stone
+name	item_pelt_of_the_old_wolf	Pelt of the Old Wolf
+name	item_ultimate_scepter	Aghanim's Scepter
+name	item_ultimate_scepter_2	Aghanim's Blessing
+name	item_ultimate_scepter_roshan	Aghanim's Blessing - Roshan
+name	item_unwavering_condition	Unwavering Condition
+name	item_urn_of_shadows	Urn of Shadows
+name	item_vambrace	Vambrace
+name	item_vampire_fangs	Vampire Fangs
+name	item_vanguard	Vanguard
+name	item_veil_of_discord	Veil of Discord
+name	item_vindicators_axe	Vindicator's Axe
+name	item_vitality_booster	Vitality Booster
+name	item_vladmir	Vladmir's Offering
+name	item_void_stone	Void Stone
+name	item_voodoo_mask	Voodoo Mask
+name	item_wand_of_the_brine	Wand of the Brine
+name	item_ward_dispenser	Observer and Sentry Wards
+name	item_ward_observer	Observer Ward
+name	item_ward_sentry	Sentry Ward
+name	item_watchers_gaze	Watcher's Gaze
+name	item_wind_lace	Wind Lace
+name	item_wind_waker	Wind Waker
+name	item_witch_blade	Witch Blade
+name	item_witless_shako	Witless Shako
+name	item_wizard_hat	Wizard Hat
+name	item_woodland_striders	Woodland Striders
+name	item_wraith_band	Wraith Band
+name	item_wraith_pact	Wraith Pact
+name	item_yasha	Yasha
+name	item_yasha_and_kaya	Yasha and Kaya
+name	keeper_of_the_light_blinding_light	Blinding Light
+name	keeper_of_the_light_chakra_magic	Chakra Magic
+name	keeper_of_the_light_illuminate	Illuminate
+name	keeper_of_the_light_radiant_bind_dc	Solar Bind
+name	keeper_of_the_light_spirit_form	Spirit Form
+name	kez_echo_slash	Echo Slash
+name	kez_falcon_rush	Falcon Rush
+name	kez_shodo_sai	Shodo Sai
+name	kez_talon_toss	Talon Toss
+name	kez_grappling_claw	Grappling Claw
+name	kez_kazurai_katana	Kazurai Katana
+name	kez_raptor_dance	Raptor Dance
+name	kez_ravens_veil	Raven's Veil
+name	kunkka_ghostship	Ghostship
+name	kunkka_tidebringer	Tidebringer
+name	kunkka_torrent	Torrent
+name	kunkka_x_marks_the_spot_dc	X Marks the Spot
+name	largo_amphibian_rhapsody	Amphibian Rhapsody
+name	largo_croak_of_genius	Croak of Genius
+name	largo_dc_catchy_lick	Catchy Lick
+name	largo_frogstomp	Frogstomp
+name	largo_song_fight_song	Bullbelly Blitz
+name	legion_commander_gladiators_unite	Gladiators, Unite!
+name	legion_commander_moment_of_courage_dc	Moment of Courage
+name	legion_commander_overwhelming_odds_dc	Overwhelming Odds
+name	legion_commander_press_the_attack	Press The Attack
+name	lina_dragon_slave_dc	Dragon Slave
+name	lina_fiery_soul	Fiery Soul
+name	lina_laguna_blade	Laguna Blade
+name	lina_light_strike_array	Light Strike Array
+name	marci_bodyguard_dc	Bodyguard
+name	marci_companion_run	Rebound
+name	marci_grapple_dc	Dispose
+name	marci_unleash	Unleash
+name	mars_arena_of_blood_dc	Arena Of Blood
+name	mars_bulwark_dc	Bulwark
+name	mars_gods_rebuke_dc	God's Rebuke
+name	mars_spear_dc	Spear of Mars
+name	mirana_arrow	Sacred Arrow
+name	mirana_leap	Leap
+name	mirana_solar_flare	Solar Flare
+name	mirana_starfall_dc	Starstorm
+name	muerta_dead_shot	Dead Shot
+name	muerta_gunslinger	Gunslinger
+name	muerta_pierce_the_veil	Pierce the Veil
+name	muerta_the_calling	The Calling
+name	oracle_false_promise_dc	False Promise
+name	oracle_fates_edict_dc	Fate's Edict
+name	oracle_fortunes_end_dc	Fortune's End
+name	oracle_purifying_flames_dc	Purifying Flames
+name	shredder_chakram	Chakram
+name	shredder_reactive_armor_dc	Reactive Armor
+name	shredder_timber_chain_dc	Timber Chain
+name	shredder_whirling_death_dc	Whirling Death
+name	snapfire_firesnap_cookie	Firesnap Cookie
+name	snapfire_lil_shredder	Lil' Shredder
+name	snapfire_mortimer_kisses	Mortimer Kisses
+name	snapfire_scatterblast	Scatterblast
+name	sniper_assassinate_dc	Assassinate
+name	sniper_headshot_dc	Headshot
+name	sniper_shrapnel	Shrapnel
+name	sniper_take_aim_dc	Take Aim
+name	spirit_breaker_bulldoze	Bulldoze
+name	spirit_breaker_charge_of_darkness_dc	Charge of Darkness
+name	spirit_breaker_greater_bash_dc	Greater Bash
+name	spirit_breaker_nether_strike_dc	Nether Strike
+name	techies_land_mines	Proximity Mines
+name	techies_reactive_tazer_dc	Reactive Tazer
+name	techies_sticky_bomb	Sticky Bomb
+name	techies_suicide	Blast Off!
+name	troll_warlord_battle_trance	Battle Trance
+name	troll_warlord_berserkers_rage	Berserker's Rage
+name	troll_warlord_fervor	Fervor
+name	troll_warlord_whirling_axes_ranged	Whirling Axes (Ranged)
+name	ursa_earthshock	Earthshock
+name	ursa_enrage	Enrage
+name	ursa_fury_swipes_dc	Fury Swipes
+name	ursa_overpower	Overpower
+name	venomancer_noxious_plague	Noxious Plague
+name	venomancer_plague_ward	Plague Ward
+name	venomancer_snakekiss	Snakekiss
+name	venomancer_venomous_gale	Venomous Gale
+name	void_spirit_aether_remnant_dc	Aether Remnant
+name	void_spirit_astral_step	Astral Step
+name	void_spirit_dissimilate	Dissimilate
+name	void_spirit_resonant_pulse_dc	Resonant Pulse
+name	windrunner_focusfire_dc	Focus Fire
+name	windrunner_powershot_dc	Powershot
+name	windrunner_shackleshot_dc	Shackleshot
+name	windrunner_windrun_dc	Windrun
+name	bex_cosmic_horrors	Cosmic Horrors
+name	bex_shriek	Shriek of Shuggoth
+name	bex_eldritch_grasp	Eldritch Grasp
+name	bex_howling_mass	The Howling Mass
+name	dawnbreaker_luminosity_dc	Luminosity
+name	item_dark_carnival_relic_gleaming_hammer	Gleaming Hammer
+name	item_dark_carnival_relic_sunward_armor	Sunward Armor
+name	item_dark_carnival_relic_pulsar_explosion	Pulsar Explosion
+name	item_dark_carnival_relic_solar_battery	Solar Battery
+name	item_dark_carnival_relic_bloated_bilesac	Bloated Bilesac
+name	item_dark_carnival_relic_fertile_wraps	Fertile Wraps
+name	item_dark_carnival_relic_curse_whistle	Curse Whistle
+name	item_dark_carnival_relic_engorgers_orb	Engorger's Orb
+cost	item_blink	2250
+cost	item_overwhelming_blink	6800
+cost	item_swift_blink	6800
+cost	item_arcane_blink	6800
+cost	item_recipe_arcane_blink	1750
+make	item_arcane_blink	item_blink;item_mystic_staff	item_recipe_arcane_blink
+cost	item_recipe_swift_blink	1750
+make	item_swift_blink	item_blink;item_eagle	item_recipe_swift_blink
+cost	item_recipe_overwhelming_blink	1750
+make	item_overwhelming_blink	item_blink;item_reaver	item_recipe_overwhelming_blink
+cost	item_blades_of_attack	450
+cost	item_broadsword	1000
+cost	item_chainmail	500
+cost	item_splintmail	950
+cost	item_claymore	1350
+cost	item_helm_of_iron_will	975
+cost	item_javelin	900
+cost	item_mithril_hammer	1600
+cost	item_platemail	1400
+cost	item_quarterstaff	900
+cost	item_quelling_blade	100
+cost	item_faerie_fire	65
+cost	item_infused_raindrop	225
+cost	item_wind_lace	225
+cost	item_ring_of_protection	175
+cost	item_stout_shield	100
+cost	item_recipe_moon_shard	0
+make	item_moon_shard	item_hyperstone;item_hyperstone	item_recipe_moon_shard
+cost	item_moon_shard	4000
+cost	item_gauntlets	140
+cost	item_slippers	140
+cost	item_mantle	140
+cost	item_branches	55
+cost	item_belt_of_strength	450
+cost	item_boots_of_elves	450
+cost	item_robe	450
+cost	item_circlet	155
+cost	item_crown	450
+cost	item_diadem	1000
+cost	item_ogre_axe	1000
+cost	item_blade_of_alacrity	1000
+cost	item_staff_of_wizardry	1000
+cost	item_ultimate_orb	2800
+cost	item_gloves	450
+cost	item_blitz_knuckles	1000
+cost	item_lifesteal	900
+cost	item_voodoo_mask	650
+cost	item_ring_of_regen	175
+cost	item_sobi_mask	175
+cost	item_boots	500
+cost	item_gem	900
+cost	item_shawl	450
+cost	item_cloak	900
+cost	item_talisman_of_evasion	1300
+cost	item_cheese	1000
+cost	item_magic_stick	200
+cost	item_recipe_magic_wand	150
+make	item_magic_wand	item_magic_stick;item_branches;item_branches	item_recipe_magic_wand
+cost	item_magic_wand	460
+cost	item_ghost	1500
+cost	item_clarity	60
+cost	item_enchanted_mango	65
+cost	item_famango	0
+cost	item_great_famango	0
+cost	item_greater_famango	0
+cost	item_recipe_great_famango	0
+make	item_great_famango	item_famango;item_famango;item_famango	item_recipe_great_famango
+cost	item_recipe_greater_famango	0
+make	item_greater_famango	item_great_famango;item_great_famango	item_recipe_greater_famango
+cost	item_blood_grenade	50
+cost	item_recipe_bloodslinger	420
+make	item_bloodslinger	item_sobi_mask;item_mantle;item_mantle;item_blood_grenade	item_recipe_bloodslinger
+cost	item_bloodslinger	925
+cost	item_royale_with_cheese	2
+cost	item_flask	100
+cost	item_dust	80
+cost	item_bottle	675
+cost	item_ward_observer	0
+cost	item_ward_sentry	50
+cost	item_recipe_ward_dispenser	0
+make	item_ward_dispenser	item_ward_sentry;item_ward_observer	item_recipe_ward_dispenser
+cost	item_ward_dispenser	50
+cost	item_tango	90
+cost	item_tango_single	30
+cost	item_courier	50
+cost	item_flying_courier	100
+cost	item_tpscroll	100
+cost	item_recipe_travel_boots	2000
+make	item_travel_boots	item_boots	item_recipe_travel_boots
+cost	item_recipe_travel_boots_2	0
+make	item_travel_boots_2	item_travel_boots;item_recipe_travel_boots	item_recipe_travel_boots_2
+cost	item_travel_boots	2500
+cost	item_travel_boots_2	4500
+cost	item_recipe_phase_boots	0
+make	item_phase_boots	item_boots;item_chainmail;item_blades_of_attack	item_recipe_phase_boots
+cost	item_phase_boots	1450
+cost	item_demon_edge	2200
+cost	item_eagle	2800
+cost	item_reaver	2800
+cost	item_relic	3400
+cost	item_hyperstone	2000
+cost	item_ring_of_health	700
+cost	item_ring_of_tarrasque	1700
+cost	item_void_stone	700
+cost	item_tiara_of_selemene	1700
+cost	item_mystic_staff	2800
+cost	item_energy_booster	800
+cost	item_point_booster	1200
+cost	item_vitality_booster	1000
+cost	item_fluffy_hat	250
+cost	item_wizard_hat	250
+cost	item_recipe_power_treads	0
+make	item_power_treads	item_boots;item_gloves;item_belt_of_strength	item_recipe_power_treads
+cost	item_power_treads	1400
+cost	item_recipe_phylactery	200
+make	item_phylactery	item_pers;item_diadem	item_recipe_phylactery
+cost	item_phylactery	2600
+cost	item_recipe_angels_demise	0
+make	item_angels_demise	item_phylactery;item_soul_booster	item_recipe_angels_demise
+cost	item_angels_demise	5600
+cost	item_recipe_caduceus	600
+make	item_caduceus	item_force_staff;item_phylactery	item_recipe_caduceus
+cost	item_caduceus	5400
+cost	item_recipe_hand_of_midas	1750
+make	item_hand_of_midas	item_gloves	item_recipe_hand_of_midas
+cost	item_hand_of_midas	2200
+cost	item_recipe_oblivion_staff	0
+make	item_oblivion_staff	item_blitz_knuckles;item_robe;item_sobi_mask	item_recipe_oblivion_staff
+cost	item_oblivion_staff	1625
+cost	item_recipe_witch_blade	650
+make	item_witch_blade	item_oblivion_staff;item_chainmail	item_recipe_witch_blade
+cost	item_witch_blade	2775
+cost	item_recipe_pers	0
+make	item_pers	item_ring_of_health;item_void_stone	item_recipe_pers
+cost	item_pers	1400
+cost	item_cornucopia	1200
+cost	item_recipe_poor_mans_shield	0
+cost	item_poor_mans_shield	0
+cost	item_recipe_bracer	210
+make	item_bracer	item_circlet;item_gauntlets	item_recipe_bracer
+cost	item_bracer	505
+cost	item_recipe_wraith_band	210
+make	item_wraith_band	item_circlet;item_slippers	item_recipe_wraith_band
+cost	item_wraith_band	505
+cost	item_recipe_null_talisman	210
+make	item_null_talisman	item_circlet;item_mantle	item_recipe_null_talisman
+cost	item_null_talisman	505
+cost	item_recipe_mekansm	850
+make	item_mekansm	item_headdress;item_chainmail	item_recipe_mekansm
+cost	item_mekansm	1775
+cost	item_recipe_vladmir	0
+make	item_vladmir	item_buckler;item_ring_of_basilius;item_lifesteal;item_blades_of_attack	item_recipe_vladmir
+cost	item_vladmir	2200
+cost	item_recipe_ristuls_devotion	0
+make	item_ristuls_devotion	item_vladmir;item_splintmail;item_voodoo_mask	item_recipe_ristuls_devotion
+cost	item_ristuls_devotion	3800
+cost	item_recipe_wraith_pact	400
+make	item_wraith_pact	item_vladmir;item_point_booster	item_recipe_wraith_pact
+cost	item_wraith_pact	3800
+cost	item_recipe_buckler	250
+make	item_buckler	item_ring_of_protection	item_recipe_buckler
+cost	item_buckler	425
+cost	item_recipe_ring_of_basilius	250
+make	item_ring_of_basilius	item_sobi_mask	item_recipe_ring_of_basilius
+cost	item_ring_of_basilius	425
+cost	item_recipe_holy_locket	1340
+make	item_holy_locket	item_magic_wand;item_crown	item_recipe_holy_locket
+cost	item_holy_locket	2250
+cost	item_recipe_pipe	675
+make	item_pipe	item_ring_of_tarrasque;item_cloak;item_shawl;	item_recipe_pipe
+cost	item_pipe	3725
+cost	item_recipe_urn_of_shadows	370
+make	item_urn_of_shadows	item_sobi_mask;item_ring_of_protection;item_circlet;	item_recipe_urn_of_shadows
+cost	item_urn_of_shadows	875
+cost	item_recipe_headdress	250
+make	item_headdress	item_ring_of_regen	item_recipe_headdress
+cost	item_headdress	425
+cost	item_recipe_sheepstick	700
+make	item_sheepstick	item_mystic_staff;item_tiara_of_selemene	item_recipe_sheepstick
+cost	item_sheepstick	5200
+cost	item_caster_rapier	5600
+cost	item_recipe_orchid	300
+make	item_orchid	item_oblivion_staff;item_claymore	item_recipe_orchid
+cost	item_orchid	3275
+cost	item_recipe_bloodthorn	1350
+make	item_bloodthorn	item_orchid;item_oblivion_staff	item_recipe_bloodthorn
+cost	item_bloodthorn	6250
+cost	item_recipe_echo_sabre	0
+make	item_echo_sabre	item_ogre_axe;item_broadsword;item_void_stone	item_recipe_echo_sabre
+cost	item_echo_sabre	2700
+cost	item_recipe_cyclone	675
+make	item_cyclone	item_staff_of_wizardry;item_void_stone;item_wind_lace	item_recipe_cyclone
+cost	item_cyclone	2600
+cost	item_recipe_wind_waker	1400
+make	item_wind_waker	item_cyclone;item_mystic_staff	item_recipe_wind_waker
+cost	item_wind_waker	6800
+cost	item_recipe_aether_lens	600
+make	item_aether_lens	item_energy_booster;item_void_stone	item_recipe_aether_lens
+cost	item_aether_lens	2100
+cost	item_recipe_force_staff	950
+make	item_force_staff	item_staff_of_wizardry;item_fluffy_hat	item_recipe_force_staff
+cost	item_force_staff	2200
+cost	item_recipe_hurricane_pike	350
+make	item_hurricane_pike	item_force_staff;item_dragon_lance	item_recipe_hurricane_pike
+cost	item_hurricane_pike	4550
+cost	item_recipe_dagon	1100
+make	item_dagon	item_point_booster;item_crown;item_wizard_hat	item_recipe_dagon
+cost	item_recipe_dagon_2	0
+make	item_dagon_2	item_dagon;item_recipe_dagon	item_recipe_dagon_2
+cost	item_recipe_dagon_3	0
+make	item_dagon_3	item_dagon_2;item_recipe_dagon	item_recipe_dagon_3
+cost	item_recipe_dagon_4	0
+make	item_dagon_4	item_dagon_3;item_recipe_dagon	item_recipe_dagon_4
+cost	item_recipe_dagon_5	0
+make	item_dagon_5	item_dagon_4;item_recipe_dagon	item_recipe_dagon_5
+cost	item_dagon	3000
+cost	item_dagon_2	4100
+cost	item_dagon_3	5200
+cost	item_dagon_4	6300
+cost	item_dagon_5	7400
+cost	item_recipe_necronomicon	1250
+make	item_necronomicon	item_staff_of_wizardry;item_belt_of_strength	item_recipe_necronomicon
+cost	item_recipe_necronomicon_2	0
+make	item_necronomicon_2	item_necronomicon;item_recipe_necronomicon	item_recipe_necronomicon_2
+cost	item_recipe_necronomicon_3	0
+make	item_necronomicon_3	item_necronomicon_2;item_recipe_necronomicon	item_recipe_necronomicon_3
+cost	item_necronomicon	2700
+cost	item_necronomicon_2	3950
+cost	item_necronomicon_3	5200
+cost	item_recipe_ultimate_scepter	0
+make	item_ultimate_scepter	item_point_booster;item_staff_of_wizardry;item_ogre_axe;item_blade_of_alacrity	item_recipe_ultimate_scepter
+cost	item_ultimate_scepter	4200
+cost	item_recipe_ultimate_scepter_2	1600
+make	item_ultimate_scepter_2	item_ultimate_scepter	item_recipe_ultimate_scepter_2
+cost	item_ultimate_scepter_2	5800
+cost	item_ultimate_scepter_roshan	5800
+cost	item_aghanims_shard	1400
+cost	item_aghanims_shard_roshan	1400
+cost	item_eldwurms_edda	0
+cost	item_recipe_refresher	1600
+make	item_refresher	item_ring_of_tarrasque;item_tiara_of_selemene	item_recipe_refresher
+cost	item_refresher	5000
+cost	item_recipe_assault	1300
+make	item_assault	item_buckler;item_hyperstone;item_platemail	item_recipe_assault
+cost	item_assault	5125
+cost	item_recipe_heart	800
+make	item_heart	item_reaver;item_ring_of_tarrasque	item_recipe_heart
+cost	item_heart	5300
+cost	item_recipe_black_king_bar	1450
+make	item_black_king_bar	item_mithril_hammer;item_ogre_axe	item_recipe_black_king_bar
+cost	item_black_king_bar	4050
+cost	item_aegis	0
+cost	item_recipe_shivas_guard	1250
+make	item_shivas_guard	item_platemail;item_splintmail;item_chasm_stone	item_recipe_shivas_guard
+cost	item_shivas_guard	4500
+cost	item_recipe_bloodstone	0
+make	item_bloodstone	item_veil_of_discord;item_soul_booster	item_recipe_bloodstone
+cost	item_bloodstone	4700
+cost	item_recipe_sphere	600
+make	item_sphere	item_pers;item_ultimate_orb;	item_recipe_sphere
+cost	item_sphere	4800
+cost	item_recipe_lotus_orb	250
+make	item_lotus_orb	item_pers;item_platemail;item_energy_booster	item_recipe_lotus_orb
+cost	item_lotus_orb	3850
+cost	item_recipe_meteor_hammer	300
+make	item_meteor_hammer	item_kaya;item_crown	item_recipe_meteor_hammer
+cost	item_meteor_hammer	2750
+cost	item_recipe_starforge	450
+make	item_starforge	item_meteor_hammer;item_ultimate_orb	item_recipe_starforge
+cost	item_starforge	6000
+cost	item_recipe_nullifier	0
+make	item_nullifier	item_relic;item_splintmail	item_recipe_nullifier
+cost	item_nullifier	4350
+cost	item_recipe_aeon_disk	1200
+make	item_aeon_disk	item_vitality_booster;item_energy_booster	item_recipe_aeon_disk
+cost	item_aeon_disk	3000
+cost	item_recipe_kaya	550
+make	item_kaya	item_staff_of_wizardry;item_robe	item_recipe_kaya
+cost	item_kaya	2000
+cost	item_trident	6001
+cost	item_refresher_shard	1000
+cost	item_recipe_spirit_vessel	850
+make	item_spirit_vessel	item_urn_of_shadows;item_diadem	item_recipe_spirit_vessel
+cost	item_spirit_vessel	2725
+cost	item_recipe_essence_distiller	150
+make	item_essence_distiller	item_urn_of_shadows;item_chainmail;item_wizard_hat	item_recipe_essence_distiller
+cost	item_essence_distiller	1775
+cost	item_recipe_vanguard	0
+make	item_vanguard	item_vitality_booster;item_ring_of_health	item_recipe_vanguard
+cost	item_vanguard	1700
+cost	item_recipe_crimson_guard	625
+make	item_crimson_guard	item_vanguard;item_buckler;item_helm_of_iron_will	item_recipe_crimson_guard
+cost	item_crimson_guard	3725
+cost	item_recipe_blade_mail	400
+make	item_blade_mail	item_broadsword;item_splintmail	item_recipe_blade_mail
+cost	item_blade_mail	2350
+cost	item_recipe_soul_booster	0
+make	item_soul_booster	item_point_booster;item_vitality_booster;item_energy_booster	item_recipe_soul_booster
+cost	item_soul_booster	3000
+cost	item_recipe_hood_of_defiance	0
+cost	item_hood_of_defiance	0
+cost	item_recipe_eternal_shroud	900
+make	item_eternal_shroud	item_cloak;item_ogre_axe;item_vitality_booster	item_recipe_eternal_shroud
+cost	item_eternal_shroud	3900
+cost	item_recipe_consecrated_wraps	700
+make	item_consecrated_wraps	item_vitality_booster;item_shawl;item_crown	item_recipe_consecrated_wraps
+cost	item_consecrated_wraps	2600
+cost	item_recipe_crellas_crozier	300
+make	item_crellas_crozier	item_ghost;item_soul_booster	item_recipe_crellas_crozier
+cost	item_crellas_crozier	4800
+cost	item_recipe_rapier	0
+make	item_rapier	item_relic;item_demon_edge	item_recipe_rapier
+cost	item_rapier	5600
+cost	item_recipe_monkey_king_bar	900
+make	item_monkey_king_bar	item_demon_edge;item_blitz_knuckles;item_quarterstaff	item_recipe_monkey_king_bar
+cost	item_monkey_king_bar	5000
+cost	item_recipe_radiance	0
+make	item_radiance	item_relic;item_talisman_of_evasion	item_recipe_radiance
+cost	item_radiance	4700
+cost	item_recipe_butterfly	0
+make	item_butterfly	item_eagle;item_talisman_of_evasion;item_quarterstaff	item_recipe_butterfly
+cost	item_butterfly	5000
+cost	item_recipe_greater_crit	1000
+make	item_greater_crit	item_lesser_crit;item_demon_edge	item_recipe_greater_crit
+cost	item_greater_crit	5200
+cost	item_recipe_basher	825
+make	item_basher	item_mithril_hammer;item_belt_of_strength	item_recipe_basher
+cost	item_basher	2875
+cost	item_recipe_bfury	400
+make	item_bfury	item_pers;item_broadsword;item_broadsword;item_quelling_blade	item_recipe_bfury
+cost	item_bfury	3900
+cost	item_recipe_manta	1550
+make	item_manta	item_yasha;item_diadem	item_recipe_manta
+cost	item_manta	4550
+cost	item_recipe_lesser_crit	200
+make	item_lesser_crit	item_claymore;item_blades_of_attack	item_recipe_lesser_crit
+cost	item_lesser_crit	2000
+cost	item_recipe_dragon_lance	550
+make	item_dragon_lance	item_blade_of_alacrity;item_belt_of_strength	item_recipe_dragon_lance
+cost	item_dragon_lance	2000
+cost	item_recipe_armlet	625
+make	item_armlet	item_helm_of_iron_will;item_gloves;item_blades_of_attack	item_recipe_armlet
+cost	item_armlet	2500
+cost	item_recipe_invis_sword	0
+make	item_invis_sword	item_claymore;item_blitz_knuckles;item_shadow_amulet	item_recipe_invis_sword
+cost	item_invis_sword	3250
+cost	item_recipe_silver_edge	250
+make	item_silver_edge	item_invis_sword;item_demon_edge	item_recipe_silver_edge
+cost	item_silver_edge	5700
+cost	item_recipe_sange_and_yasha	0
+make	item_sange_and_yasha	item_sange;item_yasha	item_recipe_sange_and_yasha
+cost	item_sange_and_yasha	4000
+cost	item_recipe_kaya_and_sange	0
+make	item_kaya_and_sange	item_kaya;item_sange	item_recipe_kaya_and_sange
+cost	item_kaya_and_sange	4000
+cost	item_recipe_yasha_and_kaya	0
+make	item_yasha_and_kaya	item_yasha;item_kaya	item_recipe_yasha_and_kaya
+cost	item_yasha_and_kaya	4000
+cost	item_recipe_satanic	0
+make	item_satanic	item_reaver;item_claymore;item_lifesteal	item_recipe_satanic
+cost	item_satanic	5050
+cost	item_recipe_mjollnir	550
+make	item_mjollnir	item_maelstrom;item_hyperstone	item_recipe_mjollnir
+cost	item_mjollnir	5500
+cost	item_recipe_skadi	0
+make	item_skadi	item_ultimate_orb;item_ultimate_orb;item_orb_of_frost	item_recipe_skadi
+cost	item_skadi	5900
+cost	item_recipe_sange	550
+make	item_sange	item_ogre_axe;item_belt_of_strength	item_recipe_sange
+cost	item_sange	2000
+cost	item_recipe_helm_of_the_dominator	1125
+make	item_helm_of_the_dominator	item_helm_of_iron_will;item_crown	item_recipe_helm_of_the_dominator
+cost	item_helm_of_the_dominator	2550
+cost	item_recipe_helm_of_the_overlord	300
+make	item_helm_of_the_overlord	item_helm_of_the_dominator;item_ultimate_orb	item_recipe_helm_of_the_overlord
+cost	item_helm_of_the_overlord	5650
+cost	item_recipe_maelstrom	900
+make	item_maelstrom	item_mithril_hammer;item_gloves	item_recipe_maelstrom
+cost	item_maelstrom	2950
+cost	item_recipe_gungir	300
+make	item_gungir	item_rod_of_atos;item_point_booster;item_chasm_stone	item_recipe_gungir
+cost	item_gungir	4650
+cost	item_recipe_desolator	0
+make	item_desolator	item_mithril_hammer;item_mithril_hammer;item_blight_stone	item_recipe_desolator
+cost	item_desolator	3500
+cost	item_recipe_yasha	550
+make	item_yasha	item_blade_of_alacrity;item_boots_of_elves	item_recipe_yasha
+cost	item_yasha	2000
+cost	item_recipe_mask_of_madness	0
+make	item_mask_of_madness	item_lifesteal;item_quarterstaff	item_recipe_mask_of_madness
+cost	item_mask_of_madness	1800
+cost	item_recipe_diffusal_blade	1050
+make	item_diffusal_blade	item_blade_of_alacrity;item_robe	item_recipe_diffusal_blade
+cost	item_diffusal_blade	2500
+cost	item_recipe_disperser	800
+make	item_disperser	item_diffusal_blade;item_eagle	item_recipe_disperser
+cost	item_disperser	6100
+cost	item_recipe_ethereal_blade	900
+make	item_ethereal_blade	item_ultimate_orb;item_ghost	item_recipe_ethereal_blade
+cost	item_ethereal_blade	5200
+cost	item_recipe_soul_ring	350
+make	item_soul_ring	item_ring_of_protection;item_gauntlets;item_gauntlets	item_recipe_soul_ring
+cost	item_soul_ring	805
+cost	item_recipe_arcane_boots	325
+make	item_arcane_boots	item_boots;item_ring_of_basilius;item_wizard_hat	item_recipe_arcane_boots
+cost	item_arcane_boots	1500
+cost	item_recipe_octarine_core	400
+make	item_octarine_core	item_soul_booster;item_tiara_of_selemene;	item_recipe_octarine_core
+cost	item_octarine_core	5100
+cost	item_orb_of_venom	350
+cost	item_blight_stone	300
+cost	item_recipe_orb_of_corrosion	0
+make	item_orb_of_corrosion	item_orb_of_frost;item_blight_stone;item_slippers;item_slippers	item_recipe_orb_of_corrosion
+cost	item_orb_of_corrosion	880
+cost	item_orb_of_frost	300
+cost	item_recipe_falcon_blade	250
+make	item_falcon_blade	item_blades_of_attack;item_fluffy_hat;item_sobi_mask	item_recipe_falcon_blade
+cost	item_falcon_blade	1125
+cost	item_recipe_mage_slayer	0
+make	item_mage_slayer	item_pers;item_cloak;item_blades_of_attack;item_orb_of_venom	item_recipe_mage_slayer
+cost	item_mage_slayer	3100
+cost	item_recipe_ancient_janggo	525
+make	item_ancient_janggo	item_headdress;item_belt_of_strength;item_wind_lace	item_recipe_ancient_janggo
+cost	item_ancient_janggo	1625
+cost	item_recipe_boots_of_bearing	0
+make	item_boots_of_bearing	item_tranquil_boots;item_ancient_janggo;item_ring_of_tarrasque	item_recipe_boots_of_bearing
+cost	item_boots_of_bearing	4225
+cost	item_recipe_medallion_of_courage	0
+make	item_medallion_of_courage	item_chainmail;item_sobi_mask;item_blight_stone	item_recipe_medallion_of_courage
+cost	item_medallion_of_courage	0
+cost	item_recipe_solar_crest	600
+make	item_solar_crest	item_pavise;item_chainmail;item_wind_lace	item_recipe_solar_crest
+cost	item_solar_crest	2575
+cost	item_recipe_pavise	575
+make	item_pavise	item_wizard_hat;item_fluffy_hat;item_ring_of_protection	item_recipe_pavise
+cost	item_pavise	1250
+cost	item_smoke_of_deceit	50
+cost	item_tome_of_knowledge	75
+cost	item_recipe_veil_of_discord	350
+make	item_veil_of_discord	item_voodoo_mask;item_robe;item_fluffy_hat	item_recipe_veil_of_discord
+cost	item_veil_of_discord	1700
+cost	item_recipe_devastator	400
+make	item_devastator	item_witch_blade;item_mystic_staff	item_recipe_devastator
+cost	item_devastator	5975
+cost	item_recipe_guardian_greaves	1075
+make	item_guardian_greaves	item_arcane_boots;item_mekansm	item_recipe_guardian_greaves
+cost	item_guardian_greaves	4350
+cost	item_recipe_rod_of_atos	250
+make	item_rod_of_atos	item_staff_of_wizardry;item_vitality_booster	item_recipe_rod_of_atos
+cost	item_rod_of_atos	2250
+cost	item_recipe_iron_talon	1
+make	item_iron_talon	item_quelling_blade;item_ring_of_protection	item_recipe_iron_talon
+cost	item_iron_talon	0
+cost	item_recipe_abyssal_blade	1275
+make	item_abyssal_blade	item_basher;item_dragon_lance	item_recipe_abyssal_blade
+cost	item_abyssal_blade	6150
+cost	item_recipe_heavens_halberd	425
+make	item_heavens_halberd	item_ogre_axe;item_helm_of_iron_will	item_recipe_heavens_halberd
+cost	item_heavens_halberd	2400
+cost	item_recipe_skypiercer	300
+make	item_skypiercer	item_heavens_halberd;item_sange;item_talisman_of_evasion	item_recipe_skypiercer
+cost	item_skypiercer	6000
+cost	item_recipe_ring_of_aquila	0
+cost	item_recipe_tranquil_boots	0
+make	item_tranquil_boots	item_boots;item_wind_lace;item_ring_of_regen	item_recipe_tranquil_boots
+cost	item_tranquil_boots	900
+cost	item_shadow_amulet	900
+cost	item_recipe_glimmer_cape	800
+make	item_glimmer_cape	item_shadow_amulet;item_shawl	item_recipe_glimmer_cape
+cost	item_glimmer_cape	2150
+cost	item_river_painter	0
+cost	item_river_painter2	0
+cost	item_river_painter3	0
+cost	item_river_painter4	0
+cost	item_river_painter5	0
+cost	item_river_painter6	0
+cost	item_river_painter7	0
+cost	item_mutation_tombstone	0
+cost	item_pocket_roshan	1000
+cost	item_keen_optic	0
+cost	item_grove_bow	0
+cost	item_quickening_charm	0
+cost	item_philosophers_stone	0
+cost	item_force_boots	0
+cost	item_stygian_desolator	0
+cost	item_phoenix_ash	0
+cost	item_seer_stone	0
+cost	item_greater_mango	0
+cost	item_elixer	0
+cost	item_vampire_fangs	0
+cost	item_force_field	0
+cost	item_black_powder_bag	0
+cost	item_mechanical_arm	0
+cost	item_craggy_coat	0
+cost	item_greater_faerie_fire	0
+cost	item_timeless_relic	0
+cost	item_mirror_shield	0
+cost	item_ironwood_tree	0
+cost	item_royal_jelly	0
+cost	item_pupils_gift	0
+cost	item_tome_of_aghanim	0
+cost	item_repair_kit	0
+cost	item_mind_breaker	0
+cost	item_third_eye	0
+cost	item_spell_prism	0
+cost	item_princes_knife	0
+cost	item_witless_shako	0
+cost	item_imp_claw	0
+cost	item_flicker	0
+cost	item_spy_gadget	0
+cost	item_spider_legs	0
+cost	item_helm_of_the_undying	0
+cost	item_vambrace	0
+cost	item_horizon	0
+cost	item_fusion_rune	0
+cost	item_ocean_heart	0
+cost	item_spark_of_courage	0
+cost	item_broom_handle	0
+cost	item_trusty_shovel	0
+cost	item_nether_shawl	0
+cost	item_dragon_scale	0
+cost	item_essence_ring	0
+cost	item_clumsy_net	0
+cost	item_enchanted_quiver	0
+cost	item_ninja_gear	0
+cost	item_illusionsts_cape	0
+cost	item_havoc_hammer	0
+cost	item_panic_button	0
+cost	item_apex	0
+cost	item_ballista	0
+cost	item_woodland_striders	0
+cost	item_recipe_trident	1
+make	item_trident	item_kaya;item_sange;item_yasha;	item_recipe_trident
+cost	item_demonicon	0
+cost	item_recipe_fallen_sky	0
+cost	item_fallen_sky	0
+cost	item_pirate_hat	0
+cost	item_ex_machina	0
+cost	item_faded_broach	0
+cost	item_paladin_sword	0
+cost	item_minotaur_horn	0
+cost	item_orb_of_destruction	0
+cost	item_the_leveller	0
+cost	item_arcane_ring	0
+cost	item_titan_sliver	0
+cost	item_chipped_vest	0
+cost	item_elven_tunic	0
+cost	item_cloak_of_flames	0
+cost	item_trickster_cloak	0
+cost	item_possessed_mask	0
+cost	item_penta_edged_sword	0
+cost	item_bullwhip	0
+cost	item_psychic_headband	0
+cost	item_ceremonial_robe	0
+cost	item_quicksilver_amulet	0
+cost	item_book_of_shadows	0
+cost	item_giants_ring	0
+cost	item_stormcrafter	0
+cost	item_mysterious_hat	0
+cost	item_ascetic_cap	0
+cost	item_misericorde	0
+cost	item_heavy_blade	0
+cost	item_unstable_wand	0
+cost	item_pogo_stick	0
+cost	item_paintball	0
+cost	item_seeds_of_serenity	0
+cost	item_lance_of_pursuit	0
+cost	item_occult_bracelet	0
+cost	item_ogre_seal_totem	0
+cost	item_recipe_harpoon	0
+make	item_harpoon	item_echo_sabre;item_dragon_lance	item_recipe_harpoon
+cost	item_harpoon	4700
+cost	item_defiant_shell	0
+cost	item_eye_of_the_vizier	0
+cost	item_bottomless_chalice	0
+cost	item_dagger_of_ristul	0
+cost	item_ofrenda	0
+cost	item_ofrenda_shovel	0
+cost	item_ofrenda_pledge	0
+cost	item_muertas_gun	0
+cost	item_vindicators_axe	0
+cost	item_revenants_brooch	0
+cost	item_duelist_gloves	0
+cost	item_ancient_guardian	0
+cost	item_safety_bubble	0
+cost	item_whisper_of_the_dread	0
+cost	item_nemesis_curse	0
+cost	item_avianas_feather	0
+cost	item_unwavering_condition	0
+cost	item_dandelion_amulet	0
+cost	item_martyrs_plate	0
+cost	item_gossamer_cape	0
+cost	item_light_collector	0
+cost	item_rattlecage	0
+cost	item_doubloon	0
+cost	item_roshans_banner	0
+cost	item_stone_of_recall	0
+cost	item_horn_of_battle	0
+cost	item_horn_of_battle_greater	0
+cost	item_black_grimoire	0
+cost	item_grisgris	0
+cost	item_enhancement_vast	0
+cost	item_enhancement_quickened	0
+cost	item_enhancement_audacious	0
+cost	item_enhancement_mystical	0
+cost	item_enhancement_alert	0
+cost	item_enhancement_brawny	0
+cost	item_enhancement_tough	0
+cost	item_enhancement_feverish	0
+cost	item_enhancement_fleetfooted	0
+cost	item_enhancement_crude	0
+cost	item_enhancement_boundless	0
+cost	item_enhancement_wise	0
+cost	item_enhancement_timeless	0
+cost	item_enhancement_greedy	0
+cost	item_enhancement_vampiric	0
+cost	item_enhancement_keen_eyed	0
+cost	item_enhancement_evolved	0
+cost	item_enhancement_titanic	0
+cost	item_unrelenting_eye	0
+cost	item_mana_draught	0
+cost	item_rippers_lash	0
+cost	item_crippling_crossbow	0
+cost	item_gale_guard	0
+cost	item_gunpowder_gauntlets	0
+cost	item_searing_signet	0
+cost	item_serrated_shiv	0
+cost	item_polliwog_charm	0
+cost	item_magnifying_monocle	0
+cost	item_pyrrhic_cloak	0
+cost	item_madstone_bundle	0
+cost	item_kobold_cup	0
+cost	item_dormant_curio	0
+cost	item_sisters_shroud	0
+cost	item_jidi_pollen_bag	0
+cost	item_outworld_staff	0
+cost	item_dezun_bloodrite	0
+cost	item_giant_maul	0
+cost	item_divine_regalia	0
+cost	item_divine_regalia_broken	0
+cost	item_enhancement_fierce	0
+cost	item_enhancement_dominant	0
+cost	item_enhancement_restorative	0
+cost	item_enhancement_thick	0
+cost	item_enhancement_curious	0
+cost	item_furion_gold_bag	0
+cost	item_recipe_specialists_array	550
+make	item_specialists_array	item_blade_of_alacrity;item_broadsword	item_recipe_specialists_array
+cost	item_specialists_array	2550
+cost	item_recipe_hydras_breath	1000
+make	item_hydras_breath	item_specialists_array;item_dragon_lance;item_orb_of_venom;	item_recipe_hydras_breath
+cost	item_hydras_breath	5900
+cost	item_weighted_dice	0
+cost	item_ash_legion_shield	0
+cost	item_riftshadow_prism	0
+cost	item_metamorphic_mandible	0
+cost	item_idol_of_screeauk	0
+cost	item_flayers_bota	0
+cost	item_spellslinger	0
+cost	item_prophets_pendulum	0
+cost	item_stonefeather_satchel	0
+cost	item_enchanters_bauble	0
+cost	item_harmonizer	0
+cost	item_helm_of_the_hivemind	0
+cost	item_claszian_timepiece	0
+cost	item_brick	0
+cost	item_balmhook	0
+cost	item_conjurers_catalyst	0
+cost	item_enhancement_vital	0
+cost	item_enhancement_hulking	0
+cost	item_enhancement_manic	0
+cost	item_foragers_kit	0
+cost	item_foragers_health	0
+cost	item_foragers_stats	0
+cost	item_foragers_mana	0
+cost	item_chasm_stone	900
+cost	item_partisans_brand	0
+cost	item_enhancement_nimble	0
+cost	item_tidehunter_fish	0
+cost	item_red_ledger	0
+cost	item_berserkers_hood	0
+cost	item_vile_phial	0
+cost	item_nothl_sigil	0
+cost	item_recipe_berserkers_sabatons	2000
+make	item_berserkers_sabatons	item_phase_boots;item_armlet	item_recipe_berserkers_sabatons
+cost	item_berserkers_sabatons	5950
+cost	item_dark_carnival_souvenir_activator	0
+cost	item_dark_carnival_enchantment_paper	0
+cost	item_dark_carnival_socket_tool_extract	500
+cost	item_dark_carnival_socket_tool_upgrade	1500
+cost	item_dark_carnival_socket_tool_duplicate	3125
+cost	item_dark_carnival_socket_tool_cleanse	625
+cost	item_bag_of_gold	0
+cost	item_dark_carnival_goblins_greed_bag_of_gold	99999
+cost	item_dark_carnival_kraken_shell_fish	0
+cost	item_dark_carnival_xp_pickup	0
+cost	item_dark_carnival_gold_bag_pickup	0
+cost	item_dark_carnival_life_pickup	0
+cost	item_dark_carnival_attribute_tome_pickup	0
+cost	item_dark_carnival_health_potion	0
+cost	item_dark_carnival_mana_potion	0
+cost	item_dark_carnival_fragile_egg	0
+cost	item_dark_carnival_unwavering_condition	0
+cost	item_dark_carnival_tome_of_aghanim	0
+cost	item_dark_carnival_scroll_of_aghanim	0
+cost	item_tombstone	0
+cost	item_dark_carnival_huge_stuffed_animal	500
+cost	item_dc_scurry_tome	400
+cost	item_recipe_dc_mistwoods_striders	1200
+make	item_dc_mistwoods_striders	item_arcane_boots;item_ancient_janggo	item_recipe_dc_mistwoods_striders
+cost	item_recipe_dc_divine_regalia	600
+make	item_dc_divine_regalia	item_relic;item_diadem	item_recipe_dc_divine_regalia
+cost	item_dc_divine_regalia	5000
+cost	item_dc_divine_regalia_broken	0
+cost	item_recipe_dc_stygian_desolator	0
+make	item_dc_stygian_desolator	item_desolator;item_demon_edge	item_recipe_dc_stygian_desolator
+cost	item_dc_stygian_desolator	5700
+cost	item_dc_press_the_attack_tome	1000
+cost	item_recipe_dc_pyrebrand	1000
+make	item_dc_pyrebrand	item_radiance	item_recipe_dc_pyrebrand
+cost	item_dc_overwhelming_odds_tome	800
+cost	item_recipe_dc_bronze_legion_gauntlets	1200
+make	item_dc_bronze_legion_gauntlets	item_armlet;item_bracer	item_recipe_dc_bronze_legion_gauntlets
+cost	item_dc_moment_of_courage_tome	800
+cost	item_recipe_dc_crusaders_sabatons	1200
+make	item_dc_crusaders_sabatons	item_phase_boots;item_vanguard	item_recipe_dc_crusaders_sabatons
+cost	item_recipe_dc_conjurers_catalyst	200
+make	item_dc_conjurers_catalyst	item_kaya;item_chasm_stone	item_recipe_dc_conjurers_catalyst
+cost	item_dc_conjurers_catalyst	3100
+cost	item_recipe_dc_trident	1000
+make	item_dc_trident	item_kaya;item_sange;item_yasha	item_recipe_dc_trident
+cost	item_dc_trident	7000
+cost	item_dc_acorn_shot_tome	1000
+cost	item_recipe_dc_bandits_arbalest	1200
+make	item_dc_bandits_arbalest	item_maelstrom;item_blitz_knuckles	item_recipe_dc_bandits_arbalest
+cost	item_dc_sharpshooter_tome	400
+cost	item_recipe_dc_tomokan_ballista	1200
+make	item_dc_tomokan_ballista	item_specialists_array;item_falcon_blade	item_recipe_dc_tomokan_ballista
+cost	item_dc_bushwhack_tome	800
+cost	item_recipe_dc_ironwood_tree	1200
+make	item_dc_ironwood_tree	item_kaya;item_chasm_stone	item_recipe_dc_ironwood_tree
+cost	item_dc_sticky_bomb_tome	750
+cost	item_recipe_dc_cluster_bomb	1200
+make	item_dc_cluster_bomb	item_aether_lens;item_chasm_stone	item_recipe_dc_cluster_bomb
+cost	item_dc_reactive_tazer_tome	700
+cost	item_recipe_dc_tesla_coil	1200
+make	item_dc_tesla_coil	item_rod_of_atos;item_null_talisman	item_recipe_dc_tesla_coil
+cost	item_recipe_dc_explosive_spring	1200
+make	item_dc_explosive_spring	item_voodoo_mask;item_kaya	item_recipe_dc_explosive_spring
+cost	item_dc_proximity_mine_tome	850
+cost	item_recipe_dc_demolitionists_boots	600
+make	item_dc_demolitionists_boots	item_arcane_boots;item_octarine_core	item_recipe_dc_demolitionists_boots
+cost	item_dc_revenants_tome	1000
+cost	item_recipe_dc_ofrenda	200
+make	item_dc_ofrenda	item_bloodstone;item_chasm_stone;item_dc_revenants_tome	item_recipe_dc_ofrenda
+cost	item_dc_ofrenda	6800
+cost	item_oblivions_locket	600
+cost	item_precious_egg	600
+cost	item_longclaws_amulet	750
+cost	item_bear_cloak	750
+cost	item_winter_embrace	750
+cost	item_creed_of_omniscience	750
+cost	item_paw_of_lucius	1250
+cost	item_bogduggs_baldric	1250
+cost	item_recipe_vampire_fangs	300
+make	item_vampire_fangs	item_lifesteal;item_voodoo_mask	item_recipe_vampire_fangs
+cost	item_recipe_dc_paladin_sword	1000
+make	item_dc_paladin_sword	item_sange;item_vampire_fangs	item_recipe_dc_paladin_sword
+cost	item_dc_paladin_sword	4950
+cost	item_recipe_dc_fairy_trinket	460
+make	item_dc_fairy_trinket	item_fluffy_hat;item_mantle	item_recipe_dc_fairy_trinket
+cost	item_dc_fairy_trinket	850
+cost	item_recipe_dc_quickening_charm	600
+make	item_dc_quickening_charm	item_pers	item_recipe_dc_quickening_charm
+cost	item_dc_quickening_charm	2000
+cost	item_recipe_dc_spell_prism	600
+make	item_dc_spell_prism	item_dc_quickening_charm;item_ultimate_orb	item_recipe_dc_spell_prism
+cost	item_dc_spell_prism	5400
+cost	item_recipe_dc_timeless_relic	1000
+make	item_dc_timeless_relic	item_dc_fairy_trinket;item_mystic_staff	item_recipe_dc_timeless_relic
+cost	item_dc_timeless_relic	4650
+cost	item_recipe_pelt_of_the_old_wolf	0
+make	item_pelt_of_the_old_wolf	item_wind_lace;item_ring_of_protection;item_talisman_of_evasion	item_recipe_pelt_of_the_old_wolf
+cost	item_pelt_of_the_old_wolf	1700
+cost	item_recipe_dc_elven_tunic	500
+make	item_dc_elven_tunic	item_pelt_of_the_old_wolf;item_hyperstone;item_talisman_of_evasion	item_recipe_dc_elven_tunic
+cost	item_dc_elven_tunic	5500
+cost	item_ice_dragon_maw	1500
+cost	item_ambient_sorcery	1500
+cost	item_sign_of_the_arachnid	2500
+cost	item_preserved_skull	3000
+cost	item_gravel_foot	3000
+cost	item_bogduggs_cudgel	3000
+cost	item_stony_coat	3250
+cost	item_bogduggs_lucky_femur	3250
+cost	item_stonework_pendant	3750
+cost	item_recipe_watchers_gaze	1500
+make	item_watchers_gaze	item_desolator;item_helm_of_iron_will	item_recipe_watchers_gaze
+cost	item_watchers_gaze	5975
+cost	item_guardian_shell	4250
+cost	item_recipe_wand_of_the_brine	600
+make	item_wand_of_the_brine	item_mystic_staff;item_kaya	item_recipe_wand_of_the_brine
+cost	item_wand_of_the_brine	5500
+cost	item_recipe_treads_of_ermacor	2000
+make	item_treads_of_ermacor	item_power_treads;item_dc_vambrace	item_recipe_treads_of_ermacor
+cost	item_treads_of_ermacor	5400
+cost	item_recipe_dc_vambrace	990
+make	item_dc_vambrace	item_bracer;item_bracer	item_recipe_dc_vambrace
+cost	item_dc_vambrace	2000
+cost	item_recipe_dc_apex	3000
+make	item_dc_apex	item_dc_vambrace;item_reaver	item_recipe_dc_apex
+cost	item_dc_apex	7800
+cost	item_recipe_dc_arcanists_armor	1500
+make	item_dc_arcanists_armor	item_consecrated_wraps;item_pipe;item_buckler	item_recipe_dc_arcanists_armor
+cost	item_dc_arcanists_armor	8250
+cost	item_recipe_dc_vindicators_axe	250
+make	item_dc_vindicators_axe	item_mask_of_madness;item_demon_edge;item_yasha	item_recipe_dc_vindicators_axe
+cost	item_dc_vindicators_axe	6250
+cost	item_recipe_slippers_of_the_abyss	1150
+make	item_slippers_of_the_abyss	item_phase_boots;item_mask_of_madness;item_talisman_of_evasion	item_recipe_slippers_of_the_abyss
+cost	item_slippers_of_the_abyss	5800
+cost	item_glimmerdark_shield	5500
+cost	item_carapace_of_qaldin	6000
+cost	item_dc_ogre_seal_totem	1250
+cost	item_recipe_necronomicon_4	1250
+make	item_necronomicon_4	item_necronomicon_3	item_recipe_necronomicon_4
+cost	item_necronomicon_4	6450
+cost	item_recipe_broom_handle	325
+make	item_broom_handle	item_ring_of_protection;item_quelling_blade	item_recipe_broom_handle
+cost	item_recipe_dc_imp_claw	500
+make	item_dc_imp_claw	item_claymore;item_blades_of_attack	item_recipe_dc_imp_claw
+cost	item_dc_imp_claw	2300
+cost	item_recipe_dc_penta_edged_sword	1500
+make	item_dc_penta_edged_sword	item_broom_handle;item_broadsword;item_relic	item_recipe_dc_penta_edged_sword
+cost	item_dc_penta_edged_sword	6500
+cost	item_recipe_dc_trickster_cloak	1200
+make	item_dc_trickster_cloak	item_solar_crest;item_glimmer_cape	item_recipe_dc_trickster_cloak
+cost	item_dc_trickster_cloak	5925
+cost	item_recipe_dc_havoc_hammer	0
+make	item_dc_havoc_hammer	item_reaver;item_chasm_stone;item_mithril_hammer	item_recipe_dc_havoc_hammer
+cost	item_dc_havoc_hammer	5300
+cost	item_recipe_dc_keen_optic	200
+make	item_dc_keen_optic	item_sobi_mask;item_mantle	item_recipe_dc_keen_optic
+cost	item_dc_keen_optic	600
+cost	item_recipe_dc_telescope	0
+make	item_dc_telescope	item_dc_keen_optic;item_aether_lens;item_ultimate_orb	item_recipe_dc_telescope
+cost	item_dc_telescope	5675
+cost	item_recipe_dc_grove_bow	375
+make	item_dc_grove_bow	item_blitz_knuckles;item_boots_of_elves;item_sobi_mask	item_recipe_dc_grove_bow
+cost	item_dc_grove_bow	2000
+cost	item_recipe_dc_enchanted_quiver	700
+make	item_dc_enchanted_quiver	item_broadsword;item_staff_of_wizardry	item_recipe_dc_enchanted_quiver
+cost	item_dc_enchanted_quiver	2700
+cost	item_recipe_dc_ballista	1800
+make	item_dc_ballista	item_dc_enchanted_quiver;item_dragon_lance	item_recipe_dc_ballista
+cost	item_dc_ballista	6500
+cost	item_recipe_dc_giants_ring	1200
+make	item_dc_giants_ring	item_ring_of_health;item_reaver;item_ogre_axe	item_recipe_dc_giants_ring
+cost	item_dc_giants_ring	5700
+cost	item_dc_aghanim_scepter	4200
+cost	item_dc_mango_tree	0
+cost	item_dc_repair_kit	0
+cost	item_recipe_dc_minotaur_horn	0
+make	item_dc_minotaur_horn	item_sange;item_vanguard;item_wind_lace	item_recipe_dc_minotaur_horn
+cost	item_dc_minotaur_horn	3925
+cost	item_recipe_dc_force_boots	0
+make	item_dc_force_boots	item_boots;item_force_staff;item_aether_lens	item_recipe_dc_force_boots
+cost	item_dc_force_boots	4800
+cost	item_recipe_dc_tranquil_boots	0
+make	item_dc_tranquil_boots	item_boots;item_wind_lace;item_ring_of_regen	item_recipe_dc_tranquil_boots
+cost	item_dc_tranquil_boots	900
+cost	item_recipe_dc_boots_of_bearing	0
+make	item_dc_boots_of_bearing	item_dc_tranquil_boots;item_ancient_janggo;item_ring_of_tarrasque	item_recipe_dc_boots_of_bearing
+cost	item_dc_boots_of_bearing	4225
+cost	item_recipe_dc_khanda	0
+make	item_dc_khanda	item_phylactery;item_lesser_crit	item_recipe_dc_khanda
+cost	item_dc_khanda	4600
+cost	item_recipe_dc_princes_knife	750
+make	item_dc_princes_knife	item_falcon_blade;item_mage_slayer	item_recipe_dc_princes_knife
+cost	item_dc_princes_knife	4700
+cost	item_recipe_dc_devils_will	1100
+make	item_dc_devils_will	item_dagon_5	item_recipe_dc_devils_will
+cost	item_dc_devils_will	8500
+cost	item_recipe_dc_vermillion_robe	1000
+make	item_dc_vermillion_robe	item_radiance;item_crimson_guard	item_recipe_dc_vermillion_robe
+cost	item_dc_vermillion_robe	9425
+cost	item_dark_carnival_relic_eldwurms_heart	4400
+cost	item_dark_carnival_relic_oyo_malt_draught	3600
+cost	item_dark_carnival_relic_moon_glaive	4400
+cost	item_dark_carnival_relic_strygwyrs_tooth	3600
+cost	item_dark_carnival_relic_tether	5200
+cost	item_dark_carnival_relic_gummy_vitamin	5200
+cost	item_dark_carnival_relic_aggrons_lucky_tibia	4400
+cost	item_dark_carnival_relic_side_gunner	5200
+cost	item_dark_carnival_relic_clasureme_cloak	3600
+cost	item_dark_carnival_relic_gorgons_gem	4400
+cost	item_dark_carnival_relic_spectral_prowlers	3600
+cost	item_dark_carnival_relic_stormcrafters_armor	3600
+cost	item_dark_carnival_relic_trample_hooves	4400
+cost	item_dark_carnival_relic_gatling_core	4400
+cost	item_dark_carnival_relic_monkeys_paw	3600
+cost	item_dark_carnival_relic_chaotic_sacrifice	3600
+cost	item_dark_carnival_relic_goblins_greed	3600
+cost	item_dark_carnival_relic_admirals_cutlass	4400
+cost	item_dark_carnival_relic_wild_raptors	3600
+cost	item_dark_carnival_relic_holy_persuasion	5200
+cost	item_dark_carnival_relic_overload	3600
+cost	item_dark_carnival_relic_mark	3600
+cost	item_dark_carnival_relic_healing_hammer	4400
+cost	item_dark_carnival_relic_tailwind	3600
+cost	item_dark_carnival_relic_kazurai_katana	3600
+cost	item_dark_carnival_relic_frostbite_skull	3600
+cost	item_dark_carnival_relic_veil_of_avernus	3600
+cost	item_dark_carnival_relic_nishai_totem	4400
+cost	item_dark_carnival_relic_old_pebble	4400
+cost	item_dark_carnival_relic_supernova	5200
+cost	item_dark_carnival_relic_shopkeepers_favor	3600
+cost	item_dark_carnival_relic_dark_rift_scythe	4400
+cost	item_dark_carnival_relic_jaw_of_the_vile	3600
+cost	item_dark_carnival_relic_tag_team	3600
+cost	item_dark_carnival_relic_purification	3600
+cost	item_dark_carnival_relic_arcane_bolt	3600
+cost	item_dark_carnival_relic_lightning_hands	3600
+cost	item_dark_carnival_relic_berserkers_blood	3600
+cost	item_dark_carnival_relic_blade_dance	3600
+cost	item_dark_carnival_relic_bone_guard	3600
+cost	item_dark_carnival_relic_seed_repeater	4000
+cost	item_dark_carnival_relic_sea_legs	4000
+cost	item_dark_carnival_relic_captains_wheel	4000
+cost	item_dark_carnival_relic_claddish_cutlass	4000
+cost	item_dark_carnival_relic_tiny_boat	4000
+cost	item_dark_carnival_relic_bandits_net	4000
+cost	item_dark_carnival_relic_conifer_caltrops	4000
+cost	item_dark_carnival_relic_squirrel_scope	4000
+cost	item_dark_carnival_relic_frosty_locket	4000
+cost	item_dark_carnival_relic_miniature_igloo	4000
+cost	item_dark_carnival_relic_pyrebrand	4000
+cost	item_dark_carnival_relic_bronze_legion_emblem	4000
+cost	item_dark_carnival_relic_stonehall_gauntlet	4000
+cost	item_dark_carnival_relic_chilling_cane	4000
+cost	item_dark_carnival_relic_commanders_warhorn	4000
+cost	item_dark_carnival_relic_arctic_coat	4000
+cost	item_dark_carnival_relic_counter_helix	3600
+cost	item_dark_carnival_relic_sun_beam	3600
+cost	item_dark_carnival_relic_caustic_finale	3600
+cost	item_dark_carnival_relic_runic_infusion	3600
+cost	item_dark_carnival_relic_curiosity	3600
+cost	item_dark_carnival_relic_kraken_shell	3600
+cost	item_dark_carnival_relic_bristleback	3600
+cost	item_dark_carnival_relic_proximity_mine	3600
+cost	item_dark_carnival_relic_deploy_turrets	3600
+cost	item_dark_carnival_relic_damathryx_belt	4000
+cost	item_dark_carnival_relic_quantum_knuckles	4000
+cost	item_dark_carnival_relic_ishkafels_kaleidoscope	4000
+cost	item_dark_carnival_relic_pocket_mirror	4000
+cost	item_dark_carnival_relic_rocket_rig	4000
+cost	item_dark_carnival_relic_aviators_radio	4000
+cost	item_dark_carnival_relic_napalm_array	4000
+cost	item_dark_carnival_relic_wingmans_badge	4000
+cost	item_dark_carnival_relic_dancing_dragon	4000
+cost	item_dark_carnival_relic_brightest_core	4000
+cost	item_dark_carnival_relic_smoldering_soul	4000
+cost	item_dark_carnival_relic_splintered_bolt	4000
+cost	item_dark_carnival_relic_adepts_talon	4000
+cost	item_dark_carnival_relic_lifeline_chain	4000
+cost	item_dark_carnival_relic_kraws_old_faithful	4000
+cost	item_dark_carnival_relic_resonant_uchigatana	4000
+cost	item_dark_carnival_relic_shadowhawks_charm	4000
+cost	item_dark_carnival_relic_warped_saw	4000
+cost	item_dark_carnival_relic_barbed_plate	4000
+cost	item_dark_carnival_relic_whirlwind_rig	4000
+cost	item_dark_carnival_relic_revenant_charm	4000
+cost	item_dark_carnival_relic_deadeye_flintlocks	4000
+cost	item_dark_carnival_relic_restless_round	4000
+cost	item_dark_carnival_relic_veilwalkers_shroud	4000
+cost	item_dark_carnival_relic_medic_spring	4000
+cost	item_dark_carnival_relic_spare_coil	4000
+cost	item_dark_carnival_relic_cluster_charge	4000
+cost	item_dark_carnival_relic_bombastic_ordnance	4000
+cost	item_dark_carnival_relic_drum_magazine	4000
+cost	item_dark_carnival_relic_sawed_off_barrel	4000
+cost	item_dark_carnival_relic_training_scope	4000
+cost	item_dark_carnival_relic_flak_bombs	4000
+cost	item_dark_carnival_relic_spread_shooter	4000
+cost	item_dark_carnival_relic_sugarsnaps	4000
+cost	item_dark_carnival_relic_autocannon	4000
+cost	item_dark_carnival_relic_dragon_shells	4000
+cost	item_dark_carnival_relic_dimensional_blade	4000
+cost	item_dark_carnival_relic_rift_aid_kit	4000
+cost	item_dark_carnival_relic_reverberating_gloves	4000
+cost	item_dark_carnival_relic_aether_echoes	4000
+cost	item_dark_carnival_relic_bottomless_gullet	4000
+cost	item_dark_carnival_relic_frogling_flippers	4000
+cost	item_dark_carnival_relic_swan_song_score	4000
+cost	item_dark_carnival_relic_stomping_metronome	4000
+cost	item_dark_carnival_relic_starcallers_sight	4000
+cost	item_dark_carnival_relic_moonlit_fletching	4000
+cost	item_dark_carnival_relic_moonstrider_saddle	4000
+cost	item_dark_carnival_relic_sunburst_quiver	4000
+cost	item_dark_carnival_relic_miasma_fang	4000
+cost	item_dark_carnival_relic_serpent_locket	4000
+cost	item_dark_carnival_relic_nesting_urn	4000
+cost	item_dark_carnival_relic_spiteblood_gland	4000
+cost	item_dark_carnival_relic_trick_hatchets	4000
+cost	item_dark_carnival_relic_berserkers_kit	4000
+cost	item_dark_carnival_relic_rage_band	4000
+cost	item_dark_carnival_relic_hypnotic_salts	4000
+cost	item_dark_carnival_relic_raging_rotor	4000
+cost	item_dark_carnival_relic_red_mist_war_drum	4000
+cost	item_dark_carnival_relic_executioners_whetstone	4000
+cost	item_dark_carnival_relic_bloody_stew	4000
+cost	item_dark_carnival_relic_fatal_bonds	3600
+cost	item_dark_carnival_relic_wisp_spirits	4000
+cost	item_dark_carnival_relic_juxtapose	4000
+cost	item_dark_carnival_relic_riftshadow_crystal	4000
+cost	item_dark_carnival_relic_unicycle	3600
+cost	item_dark_carnival_relic_shukuchi	3600
+cost	item_dark_carnival_relic_whirling_death	3600
+cost	item_dark_carnival_relic_healing_ward	3600
+cost	item_dark_carnival_relic_shadow_wave	3600
+cost	item_dark_carnival_relic_death_ward	4000
+cost	item_dark_carnival_relic_froglings	3600
+cost	item_dark_carnival_relic_fire_remnant	4000
+cost	item_dark_carnival_relic_porters_gauntlets	4000
+cost	item_dark_carnival_relic_springstep_boots	4000
+cost	item_dark_carnival_relic_royal_escort_sash	4000
+cost	item_dark_carnival_relic_tempest_wraps	4000
+cost	item_dark_carnival_relic_flux_repulsor	4000
+cost	item_dark_carnival_relic_double_bubble	4000
+cost	item_dark_carnival_relic_blastfire_wraith	4000
+cost	item_dark_carnival_relic_attunement_core	4000
+cost	item_dark_carnival_relic_dezun_charm	4000
+cost	item_dark_carnival_relic_gravediggers_cloak	4000
+cost	item_dark_carnival_relic_hexbloom_orchid	4000
+cost	item_dark_carnival_relic_nothl_sigil	4000
+cost	item_dark_carnival_relic_frenzied_whistle	4000
+cost	item_dark_carnival_relic_imperators_regalia	4000
+cost	item_dark_carnival_relic_heavy_dice	4000
+cost	item_dark_carnival_relic_planeshifting_gauntlets	4000
+cost	item_dark_carnival_relic_rampage_paws	4000
+cost	item_dark_carnival_relic_bear_scouts_sash	4000
+cost	item_dark_carnival_relic_dirty_claws	4000
+cost	item_dark_carnival_relic_sharp_shredders	4000
+cost	item_dark_carnival_relic_frostbound_compass	4000
+cost	item_dark_carnival_relic_resounding_gong	4000
+cost	item_dark_carnival_relic_emberfall_gauntlets	4000
+cost	item_dark_carnival_relic_meteoric_lodestone	4000
+cost	item_dark_carnival_relic_solar_mirror	4000
+cost	item_dark_carnival_relic_wheel_of_fortune	4000
+cost	item_dark_carnival_relic_fatespinners_threads	4000
+cost	item_dark_carnival_relic_pyromancers_flint	4000
+cost	item_dark_carnival_relic_false_prophets_manuscripts	4000
+cost	item_dark_carnival_relic_celestial_saddle	4000
+cost	item_dark_carnival_relic_sanctified_shroud	4000
+cost	item_dark_carnival_relic_prayer_beads	4000
+cost	item_dark_carnival_relic_wizards_staff	4000
+cost	item_dark_carnival_relic_sunbreeze_twine	4000
+cost	item_dark_carnival_relic_behemoths_sinew	4000
+cost	item_dark_carnival_relic_bladed_fletchettes	4000
+cost	item_dark_carnival_relic_scattering_prism	4000
+cost	item_dark_carnival_relic_boomstick	4000
+cost	item_dark_carnival_relic_total_rebuke	4000
+cost	item_dark_carnival_relic_legion_standard	4000
+cost	item_dark_carnival_relic_colosseum	4000
+cost	item_dark_carnival_relic_gleaming_hammer	4000
+cost	item_dark_carnival_relic_sunward_armor	4000
+cost	item_dark_carnival_relic_pulsar_explosion	4000
+cost	item_dark_carnival_relic_solar_battery	4000
+cost	item_dark_carnival_relic_bloated_bilesac	4000
+cost	item_dark_carnival_relic_fertile_wraps	4000
+cost	item_dark_carnival_relic_curse_whistle	4000
+cost	item_dark_carnival_relic_engorgers_orb	4000
+hero	npc_dota_hero_dark_seer	Dark Seer	dark_seer_vacuum_dc;dark_seer_ion_shell;dark_seer_surge_dc;dark_seer_wall_of_replica_dc
+hero	npc_dota_hero_axe	Axe	axe_berserkers_call_dc;axe_battle_hunger_dc;axe_counter_helix_dc;axe_culling_blade_dc
+hero	npc_dota_hero_lina	Lina	lina_dragon_slave_dc;lina_light_strike_array;lina_fiery_soul;lina_laguna_blade
+hero	npc_dota_hero_snapfire	Snapfire	snapfire_scatterblast;snapfire_firesnap_cookie;snapfire_lil_shredder;snapfire_mortimer_kisses
+hero	npc_dota_hero_shredder	Timbersaw	shredder_whirling_death_dc;shredder_timber_chain_dc;shredder_reactive_armor_dc;shredder_chakram
+hero	npc_dota_hero_sniper	Sniper	sniper_shrapnel;sniper_headshot_dc;sniper_take_aim_dc;sniper_assassinate_dc
+hero	npc_dota_hero_void_spirit	Void Spirit	void_spirit_aether_remnant_dc;void_spirit_dissimilate;void_spirit_resonant_pulse_dc;void_spirit_astral_step
+hero	npc_dota_hero_techies	Techies	techies_sticky_bomb;techies_reactive_tazer_dc;techies_suicide;techies_land_mines
+hero	npc_dota_hero_legion_commander	Legion Commander	legion_commander_overwhelming_odds_dc;legion_commander_press_the_attack;legion_commander_moment_of_courage_dc;legion_commander_gladiators_unite
+hero	npc_dota_hero_gyrocopter	Gyrocopter	gyrocopter_rocket_barrage_dc;gyrocopter_homing_missile_dc;gyrocopter_flak_cannon;gyrocopter_call_down
+hero	npc_dota_hero_mirana	Mirana	mirana_starfall_dc;mirana_arrow;mirana_leap;mirana_solar_flare
+hero	npc_dota_hero_largo	Largo	largo_dc_catchy_lick;largo_frogstomp;largo_croak_of_genius;largo_song_fight_song;largo_amphibian_rhapsody
+hero	npc_dota_hero_crystal_maiden	Crystal Maiden	crystal_maiden_crystal_nova;crystal_maiden_frostbite_dc;crystal_maiden_brilliance_aura_dc;crystal_maiden_freezing_field_dc
+hero	npc_dota_hero_muerta	Muerta	muerta_dead_shot;muerta_the_calling;muerta_gunslinger;muerta_pierce_the_veil
+hero	npc_dota_hero_hoodwink	Hoodwink	hoodwink_acorn_shot;hoodwink_bushwhack;hoodwink_scurry;hoodwink_sharpshooter
+hero	npc_dota_hero_kez	Kez	kez_echo_slash;kez_grappling_claw;kez_kazurai_katana;kez_ravens_veil;kez_raptor_dance
+hero	npc_dota_hero_troll_warlord	Troll Warlord	troll_warlord_whirling_axes_ranged;troll_warlord_fervor;troll_warlord_berserkers_rage;troll_warlord_battle_trance
+hero	npc_dota_hero_kunkka	Kunkka	kunkka_torrent;kunkka_tidebringer;kunkka_x_marks_the_spot_dc;kunkka_ghostship
+hero	npc_dota_hero_venomancer	Venomancer	venomancer_venomous_gale;venomancer_snakekiss;venomancer_plague_ward;venomancer_noxious_plague
+hero	npc_dota_hero_marci	Marci	marci_grapple_dc;marci_companion_run;marci_bodyguard_dc;marci_unleash
+hero	npc_dota_hero_dazzle	Dazzle	dazzle_poison_touch;dazzle_shallow_grave;dazzle_shadow_wave_dc;dazzle_nothl_projection_dc
+hero	npc_dota_hero_windrunner	Windranger	windrunner_shackleshot_dc;windrunner_powershot_dc;windrunner_windrun_dc;windrunner_focusfire_dc
+hero	npc_dota_hero_bex	Bex & Bogg	bex_cosmic_horrors;bex_eldritch_grasp;bex_shriek;bex_howling_mass
+hero	npc_dota_hero_invoker	Invoker	invoker_quas;invoker_wex;invoker_exort
+hero	npc_dota_hero_spirit_breaker	Spirit Breaker	spirit_breaker_charge_of_darkness_dc;spirit_breaker_bulldoze;spirit_breaker_greater_bash_dc;spirit_breaker_nether_strike_dc
+hero	npc_dota_hero_ursa	Ursa	ursa_earthshock;ursa_overpower;ursa_fury_swipes_dc;ursa_enrage
+hero	npc_dota_hero_mars	Mars	mars_spear_dc;mars_gods_rebuke_dc;mars_bulwark_dc;mars_arena_of_blood_dc
+hero	npc_dota_hero_arc_warden	Arc Warden	arc_warden_flux_dc;arc_warden_magnetic_field_dc;arc_warden_spark_wraith_dc;arc_warden_tempest_double_dc
+hero	npc_dota_hero_keeper_of_the_light	Keeper of the Light	keeper_of_the_light_illuminate;keeper_of_the_light_blinding_light;keeper_of_the_light_chakra_magic;keeper_of_the_light_radiant_bind_dc;keeper_of_the_light_spirit_form
+hero	npc_dota_hero_dawnbreaker	Dawnbreaker	dawnbreaker_fire_wreath;dawnbreaker_celestial_hammer;dawnbreaker_luminosity_dc;dawnbreaker_solar_guardian
+hero	npc_dota_hero_oracle	Oracle	oracle_fortunes_end_dc;oracle_fates_edict_dc;oracle_purifying_flames_dc;oracle_false_promise_dc
+npc	souvenirdealer.random	Receive a random souvenir
+npc	souvenirdealer.augment	Legendary Souvenir Augment
+npc	souvenirdealer.augment_rare	Rare Souvenir Augment
+npc	souvenirdealer.dismiss	Leave
+npc	scrolldealer.random_affix	Random Augment
+npc	scrolldealer.upgrade_tool	Augment Upgrader
+npc	scrolldealer.cleanse_tool	2 Augment Cleansers
+npc	tubby.grow	Grow Augment
+npc	tubby.shrink	Shrink Augment
+npc	tubby.gold	Take the Gold
+npc	ogremagi.random_gold	Reach for the Chest
+npc	ogremagi.gain	Safe Option
+npc	doozy.item_extra_charge	+1 Item Charge augment
+npc	doozy.universal_amplifier	Augment Amplifier
+npc	eggkeeper.take_egg	Take the Egg
+npc	eggkeeper.decline_egg	I have no interest in you or your egg
+npc	eggkeeper.turn_in_egg	TURN IN THE EGG
+npc	eggkeeper.double_or_nothing	Double or Nothing
+npc	eggkeeper.no_egg_leave	You have no egg. Leave.
+npc	tonko.cooldown_reduction	Cooldown Reduction Augment
+npc	tonko.aoe_bonus	Area of Effect Augment
+npc	tonko.gold	Take the Gold
+npc	bashy.glass_cannon	Glass Cannon Augment
+npc	bashy.gold	Take the Gold
+npc	splashy.plunge	Plunge Augment
+npc	splashy.splash	Splash Augment
+npc	splashy.gold	Take the Gold
+npc	zappy.spell_amp	Spell Amplification Augment
+npc	zappy.magic_resistance	Magic Resistance Augment
+npc	zappy.gold	Take the Gold
+npc	lifebroker.trade_gold	Gold
+npc	lifebroker.trade_shop_discount	Hexed Bargain Augment
+npc	lifebroker.trade_unwavering_condition	Unwavering Condition
+npc	augmentsmith.fill	Fill Augment Slots
+npc	augmentsmith.nothing_to_collect	You left nothing with me. Leave.
+npc	augmenttuner.reroll	Tune Augments
+npc	scrappy.scrap	Scrap Item
+npc	ditto.duplicate	Duplicate Augment
+link	adepts_talon	kez_kazurai_katana	0
+link	seed_repeater	hoodwink_acorn_shot	0
+link	bandits_net	hoodwink_bushwhack	0
+link	conifer_caltrops	hoodwink_acorn_shot;hoodwink_scurry	0
+link	squirrel_scope	hoodwink_sharpshooter	1
+link	sea_legs	kunkka_torrent;kunkka_x_marks_the_spot_dc	0
+link	captains_wheel	kunkka_torrent;kunkka_ghostship	1
+link	claddish_cutlass	kunkka_tidebringer	0
+link	tiny_boat	kunkka_torrent;kunkka_ghostship	1
+link	pyrebrand	legion_commander_press_the_attack	0
+link	bronze_legion_emblem	legion_commander_overwhelming_odds_dc	0
+link	stonehall_gauntlet	legion_commander_moment_of_courage_dc	0
+link	commanders_warhorn	legion_commander_gladiators_unite	1
+link	frosty_locket	crystal_maiden_crystal_nova	0
+link	miniature_igloo	crystal_maiden_frostbite_dc	0
+link	chilling_cane	crystal_maiden_brilliance_aura_dc	0
+link	arctic_coat	crystal_maiden_freezing_field_dc	1
+link	damathryx_belt	dark_seer_surge_dc	0
+link	quantum_knuckles	dark_seer_vacuum_dc	0
+link	ishkafels_kaleidoscope	dark_seer_ion_shell	0
+link	pocket_mirror	dark_seer_wall_of_replica_dc	1
+link	rocket_rig	gyrocopter_rocket_barrage_dc	0
+link	aviators_radio	gyrocopter_call_down;gyrocopter_homing_missile_dc	1
+link	napalm_array	gyrocopter_flak_cannon	0
+link	wingmans_badge	gyrocopter_rocket_barrage_dc;gyrocopter_call_down	1
+link	dancing_dragon	lina_dragon_slave_dc;lina_light_strike_array	0
+link	brightest_core	lina_light_strike_array	0
+link	smoldering_soul	lina_fiery_soul	0
+link	splintered_bolt	lina_laguna_blade	1
+link	lifeline_chain	shredder_timber_chain_dc	0
+link	kraws_old_faithful	kez_raptor_dance;kez_grappling_claw	1
+link	resonant_uchigatana	kez_echo_slash	0
+link	shadowhawks_charm	kez_ravens_veil	1
+link	warped_saw	shredder_chakram	1
+link	barbed_plate	shredder_reactive_armor_dc;shredder_chakram	1
+link	whirlwind_rig	shredder_whirling_death_dc;shredder_timber_chain_dc	0
+link	revenant_charm	muerta_the_calling	0
+link	deadeye_flintlocks	muerta_dead_shot;muerta_gunslinger	0
+link	restless_round	muerta_dead_shot;muerta_the_calling	0
+link	veilwalkers_shroud	muerta_pierce_the_veil	1
+link	medic_spring	techies_suicide	0
+link	spare_coil	techies_reactive_tazer_dc	0
+link	cluster_charge	techies_sticky_bomb	0
+link	bombastic_ordnance	techies_land_mines	1
+link	drum_magazine	sniper_take_aim_dc	0
+link	sawed_off_barrel	sniper_headshot_dc	0
+link	training_scope	sniper_assassinate_dc	1
+link	flak_bombs	sniper_shrapnel	0
+link	spread_shooter	snapfire_lil_shredder	0
+link	sugarsnaps	snapfire_firesnap_cookie	0
+link	autocannon	snapfire_scatterblast;snapfire_mortimer_kisses	1
+link	dragon_shells	snapfire_scatterblast;snapfire_mortimer_kisses	1
+link	dimensional_blade	void_spirit_astral_step	1
+link	rift_aid_kit	void_spirit_dissimilate	0
+link	reverberating_gloves	void_spirit_resonant_pulse_dc	0
+link	aether_echoes	void_spirit_aether_remnant_dc;void_spirit_astral_step;void_spirit_dissimilate	1
+link	bottomless_gullet	largo_dc_catchy_lick	0
+link	frogling_flippers	largo_frogstomp	0
+link	swan_song_score	largo_croak_of_genius	0
+link	stomping_metronome	largo_frogstomp;largo_amphibian_rhapsody	1
+link	starcallers_sight	mirana_starfall_dc	0
+link	moonlit_fletching	mirana_arrow	0
+link	moonstrider_saddle	mirana_leap	0
+link	sunburst_quiver	mirana_solar_flare	1
+link	miasma_fang	venomancer_venomous_gale	0
+link	serpent_locket	venomancer_snakekiss	0
+link	nesting_urn	venomancer_plague_ward	0
+link	spiteblood_gland	venomancer_noxious_plague	1
+link	trick_hatchets	troll_warlord_whirling_axes_ranged	0
+link	berserkers_kit	troll_warlord_whirling_axes_ranged;troll_warlord_berserkers_rage	0
+link	rage_band	troll_warlord_fervor	0
+link	hypnotic_salts	troll_warlord_battle_trance	1
+link	raging_rotor	axe_counter_helix_dc	0
+link	red_mist_war_drum	axe_counter_helix_dc;axe_berserkers_call_dc	0
+link	executioners_whetstone	axe_culling_blade_dc	0
+link	bloody_stew	axe_battle_hunger_dc	0
+link	porters_gauntlets	marci_grapple_dc	0
+link	springstep_boots	marci_companion_run;marci_unleash	1
+link	royal_escort_sash	marci_bodyguard_dc	0
+link	tempest_wraps	marci_unleash	1
+link	flux_repulsor	arc_warden_flux_dc	0
+link	double_bubble	arc_warden_magnetic_field_dc	0
+link	blastfire_wraith	arc_warden_spark_wraith_dc	0
+link	attunement_core	arc_warden_tempest_double_dc	1
+link	wheel_of_fortune	oracle_fortunes_end_dc	0
+link	fatespinners_threads	oracle_purifying_flames_dc;oracle_fates_edict_dc	0
+link	pyromancers_flint	oracle_purifying_flames_dc	0
+link	false_prophets_manuscripts	oracle_false_promise_dc	1
+link	celestial_saddle	keeper_of_the_light_illuminate;keeper_of_the_light_radiant_bind_dc	0
+link	sanctified_shroud	keeper_of_the_light_blinding_light	0
+link	prayer_beads	keeper_of_the_light_chakra_magic	0
+link	wizards_staff	keeper_of_the_light_spirit_form	1
+link	sunbreeze_twine	windrunner_shackleshot_dc	0
+link	behemoths_sinew	windrunner_powershot_dc	0
+link	bladed_fletchettes	windrunner_windrun_dc	0
+link	scattering_prism	windrunner_focusfire_dc	0
+link	dezun_charm	dazzle_shadow_wave_dc	0
+link	gravediggers_cloak	dazzle_shallow_grave	0
+link	hexbloom_orchid	dazzle_poison_touch	0
+link	nothl_sigil	dazzle_nothl_projection_dc	1
+link	frenzied_whistle	spirit_breaker_charge_of_darkness_dc	0
+link	imperators_regalia	spirit_breaker_greater_bash_dc;spirit_breaker_bulldoze	0
+link	heavy_dice	spirit_breaker_greater_bash_dc	0
+link	planeshifting_gauntlets	spirit_breaker_nether_strike_dc	1
+link	rampage_paws	ursa_earthshock;ursa_enrage	1
+link	bear_scouts_sash	ursa_fury_swipes_dc	0
+link	dirty_claws	ursa_earthshock;ursa_fury_swipes_dc	0
+link	sharp_shredders	ursa_overpower	0
+link	frostbound_compass	invoker_quas;invoker_exort;invoker_cold_snap_dc;invoker_ice_wall	0
+link	resounding_gong	invoker_wex;invoker_exort;invoker_quas;invoker_deafening_blast	0
+link	emberfall_gauntlets	invoker_exort;invoker_wex;invoker_alacrity;invoker_sun_strike_dc	0
+link	meteoric_lodestone	invoker_exort;invoker_wex;invoker_chaos_meteor	0
+link	solar_mirror	invoker_exort;invoker_sun_strike_dc;invoker_chaos_meteor	0
+link	boomstick	mars_spear_dc	0
+link	total_rebuke	mars_gods_rebuke_dc	0
+link	legion_standard	mars_gods_rebuke_dc;mars_spear_dc;mars_bulwark_dc	0
+link	colosseum	mars_arena_of_blood_dc	0
+link	gleaming_hammer	dawnbreaker_celestial_hammer;dawnbreaker_fire_wreath;dawnbreaker_solar_guardian	1
+link	sunward_armor	dawnbreaker_luminosity_dc;dawnbreaker_fire_wreath	0
+link	pulsar_explosion	dawnbreaker_celestial_hammer;dawnbreaker_solar_guardian	1
+link	solar_battery	dawnbreaker_luminosity_dc	0
+link	bloated_bilesac	bex_cosmic_horrors	0
+link	fertile_wraps	bex_cosmic_horrors;bex_eldritch_grasp	0
+link	curse_whistle	bex_shriek	0
+link	engorgers_orb	bex_howling_mass	1
