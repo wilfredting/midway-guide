@@ -254,7 +254,7 @@ public partial class Desk {
          var data=System.Threading.Tasks.Task.Run(()=>reader.Preview(b,new Run{Hero=R.Hero,Diff=R.Diff},P)).GetAwaiter().GetResult();
          LastScan="Test · "+data.Summary;using(var output=new Bitmap(b)){
            using(var canvas=Graphics.FromImage(output))Ink.DrawMarks(canvas,data.Marks,b.Size,P.OffsetX,P.OffsetY);
-           using(var f=new Form{Text=LastScan+"   /   No changes saved",Width=1150,Height=720,BackColor=bg,StartPosition=FormStartPosition.CenterParent}){
+           using(var f=new Form{Icon=appIcon,Text=LastScan+"   /   No changes saved",Width=1150,Height=720,BackColor=bg,StartPosition=FormStartPosition.CenterParent}){
              f.Controls.Add(new PictureBox{Image=output,SizeMode=PictureBoxSizeMode.Zoom,Dock=DockStyle.Fill});f.ShowDialog(this);
            }
          }

@@ -84,7 +84,7 @@ public partial class Desk {
     T("Missed saves  "+dropped,966,694,192,44,13,dropped>0?gold:muted,false,2);
  }
  void ApproveField(Observation field){
-    using(var dialog=new Form{Text="Approve a vision example",BackColor=bg,FormBorderStyle=FormBorderStyle.FixedDialog,
+    using(var dialog=new Form{Icon=appIcon,Text="Approve a vision example",BackColor=bg,FormBorderStyle=FormBorderStyle.FixedDialog,
        StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(540,219),MaximizeBox=false,MinimizeBox=false}){
        var label=new Label{Text=field.Key+"  /  Expected value",ForeColor=white,Font=Ink.Face(16,true),Bounds=new Rectangle(20,19,500,28)};
        var input=new TextBox{Text=field.Value,Font=Ink.Face(17),BackColor=up,ForeColor=white,Bounds=new Rectangle(20,53,500,34)};

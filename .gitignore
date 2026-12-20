@@ -7,6 +7,7 @@
 !/Source/
 /Source/*
 !/Source/*.cs
+!/Source/Midway.ico
 !/Source/build.ps1
 !/Source/package.ps1
 !/Source/Data/

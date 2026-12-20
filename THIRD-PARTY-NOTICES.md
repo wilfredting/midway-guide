@@ -4,7 +4,9 @@ The [MIT License](LICENSE) covers the original Midway Guide code, build scripts,
 
 ## Dota 2
 
-Dota 2 belongs to Valve Corporation. Midway Guide is an independent community project. Hero and item names, identifiers, game mechanics, recipe costs and availability tables in `Source/Data` refer to the tested game versions. The app reads images from the user’s local installation. The Windows package does not include Valve’s game artwork.
+Dota 2 belongs to Valve Corporation. Midway Guide is an independent community project. Hero and item names, identifiers, game mechanics, recipe costs and availability tables in `Source/Data` refer to the tested game versions. The app reads recognition images from the user’s local installation. The Windows package excludes the game textures.
+
+The app icon in `Source/Midway.ico` is an AI-assisted illustration based on the clown in Midway of Madness. The MIT license for the code does not grant rights to Valve’s character design.
 
 ## Replay statistics
 

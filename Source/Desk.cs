@@ -6,7 +6,6 @@ using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
-using System.Runtime.InteropServices;
 namespace Midway {
 public static partial class Program {
  static partial void Start(){
@@ -30,6 +29,8 @@ public partial class Desk {
  float zoom=1,marginX,marginY;
  List<Tuple<Rectangle,Action>> hits=new List<Tuple<Rectangle,Action>>();
  Graphics g;
+ readonly Icon appIcon=new Icon(typeof(Desk),"Midway.ico");
+ readonly Bitmap emblem;
  static Color bg=Ink.Bg,layer=Ink.Layer,line=Ink.Line,up=Ink.Raised,white=Ink.Paper,sub=Ink.Dim,muted=Ink.Faint,mint=Ink.Mint,gold=Ink.Gold,dark=Ink.Dark;
  public Desk(){
    P=Profile.Load();R=new Run{Hero=P.LastHero,Diff=P.Difficulty};
@@ -37,12 +38,13 @@ public partial class Desk {
    var area=Screen.PrimaryScreen.WorkingArea;
    float fac=Math.Min(1.22f,Math.Min((area.Width-32f)/W,(area.Height-66f)/H));
    ClientSize=new Size((int)(W*fac),(int)(H*fac));MinimumSize=new Size(820,556);ResizeRedraw=true;
-   using(var art=new Bitmap(48,48)){
-    using(var canvas=Graphics.FromImage(art)){canvas.SmoothingMode=SmoothingMode.AntiAlias;Ink.Box(canvas,1,1,46,46,bg,10,mint,2);Ink.Crown(canvas,6,11,36,gold);}
-    IntPtr ico=art.GetHicon();using(var temp=Icon.FromHandle(ico))Icon=(Icon)temp.Clone();DestroyIcon(ico);
-   }
+   Icon=appIcon;
+   using(var large=new Icon(appIcon,64,64))emblem=large.ToBitmap();
  }
- [DllImport("user32.dll")]static extern bool DestroyIcon(IntPtr h);
+ protected override void Dispose(bool disposing){
+   base.Dispose(disposing);
+   if(disposing){emblem.Dispose();appIcon.Dispose();}
+ }
  void Save(){if(ReplayTest)return;try{P.Save();}catch(Exception ex){DB.Warning="Could not save progress. "+ex.Message;}}
  protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);Draw(e.Graphics,ClientSize);}
  protected override void OnActivated(EventArgs e){base.OnActivated(e);Invalidate();}
@@ -80,7 +82,7 @@ public partial class Desk {
  }
  void OpenMenu(IEnumerable<string> ids,Func<string,string> title,Action<string> selected){
    var list=ids.ToList();
-   using(var dialog=new Form{Text="Midway Guide  /  Select",ClientSize=new Size(445,502),StartPosition=FormStartPosition.CenterParent,BackColor=bg,MinimizeBox=false,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog}){
+   using(var dialog=new Form{Icon=appIcon,Text="Midway Guide  /  Select",ClientSize=new Size(445,502),StartPosition=FormStartPosition.CenterParent,BackColor=bg,MinimizeBox=false,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog}){
     var box=new TextBox{Location=new Point(17,18),Width=411,Font=Ink.Face(18),BackColor=up,ForeColor=white,BorderStyle=BorderStyle.FixedSingle};
     var items=new ListBox{Location=new Point(17,58),Size=new Size(411,425),Font=Ink.Face(17),BackColor=layer,ForeColor=white,BorderStyle=BorderStyle.None,IntegralHeight=false};
     var filtered=new List<string>();Action populate=()=>{
@@ -97,7 +99,7 @@ public partial class Desk {
    }
  }
  void NumberDialog(string title,int val,int max,Action<int> accept,int min=0){
-    using(var f=new Form{Text=title,BackColor=bg,FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(310,100),MaximizeBox=false,MinimizeBox=false}){
+    using(var f=new Form{Icon=appIcon,Text=title,BackColor=bg,FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(310,100),MaximizeBox=false,MinimizeBox=false}){
       var num=new NumericUpDown{Minimum=min,Maximum=max,Value=Math.Max(min,Math.Min(val,max)),Location=new Point(25,31),Width=140,Font=Ink.Face(20),BackColor=up,ForeColor=white};
       var save=new Button{Text="Update",Location=new Point(180,28),Size=new Size(108,40),Font=Ink.Face(15,true),BackColor=mint,ForeColor=bg,DialogResult=DialogResult.OK};
       f.Controls.Add(num);f.Controls.Add(save);f.AcceptButton=save;num.Select(0,10);if(f.ShowDialog(this)==DialogResult.OK)accept((int)num.Value);
@@ -159,7 +161,7 @@ public partial class Desk {
     g.TranslateTransform(marginX,marginY);g.ScaleTransform(zoom,zoom);
     g.SmoothingMode=SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
     hits.Clear();Box(0,0,W,74,layer,0);Box(0,73,W,1,line,0);
-    Box(26,16,42,42,Ink.C("182F36"),10,Ink.C("3B6D64"));Ink.Crown(g,33,26,28,gold);
+    g.DrawImage(emblem,23,13,48,48);
     T(GuideVersion.Label,79,10,190,33,18,white,true);Tag(ReplayTest?"REPLAY TEST     /     UNSAVED":"DOTA  2     /     MADNESS",81,39,204,ReplayTest?gold:mint);
     string[] tabs={"Draft room","Run guide","Courier","Overlay",recording?"Vision • REC":"Vision"};
     for(int i=0;i<tabs.Length;i++){

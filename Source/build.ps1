@@ -22,6 +22,9 @@ $assets+=@('LICENSE','THIRD-PARTY-NOTICES.md') | ForEach-Object {
     $path = Join-Path $PSScriptRoot "..\$_"
     "/res:$path,$_"
 }
+# Native icon for Explorer and shortcuts, managed icon family for WinForms.
+$icon=Join-Path $PSScriptRoot 'Midway.ico'
+$assets+="/res:$icon,Midway.Midway.ico"
 $files=(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.cs').FullName
 
 # Both default and custom targets use the same release checks. Compile away
@@ -47,7 +50,7 @@ if([IO.Path]::GetExtension($destination) -ne '.exe' -or $destination.StartsWith(
 $lock=[IO.File]::Open((Join-Path $stage 'build.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::Write,[IO.FileShare]::None)
 try {
     [IO.File]::WriteAllText($report,'Build started')
-    & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /unsafe "/out:$candidate" $refs $assets $files
+    & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /unsafe "/win32icon:$icon" "/out:$candidate" $refs $assets $files
     if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
     if([Diagnostics.FileVersionInfo]::GetVersionInfo($candidate).ProductVersion -ne $version){throw 'Version mismatch.'}
     if($Developer){

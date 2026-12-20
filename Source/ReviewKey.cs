@@ -62,7 +62,7 @@ public partial class Desk {
  void EditReviewKey(){
     var vault=ReviewKey.Local;
     bool saved=vault.Exists;
-    using(var dialog=new Form{Text="Midway Guide  /  OpenAI",BackColor=bg,StartPosition=FormStartPosition.CenterParent,
+    using(var dialog=new Form{Icon=appIcon,Text="Midway Guide  /  OpenAI",BackColor=bg,StartPosition=FormStartPosition.CenterParent,
        FormBorderStyle=FormBorderStyle.FixedDialog,ShowInTaskbar=false,MaximizeBox=false,MinimizeBox=false,ClientSize=new Size(506,256)}){
        var title=new Label{Text="GPT-6 Luna   /   API key",Bounds=new Rectangle(20,17,466,29),Font=Ink.Face(19,true),ForeColor=white};
        var info=new Label{Bounds=new Rectangle(20,53,466,45),Font=Ink.Face(14),ForeColor=sub,
