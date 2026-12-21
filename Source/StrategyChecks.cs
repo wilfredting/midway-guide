@@ -18,15 +18,19 @@ public static partial class Program {
           int wind=Array.IndexOf(items.Ids,FinalBoss.Wind);
           Check(tiles.Length>6&&wind>=0&&tiles.All(t=>t.Width>0&&t.Height>0),"Visible gear and alternatives have click targets");
           Check(!items.Click(new Point(tiles[0].Right,tiles[0].Top))&&!items.Click(Point.Empty),"Pass through gaps and the rest of the panel");
-          Check(items.Click(tiles[wind].Location)&&items.Selected==FinalBoss.Wind&&
-             items.Recipe.Inputs.SequenceEqual(new[]{FinalBoss.Euls,"item_mystic_staff"})&&items.Recipe.Fee==1400&&
-             items.Have.SequenceEqual(new[]{true,false}),"Inspect Wind Waker with owned Eul's and a recipe scroll");
+          Check(items.Click(tiles[wind].Location)&&items.Selected==FinalBoss.Wind,"Inspect Wind Waker");
+          var steps=items.Recipe.Steps;
+          Check(steps.Count==2&&steps[0].Owned&&steps[0].Step.Output==FinalBoss.Euls&&
+             steps[0].Step.Inputs.SequenceEqual(new[]{"item_staff_of_wizardry","item_void_stone","item_wind_lace"})&&
+             steps[0].Step.Fee==675&&steps[1].Step.Inputs.SequenceEqual(new[]{FinalBoss.Euls,"item_mystic_staff"})&&
+             steps[1].Step.Fee==1400&&steps[1].Have.SequenceEqual(new[]{true,false}),
+             "Show the earlier Eul's ingredients and both scroll fees even with Eul's already owned");
           Desk.Stamp(image,marks,18,12);
           Check(items.Tiles.SequenceEqual(tiles),"Expanding the recipe leaves the targets in place");
           run.Owned.Add("item_mystic_staff");
           var fresh=PanelItems.Visible(read.Display(false,true));
           fresh.Restore(items);
-          Check(fresh.Selected==FinalBoss.Wind&&fresh.Have.All(t=>t),"Keep the choice and refresh ownership");
+          Check(fresh.Selected==FinalBoss.Wind&&fresh.Recipe.Steps.Last().Have.All(t=>t),"Keep the choice and refresh ownership");
           run.Owned.Remove("item_mystic_staff");
           Check(items.Click(tiles.Last().Location)&&items.Selected==items.Ids.Last(),"Switch to an alternative");
           Check(items.Click(tiles.Last().Location)&&items.Recipe==null,"Click again to close the recipe");
@@ -36,7 +40,22 @@ public static partial class Program {
     Check(PanelItems.Visible(read.Display(true,true))==null,"No clicks on a collapsed panel");
     read.ShoppingBreak=false;
     Check(PanelItems.Visible(read.Display(false,true))==null,"No clicks outside shopping breaks");
-    log("Side panel · click recipes, alternatives, owned parts and refresh at 720p, 1080p and 1440p");
+    var parts=new[]{"item_boots","item_chainmail","item_blades_of_attack"};
+    var boots=new PanelRecipe("item_berserkers_sabatons",parts,"npc_dota_hero_kunkka");
+    Check(boots.Steps.Select(row=>row.Step.Output).SequenceEqual(new[]{"item_phase_boots","item_armlet","item_berserkers_sabatons"})&&
+       boots.Steps[0].Have.All(t=>t)&&!boots.Steps[1].Have.Any(t=>t),"Both Sabatons branches share only one loose Blades of Attack");
+    var partial=new PanelRecipe("item_berserkers_sabatons",new[]{"item_phase_boots","item_blades_of_attack"},"npc_dota_hero_kunkka");
+    Check(partial.Steps[0].Owned&&!partial.Steps[0].Have.Any(t=>t)&&partial.Steps[1].Have.Last(),
+       "Finished Phase Boots leave a spare blade for Armlet");
+    var prism=new PanelRecipe("item_dc_spell_prism",new[]{"item_void_stone"},"npc_dota_hero_oracle");
+    Check(prism.Steps.Select(row=>row.Step.Output).SequenceEqual(new[]{"item_pers","item_dc_quickening_charm","item_dc_spell_prism"})&&
+       prism.Steps[0].Have.Last(),"Show the whole Spell Prism chain from a loose Void Stone");
+    var levels=new PanelRecipe("item_dc_devils_will",new string[0],"npc_dota_hero_bex");
+    Check(levels.Steps.Select(row=>row.Step.Output).SequenceEqual(new[]{
+       "item_dagon","item_dagon_2","item_dagon_3","item_dagon_4","item_dagon_5","item_dc_devils_will"}),
+       "Keep all five Dagon levels before Devil's Will");
+    Check(new PanelRecipe("item_boots",parts,run.Hero).Steps.Count==0,"Base items have no crafting steps");
+    log("Side panel · multi-step recipes, both branches, owned parts and refresh at 720p, 1080p and 1440p");
  }
  static void CheckStrategy(Action<string> log){
     CheckPanelItems(log);

@@ -7,6 +7,23 @@ namespace Midway {
 public static partial class Ink {
  // One source icon, then each step's additional ingredients and result.
  const int Tile=30,Gap=12,Arrow=20,RowHeight=35,Pad=9;
+ // Shared by the hover chart and the narrower, step-by-step panel.
+ static void RecipeIcon(Graphics g,string id,int price,float x,float y,float width,float s){
+    bool scroll=id=="recipe"||id.StartsWith("item_recipe_");
+    Bitmap icon;
+    if(Art.Icons.TryGetValue(scroll?"recipe":id,out icon))
+       g.DrawImage(icon,x,y,width,23*s);
+    else{
+       var initials=string.Concat(DB.Name(id).Split(' ').Where(word=>word.Length>0).Take(3).Select(word=>word[0]));
+       Text(g,initials,x,y,width,23*s,10*s,Paper,true,1);
+    }
+    if(!scroll)return;
+    if(price<=0)price=DB.Cost(id);
+    if(price>0){
+       Box(g,x,y+12*s,width,12*s,Dark,s);
+       Text(g,"~"+price,x-2*s,y+11*s,width+4*s,13*s,Math.Min(9*s,width*.31f),Gold,true,1);
+    }
+ }
  static int PathWidth(RecipeDiagram.Step[] path){
     return Tile+path.Sum(step=>(step.Inputs.Length-1+(step.Fee>0?1:0))*(Tile+Gap)+Arrow+Tile);
  }
@@ -118,27 +135,15 @@ public static partial class Ink {
           x+=width;
        };
        Action<string,int> tile=(id,price)=>{
-          bool recipe=id.StartsWith("item_recipe_")||id=="recipe";
-          if(recipe&&price<=0)price=DB.Cost(id);
           bool star=chart.CoreParts.Contains(id),blue=chart.Blue(id);
           var color=blue?C("68B7FF"):star?Gold:id==chart.Id?Mint:Line;
           Box(g,x-s,y+5*s,(Tile+2)*s,25*s,Layer,3*s,color,(blue||star?2:1)*s);
-          Bitmap icon;
-          if(Art.Icons.TryGetValue(recipe?"recipe":id,out icon))
-             g.DrawImage(icon,x,y+6*s,Tile*s,23*s);
-          else{
-             var initials=string.Concat(DB.Name(id).Split(' ').Where(word=>word.Length>0).Take(3).Select(word=>word[0]));
-             Text(g,initials,x,y,Tile*s,RowHeight*s,10*s,Paper,true,1);
-          }
+          RecipeIcon(g,id,price,x,y+6*s,Tile*s,s);
           if(star){
              Box(g,x-5*s,y-s,12*s,12*s,Bg,6*s);
              Text(g,"★",x-7*s,y-4*s,16*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
           }
           if(id==chart.Id)Box(g,x+7*s,y+31*s,16*s,2*s,Mint,s);
-          if(recipe&&price>0){
-             Box(g,x,y+18*s,Tile*s,12*s,Dark,1*s);
-             Text(g,"~"+price,x-2*s,y+17*s,(Tile+4)*s,13*s,9*s,Gold,true,1);
-          }
           x+=Tile*s;
        };
        tile(path[0].Inputs[0],0);

@@ -4,6 +4,37 @@ using System.Drawing;
 using System.Linq;
 
 namespace Midway {
+// A panel click works backwards from the selected gear, unlike the hover
+// diagram which follows a component into every possible upgrade.
+internal sealed class PanelRecipe {
+ internal sealed class Row {
+    internal RecipeDiagram.Step Step;
+    internal bool[] Have;
+    internal bool Owned;
+ }
+ internal readonly string Id;
+ internal readonly List<Row> Steps=new List<Row>();
+ internal PanelRecipe(string id,IEnumerable<string> inventory,string hero,Vision.ShopScan shop=null){
+    Id=id;
+    var bag=inventory.ToList();
+    Expand(id,bag.Remove(id),bag,hero,shop,new HashSet<string>());
+ }
+ void Expand(string id,bool owned,List<string> bag,string hero,Vision.ShopScan shop,HashSet<string> path){
+    if(!path.Add(id))return;
+    // Show how a finished part was made, but leave loose components for
+    // unfinished branches. Each actual copy can satisfy only one input.
+    if(owned)bag=new List<string>();
+    var inputs=RecipePaths.Best(id,bag,hero,shop);
+    if(inputs.Length>0){
+       var have=inputs.Select(bag.Remove).ToArray();
+       for(int i=0;i<inputs.Length;i++)
+          Expand(inputs[i],have[i],bag,hero,shop,path);
+       Steps.Add(new Row{Step=new RecipeDiagram.Step(id,inputs,null),Have=have,Owned=owned});
+    }
+    path.Remove(id);
+ }
+}
+
 // The icon row includes owned gear and alternatives that may be absent
 // from the hotkey's list of uncompleted goals.
 internal sealed class PanelItems {
@@ -12,9 +43,8 @@ internal sealed class PanelItems {
  internal readonly Rectangle[] Tiles;
  readonly List<string> inventory;
  readonly Vision.ShopScan shop;
- internal RecipeDiagram.Step Recipe;
- internal bool[] Have;
- internal string Selected{get{return Recipe==null?null:Recipe.Output;}}
+ internal PanelRecipe Recipe;
+ internal string Selected{get{return Recipe==null?null:Recipe.Id;}}
  internal static PanelItems Visible(IEnumerable<Mark> marks){
     return marks.Where(m=>!m.HideSide&&m.Panel!=null).Select(m=>m.Items).FirstOrDefault();
  }
@@ -27,11 +57,7 @@ internal sealed class PanelItems {
     inventory=Requirements.Inventory(read.State,shop);
  }
  void Select(string id){
-    Recipe=null;Have=null;
-    if(id==null||!Ids.Contains(id))return;
-    var bag=inventory.ToList();
-    Recipe=new RecipeDiagram.Step(id,RecipePaths.Best(id,bag,Hero,shop),null);
-    Have=Recipe.Inputs.Select(bag.Remove).ToArray();
+    Recipe=id!=null&&Ids.Contains(id)?new PanelRecipe(id,inventory,Hero,shop):null;
  }
  internal void Restore(PanelItems previous){
     if(previous!=null&&previous.Hero==Hero)Select(previous.Selected);
@@ -101,36 +127,47 @@ internal sealed class RecipePreview {
 }
 
 public static partial class Ink {
- static void DrawPanelRecipe(Graphics g,PanelItems items,float left,float top,float width,float s){
-    var recipe=items.Recipe;
-    Box(g,left,top,width,52*s,Layer,4*s);
-    Text(g,RecipePaths.Label(recipe.Output),left+5*s,top+1*s,width-10*s,17*s,11*s,Paper,true,1);
-    if(recipe.Inputs.Length==0){
+ const int PanelStepHeight=31;
+ static void PanelPart(Graphics g,string id,int price,bool have,float x,float y,float tile,float s){
+    Box(g,x,y,tile,25*s,Bg,3*s,have?Mint:Line,1.3f*s);
+    RecipeIcon(g,id,price,x+s,y+s,tile-2*s,s);
+    // Dagon and Necronomicon reuse the same artwork for several levels.
+    if(DB.Names.ContainsKey(id+"L")||DB.Names.ContainsKey(id+"_2L")){
+       string level=DB.Names.ContainsKey(id+"L")?id.Substring(id.LastIndexOf('_')+1):"1";
+       Box(g,x,y,11*s,12*s,Bg,2*s);
+       Text(g,level,x,y,11*s,12*s,9*s,Paper,true,1);
+    }
+    if(have){
+       Box(g,x+tile-10*s,y+15*s,12*s,12*s,Bg,6*s);
+       Text(g,"✓",x+tile-11*s,y+14*s,14*s,14*s,10*s,Mint,true,1,"Segoe UI Symbol");
+    }
+ }
+ static void DrawPanelRecipe(Graphics g,PanelRecipe recipe,float left,float top,float width,float height,float s){
+    Box(g,left,top,width,height-6*s,Layer,4*s);
+    Text(g,RecipePaths.Label(recipe.Id),left+5*s,top+1*s,width-10*s,17*s,11*s,Paper,true,1);
+    if(recipe.Steps.Count==0){
        Text(g,"No crafting recipe",left+5*s,top+20*s,width-10*s,24*s,11*s,Dim);
        return;
     }
-    int count=recipe.Inputs.Length+(recipe.Fee>0?1:0);
-    float gap=Math.Min(14*s,width/(count*4)),tile=Math.Min(34*s,(width-10*s-(count-1)*gap)/count);
-    float x=left+(width-count*tile-(count-1)*gap)/2,y=top+21*s;
-    for(int i=0;i<count;i++,x+=tile+gap){
-       bool fee=i==recipe.Inputs.Length,have=!fee&&items.Have[i];
-       var id=fee?"recipe":recipe.Inputs[i];
-       bool scroll=fee||id.StartsWith("item_recipe_");
-       if(i!=0)Text(g,"+",x-gap,y,gap,25*s,13*s,Dim,true,1);
-       Box(g,x,y,tile,25*s,Bg,3*s,have?Mint:Line,1.3f*s);
-       Bitmap icon;
-       if(Art.Icons.TryGetValue(scroll?"recipe":id,out icon))
-          g.DrawImage(icon,x+s,y+s,tile-2*s,23*s);
-       else Text(g,DB.Name(id),x,y,tile,25*s,9*s,Paper,true,1);
-       int price=fee?recipe.Fee:scroll?DB.Cost(id):0;
-       if(price>0){
-          Box(g,x,y+13*s,tile,12*s,Dark,s);
-          Text(g,"~"+price,x-2*s,y+12*s,tile+4*s,13*s,Math.Min(9*s,tile*.29f),Gold,true,1);
+    // Align each result in the same column, including both branches of
+    // recipes like Phase Boots + Armlet → Sabatons of Mordiggian.
+    int widest=recipe.Steps.Max(row=>row.Step.Inputs.Length+(row.Step.Fee>0?1:0));
+    float gap=Math.Min(Gap*s,width/(widest*4)),arrow=Arrow*s;
+    float tile=Math.Min(34*s,(width-10*s-(widest-1)*gap-arrow)/(widest+1));
+    float result=left+(width+(widest-1)*(tile+gap)+arrow)/2;
+    float y=top+21*s;
+    foreach(var row in recipe.Steps){
+       var step=row.Step;
+       int count=step.Inputs.Length+(step.Fee>0?1:0);
+       float x=result-arrow-count*tile-(count-1)*gap;
+       for(int i=0;i<count;i++,x+=tile+gap){
+          bool fee=i==step.Inputs.Length;
+          if(i!=0)Text(g,"+",x-gap-2*s,y,gap+4*s,25*s,13*s,Dim,true,1);
+          PanelPart(g,fee?"recipe":step.Inputs[i],fee?step.Fee:0,!fee&&row.Have[i],x,y,tile,s);
        }
-       if(have){
-          Box(g,x+tile-10*s,y+15*s,12*s,12*s,Bg,6*s);
-          Text(g,"✓",x+tile-11*s,y+14*s,14*s,14*s,10*s,Mint,true,1,"Segoe UI Symbol");
-       }
+       Text(g,"→",result-arrow-2*s,y,arrow+4*s,25*s,16*s,Paper,true,1,"Segoe UI Symbol");
+       PanelPart(g,step.Output,0,row.Owned,result,y,tile,s);
+       y+=PanelStepHeight*s;
     }
  }
  static void DrawBackstage(Graphics g,Mark mark,Size view,float s){
@@ -168,14 +205,18 @@ public static partial class Ink {
     section("AUGMENT TARGETS");
     foreach(string id in p.AugmentTargets)line(Coach.AugName(id,p.Hero),Dim,false);
     var items=mark.Items;
-    // Reserve room below the icons so opening a recipe never moves the targets.
-    float extra=items==null?0:58*s;
+    // Keep the hit targets anchored. Long recipes use some of the spacing
+    // between the notes below them, leaving the minimap clear.
+    var build=items==null?null:items.Recipe;
+    float reserve=items==null?0:(58+2*PanelStepHeight)*s;
+    float extra=build==null?0:(58+Math.Max(0,build.Steps.Count-1)*PanelStepHeight)*s;
     float focusHeight=mark.HideFocus?0:40*s;
-    float room=view.Height*.778f-158*s-focusHeight-extra;
+    float room=view.Height*.778f-158*s-focusHeight-reserve;
     float lineH=Math.Min(19*s,Math.Min(605*s,room)/Math.Max(1,rows.Count));
-    float height=148*s+focusHeight+lineH*rows.Count;
-    float y=Math.Min(view.Height*.426f,view.Height*.778f-height-extra);
-    if(items!=null&&items.Recipe!=null)height+=extra;
+    float fixedHeight=148*s+focusHeight;
+    float y=Math.Min(view.Height*.426f,view.Height*.778f-fixedHeight-lineH*rows.Count-reserve);
+    lineH=Math.Min(lineH,(view.Height*.778f-y-fixedHeight-extra)/Math.Max(1,rows.Count));
+    float height=fixedHeight+lineH*rows.Count+extra;
     Box(g,x,y,w,height,Bg,8*s,Line,1.2f*s);
     Text(g,p.Boss.ToUpperInvariant(),left,y+6*s,inside-64*s,16*s,10*s,Mint,true);
     Text(g,mark.Title,left,y+6*s,inside,16*s,9*s,Faint,true,2);
@@ -200,8 +241,8 @@ public static partial class Ink {
        if(selected)Box(g,at+2*s,gearY+22*s,step-6*s,2*s,Mint,s);
        i++;
     }
-    if(items!=null&&items.Recipe!=null){
-       DrawPanelRecipe(g,items,left,gearY+27*s,inside,s);
+    if(build!=null){
+       DrawPanelRecipe(g,build,left,gearY+27*s,inside,extra,s);
        gearY+=extra;
     }
     Text(g,p.Escape,left,gearY+24*s,inside,18*s,(narrow?10:11)*s,Dim);
