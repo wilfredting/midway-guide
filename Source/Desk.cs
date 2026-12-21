@@ -136,9 +136,9 @@ public partial class Desk {
  }
  void DrawLineup(){
     string[] picks=R.Lineup.Length==4&&!R.ManualTeam?R.Lineup:new[]{R.Mine}.Concat(R.Team).Where(id=>id!=null).Distinct().Take(4).ToArray();
-    Tag("LINEUP    /    "+picks.Length+" OF 4"+(R.ManualTeam?"    /    MANUAL":""),840,299,302,mint);
+    Tag("LINEUP    /    "+picks.Length+" OF 4"+(R.ManualTeam?"    /    MANUAL":""),840,329,302,mint);
     for(int i=0;i<4;i++){
-       int y=330+74*i;
+       int y=355+67*i;
        if(i>=picks.Length){Box(840,y,303,64,bg,8);T("Waiting for a pick",855,y,269,64,14,muted);continue;}
        string id=picks[i];bool mine=id==R.Mine,view=id==R.Viewing;
        Color tone=mine?mint:view?gold:Ink.C("9BCAFF");
@@ -182,10 +182,11 @@ public partial class Desk {
  void Draft(bool courier){
    var coach=new Coach(R);
    var choices=new DraftChoices(coach,P,P.Cogs,DB.Heroes,R.DraftLocks);
-   var best=choices.Overall;var next=choices.Uncleared;
+   var best=choices.TeamFit;var next=choices.Uncleared;
    bool shared=choices.Shared;
    bool lineup=R.Mine!=null||!R.ManualTeam&&R.Lineup.Length==4;
-   string heading=R.Mine!=null?"Your hero · "+DB.Name(R.Mine):lineup?"All four heroes picked":"Pick your next hero";
+   string heading=R.Mine!=null?"Your hero · "+DB.Name(R.Mine):lineup?"All four heroes picked":
+      P.Clears.Count==DB.Heroes.Count?"Courier collection complete":"Pick your next hero";
    string view=R.Viewing!=null?"Player View follows "+DB.Name(R.Viewing)+". ":"";
    T(courier?"Courier progress":heading,28,89,782,46,32,white,true);
    T(courier?"Select a hero to add or undo a confirmed Puppet King or Insanity clear.":
@@ -225,7 +226,9 @@ public partial class Desk {
         else if(R.Team.Count<3){R.Team.Add(id);R.ManualTeam=true;}
       });
       Color rim=courier?(clear?gold:line):badge!=null?tone:a?mint:b?gold:line;
-      if(hover)rim=white;
+      bool outlined=!courier&&P.OutlineClears&&clear;
+      if(outlined)rim=Ink.CourierRed;
+      else if(hover)rim=white;
       Box(x,y,89,116,layer,8);ImageAt(id,x+1,y+1,87,85,7,courier?!clear:!owned);
       if(courier&&clear||a&&b){Box(x+5,y+6,25,22,bg,4);Ink.Crown(g,x+8,y+10,19,gold);}
       else if(!courier&&badge!=null){int bw=badge=="PICKED"?55:44;Box(x+5,y+5,bw,20,tone,4);T(badge,x+6,y+4,bw-2,21,11,dark,true,1);}
@@ -236,7 +239,7 @@ public partial class Desk {
       }
       var name=DB.Name(id).Replace("Keeper of the Light","Keeper").Replace("Legion Commander","Legion Cmdr.").Replace("Crystal Maiden","C. Maiden").Replace("Spirit Breaker","S. Breaker").Replace("Troll Warlord","Troll");
       T(name,x+1,y+85,87,28,name.Length>10?11:12,white,true,1);
-      Box(x,y,89,116,Color.Transparent,8,rim,rim==line?1:2);
+      Box(x,y,89,116,Color.Transparent,8,rim,outlined?3:rim==line?1:2);
    }
    Box(702,606,89,116,layer,8,line);
    T(P.Clears.Count+"/31",702,632,89,38,21,gold,true,1);T("CLEARED",702,666,89,24,10,sub,true,1);
@@ -245,6 +248,13 @@ public partial class Desk {
    T(P.Clears.Count+" / 31",rx+17,216,163,48,31,white,true);
    T((31-P.Clears.Count)+" remaining",rx+160,224,164,34,14,sub,false,2);
    for(int i=0;i<31;i++)Box(rx+20+i*10,273,7,8,i<P.Clears.Count?gold:Ink.C("384760"),2);
+   if(!courier){
+      bool hover=over==hits.Count;
+      Add(837,288,308,35,()=>{P.OutlineClears=!P.OutlineClears;Save();});
+      Box(841,296,19,19,P.OutlineClears?Ink.CourierRed:bg,4,hover?white:P.OutlineClears?Ink.CourierRed:muted,1.5f);
+      if(P.OutlineClears)Ink.Text(g,"✓",840,294,21,22,15,dark,true,1,"Segoe UI Symbol");
+      T("Outline courier clears in red",871,287,272,36,14,hover?white:sub,true);
+   }
    if(courier){
      T(P.Clears.Count==31?"Collection complete":"Cleared heroes",rx+20,305,303,35,21,white,true);
      int ct=0;foreach(string id in P.Clears){ImageAt(id,rx+20+ct%6*51,355+ct/6*49,43,43);ct++;}
@@ -252,12 +262,12 @@ public partial class Desk {
      Button("Back to draft",rx+20,675,302,38,()=>Tab=0,true);
    }else if(lineup)DrawLineup();
    else{
-     Candidate(next,302,"BEST UNCLEARED",shared?mint:gold,shared,choices);
-     if(!shared)Candidate(best,447,"BEST OVERALL",mint,false,choices);
-     else{
-       Box(839,447,305,101,Ink.C("262C34"),8);
-       Ink.Crown(g,856,464,23,gold);T("Best for both goals",889,452,245,35,16,gold,true);
-       T("Win on Tier 5+ for courier credit.",855,492,284,34,14,sub);
+     Candidate(next,329,"COURIER PICK",shared?mint:gold,shared,choices);
+     if(!shared&&best!=null)Candidate(best,462,"BEST TEAM FIT",mint,false,choices);
+     else if(shared){
+       Box(839,465,305,101,Ink.C("262C34"),8);
+       Ink.Crown(g,856,482,23,gold);T("Also the best team fit",889,470,245,35,16,gold,true);
+       T("Win on Tier 5+ for courier credit.",855,510,284,34,14,sub);
      }
      Tag("CURRENT TEAM    /    "+R.Team.Count+" OF 3    /    "+(R.ManualTeam?"MANUAL":"AUTO"),840,592,302);
      for(int i=0;i<3;i++){Box(841+i*52,621,44,41,up,7,line);if(i<R.Team.Count)ImageAt(R.Team[i],841+i*52,621,44,41);else T("+",841+i*52,620,44,41,18,sub,false,1);}

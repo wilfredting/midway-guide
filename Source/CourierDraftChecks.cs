@@ -113,8 +113,8 @@ public static partial class Program {
    var cards=new[]{DB.Sniper,hero};
    var locks=new[]{hero};
    var shortfall=new DraftChoices(coach,profile,99,cards,locks);
-   Check(shortfall.Overall.Id==DB.Sniper&&shortfall.Uncleared==null&&shortfall.Blocked=="1 more Cog for Spirit Breaker",
-     "A visible lock overrides stale ownership without removing a saved unlock");
+   Check(shortfall.TeamFit==null&&shortfall.Uncleared==null&&shortfall.Blocked=="1 more Cog for Spirit Breaker",
+     "A visible lock overrides stale ownership and cleared heroes cannot fill the gap");
    var split=new DraftChoices(coach,profile,100,cards,locks);
    Check(split.Uncleared.Id==hero&&!split.Unlocked(hero)&&profile.Owned.Contains(hero),"100 Cogs opens a locked courier option");
    Check(split.Why(split.Uncleared,4).Contains("Tier 5")&&split.Why(split.Uncleared,5).Contains("Courier pick"),
@@ -124,8 +124,30 @@ public static partial class Program {
      var words=new List<Readout>{Line("Choose your hero",810,730),Line("Midway of Madness",810,50),
         Line("Sniper",630,1190),Line("Spirit Breaker",980,1190),Line("x100 available",1200,250)};
      var top=new Vision().Evaluate(words,plane,new Run(),profile);
-     Check(top.Marks.Count==2&&top.Marks.First(m=>m.Gold).Why.Contains("Courier pick")&&top.Summary.EndsWith("Spirit Breaker"),
-       "The summary leads with the gold uncleared pick and preserves the overall highlight");
+     Check(top.Marks.Single().Crown&&top.Primary.Why.Contains("Courier pick")&&top.Summary.EndsWith("Spirit Breaker"),
+       "Both draft rankings skip cleared Sniper even when he would win on team fit");
+     var display=top.Display(false,true);
+     var red=display.Single(m=>m.CourierClear);
+     Check(red.Quiet&&red.Title==""&&red.Tint==Ink.CourierRed&&red.Box.X<top.Primary.Box.X&&red.Box.Height>red.Box.Width,
+        "Outline the complete cleared card without a recommendation");
+     using(var output=new Bitmap(blank.Width,blank.Height)){
+        Desk.Stamp(output,display,12,-5);
+        Check(output.GetPixel(red.Box.Left+12,red.Box.Top+8).ToArgb()==Ink.CourierRed.ToArgb(),
+           "Respect the draft alignment offset when outlining clears");
+     }
+     profile.OutlineClears=false;
+     profile.Save();
+     Check(!Profile.Load().OutlineClears,"Keep the outline preference across restarts");
+     var hidden=new Vision().Evaluate(words,plane,new Run(),profile);
+     Check(hidden.Display(false,true).Single().Title==top.Primary.Title&&hidden.Summary==top.Summary,
+        "Turning off outlines keeps both exclusions");
+     profile.OutlineClears=true;
+     profile.Save();
+     profile.Clears.Add(hero);
+     var none=new Vision().Evaluate(words,plane,new Run(),profile);
+     Check(none.Primary==null&&none.Summary.Contains("No uncleared hero")&&none.Display(false,true).Count==2&&
+        none.Display(false,true).All(m=>m.CourierClear),"Every visible card cleared leaves only progress outlines");
+     profile.Clears.Remove(hero);
      words.Add(Line("O'RECTED CAMERA",2250,72));
      var spectator=new Vision();
      var read=spectator.Evaluate(words,plane,new Run(),profile);
@@ -134,9 +156,10 @@ public static partial class Program {
    profile.Clears=DB.Heroes.Except(locks).ToList();
    coach.R.Team.Add(hero);
    var taken=new DraftChoices(coach,profile,100,DB.Heroes,locks);
-   Check(taken.Uncleared==null&&taken.Blocked.Contains("taken"),"Last courier target already taken");
+   Check(taken.Uncleared==null&&taken.TeamFit==null&&taken.Blocked.Contains("taken"),"Last courier target already taken");
    profile.Clears.Add(hero);
-   Check(new DraftChoices(coach,profile,100,DB.Heroes,locks).Blocked.Contains("31"),"Complete collection");
+   var complete=new DraftChoices(coach,profile,100,DB.Heroes,locks);
+   Check(complete.Blocked.Contains("31")&&complete.Uncleared==null&&complete.TeamFit==null,"No recommendations after 31 clears");
    using(var desk=new Desk()){
       desk.ToggleReplay();
       var real=desk.R;

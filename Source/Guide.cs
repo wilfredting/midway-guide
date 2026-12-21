@@ -196,7 +196,7 @@ public partial class Desk {
  }
  void Setup(){
    T("Overlay setup",29,87,510,49,31,white,true);
-   T("English   /   2560 × 1440 borderless   /   Click-through highlights",31,137,660,23,15,sub);
+   T("English   /   2560 × 1440 borderless   /   Click side-panel items for recipes",31,137,660,23,15,sub);
    Button(ReplayTest?"Replay test on":"Replay test off",782,103,181,41,ToggleReplay,ReplayTest);
    Button(enabled?"Pause overlay":"Resume overlay",981,103,181,41,Toggle,true);
    Box(30,186,701,399,Ink.C("111B29"),12,line);
@@ -209,7 +209,9 @@ public partial class Desk {
    string[] demo={"axe","oracle","mars","muerta","lina","mirana"};
    for(int i=0;i<6;i++){
      var h="npc_dota_hero_"+demo[i];int x=30+i*105;ImageAt(h,x,112,94,120);T(DB.Name(h),x-3,238,100,22,13,sub,true,1);
-     if(i==1||i==4)cards.Add(new Mark(new Rectangle(x+11,130,72,72),DB.Name(h),i==1?"Best overall":"Best uncleared",i==4));
+     if(P.Clears.Contains(h)){
+        if(P.OutlineClears)cards.Add(Mark.ClearedCard(new Rectangle(x,112,94,120)));
+     }else if(i==1||i==4)cards.Add(new Mark(new Rectangle(x+11,130,72,72),DB.Name(h),i==1?"Team fit":"Courier pick",i==4));
    }
    Ink.DrawMarks(g,cards,new Size(685,350),P.OffsetX,P.OffsetY);
    g.Restore(state);
@@ -258,9 +260,22 @@ public partial class Desk {
          if(R.Mine==R.Hero||R.Viewing==R.Hero)reader.Arm(R.Hero,R.Mine==R.Hero);
          var data=System.Threading.Tasks.Task.Run(()=>reader.Preview(b,new Run{Hero=R.Hero,Diff=R.Diff},P)).GetAwaiter().GetResult();
          LastScan="Test · "+data.DisplaySummary;using(var output=new Bitmap(b)){
-           using(var canvas=Graphics.FromImage(output))Ink.DrawMarks(canvas,data.Display(P.HidePlan,planKey),b.Size,P.OffsetX,P.OffsetY);
+           var marks=data.Display(P.HidePlan,planKey);
+           var items=PanelItems.Visible(marks);
+           Stamp(output,marks,P.OffsetX,P.OffsetY);
            using(var f=new Form{Icon=appIcon,Text=LastScan+"   /   No changes saved",Width=1150,Height=720,BackColor=bg,StartPosition=FormStartPosition.CenterParent}){
-             f.Controls.Add(new PictureBox{Image=output,SizeMode=PictureBoxSizeMode.Zoom,Dock=DockStyle.Fill});f.ShowDialog(this);
+             var picture=new PictureBox{Image=output,SizeMode=PictureBoxSizeMode.Zoom,Dock=DockStyle.Fill};
+             if(items!=null)picture.MouseClick+=(sender,e)=>{
+                if(e.Button!=MouseButtons.Left)return;
+                var size=picture.ClientSize;
+                float scale=Math.Min((float)size.Width/b.Width,(float)size.Height/b.Height);
+                int x=(size.Width-(int)(b.Width*scale))/2,y=(size.Height-(int)(b.Height*scale))/2;
+                if(scale<=0||!items.Click(new Point((int)((e.X-x)/scale),(int)((e.Y-y)/scale))))return;
+                using(var canvas=Graphics.FromImage(output))canvas.DrawImageUnscaled(b,0,0);
+                Stamp(output,marks,P.OffsetX,P.OffsetY);
+                picture.Invalidate();
+             };
+             f.Controls.Add(picture);f.ShowDialog(this);
            }
          }
        }

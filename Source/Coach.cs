@@ -96,11 +96,12 @@ public class Coach {
  public static bool Aid(string h){return In(h,"oracle dazzle largo dawnbreaker keeper_of_the_light bex");}
  public static string Role(string h){return Front(h)?"Frontline":Carry(h)?"Boss damage":Aid(h)?"Sustain":"Wave clear";}
  public Coach(Run r){R=r;F=DB.Data;S=F.Guides.heroes[r.Hero];}
- public List<Pick> Rank(IEnumerable<string> heroes,bool uncleared,List<string> cleared){
+ public List<Pick> Rank(IEnumerable<string> heroes,bool favorHarderClear,List<string> cleared){
    var pool=F.Guides;var picks=new List<Pick>();double avg=pool.wr;
    var team=R.Team.Distinct().Where(DB.Heroes.Contains).Take(3).ToArray();
    foreach(string h in heroes.Distinct()){
-     if(team.Contains(h)||!pool.heroes.ContainsKey(h)||(uncleared&&cleared.Contains(h)))continue;
+     // Both team fit and courier priority must start with uncleared heroes.
+     if(cleared.Contains(h)||team.Contains(h)||!pool.heroes.ContainsKey(h))continue;
      var stat=pool.heroes[h]; double score=stat.wr,synergy=0,best=0;
      string reason=Role(h)+" · strong Tier 4+ record";
      foreach(var mate in team){
@@ -116,7 +117,7 @@ public class Coach {
        if(!team.Any(Aid)&&Aid(h)){score+=.019;reason="Adds team sustain";}
        if(team.Count(Carry)>=2&&Carry(h)&&!Front(h))score-=.019;
      }
-     if(uncleared&&team.Length>=2&&team.Average(t=>pool.heroes[t].wr)>avg+.03 && stat.wr<avg){
+     if(favorHarderClear&&team.Length>=2&&team.Average(t=>pool.heroes[t].wr)>avg+.03 && stat.wr<avg){
         score+=.009;reason="Strong team for a harder clear";
      }
      picks.Add(new Pick(h,score,reason));

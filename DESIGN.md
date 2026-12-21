@@ -2,16 +2,17 @@
 
 ## What the player wants
 
-Earn **Cosmic Chaos Baby Roshan** while playing solo queue. Highlight the strongest overall hero and the strongest uncleared hero for the team during the draft. After the draft, show how offers fit the build and keep detailed shopping advice on the Plan tab.
+Earn **Cosmic Chaos Baby Roshan** while playing solo queue. Rank team fit and courier priority only among heroes still missing from the courier checklist. After the draft, show how offers fit the build and keep detailed shopping advice on the Plan tab.
 
-**Starting progress — 1/31 cleared, 30 remaining.** The player confirmed Sniper earned courier credit. He remains eligible for strongest overall. Read actual hero availability separately during the draft.
+**Starting progress — 1/31 cleared, 30 remaining.** The player confirmed Sniper earned courier credit. Exclude him and every other credited hero from both rankings. Read hero availability separately during the draft.
 
 | Draft situation | What the player sees |
 | --- | --- |
-| Sniper leads overall and another hero leads the remaining 30 | A green square on Sniper and a gold square on the strongest uncleared hero |
+| Sniper has the best team fit but already earned credit | Skip Sniper. Show his red border when the draft checkbox is on. |
+| Every remaining hero is taken, unaffordable or absent | No recommended hero |
 | The same uncleared hero leads both rankings | One green square with a crown |
 | A top pick still costs 100 Cogs and the player has enough | Its usual outline plus “Unlock · 100 Cogs” |
-| The player has fewer than 100 Cogs | Only currently playable heroes can earn an outline |
+| The player has fewer than 100 Cogs | Only playable uncleared heroes can earn a recommendation |
 
 ## Confirmed in round one
 
@@ -34,9 +35,9 @@ The installed [English game text](https://github.com/SteamTracking/GameTracking-
 
 | Decision | Player direction | What depends on it |
 | --- | --- | --- |
-| 7. Draft | Show separate boxes for strongest overall and strongest uncleared. Update both when a teammate picks. | How to show a hero who leads both lists |
+| 7. Draft | Show team fit and courier priority among uncleared heroes. Update both when a teammate picks. | How to show a hero who leads both lists |
 | 8. Harder heroes | When two uncleared heroes have similar chances, use a favorable team to clear the harder hero. | How team fit and a hero’s usual difficulty affect the ranking |
-| 9. Existing progress | Sniper holds the first of 31 courier clears, as clarified in round three. | Exclude Sniper only from the uncleared ranking |
+| 9. Existing progress | Draft room and the in-game draft can outline cleared heroes in red. | Both rankings exclude every clear even with outlines off. |
 | 10. Cogs | Reserve 100 Cogs for one unlock while heroes remain locked. Recommend permanent upgrades with the rest. | When to suggest unlocking a hero during the draft |
 | 11. Display | Outside the draft, outline one target and add a short reason. Show text alone for saving. Remove the square when a choice changes or cannot be identified. | What to show during rerolls, obstructed menus and unclear choices |
 | 12. Strategy | Use the reviewed video priorities when applicable. Fall back to the combined Tier 4+ sample. Check the build, available gold, stage and team before acting. | How to handle sparse team combinations and balance changes |
@@ -48,7 +49,7 @@ The installed [English game text](https://github.com/SteamTracking/GameTracking-
 | Decision | Agreed direction |
 | --- | --- |
 | 13. Courier credit | Start with Sniper cleared. The player’s other unlocks are unspecified. |
-| 14. Draft labels | Use green for strongest overall, gold for strongest uncleared and a single crowned green square for a shared winner. |
+| 14. Draft labels | Use green for team fit, gold for courier priority and a single crowned green square for a shared winner. Red outlines indicate completed heroes. |
 | 15. Affordable unlocks | Include heroes the player can afford to unlock now. Show the Cog cost on the recommended portrait. |
 | 16. Build changes | Reassess the plan after each meaningful choice. Switch when the expected benefit outweighs the cost of replacing useful gear, delaying purchases or losing synergies. |
 

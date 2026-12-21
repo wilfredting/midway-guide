@@ -23,7 +23,8 @@ public static partial class Program {
     foreach(var id in DB.Heroes)for(int d=1;d<=6;d++){
       var ch=new Coach(new Run{Hero=id,Diff=d});
       Check(ch.Items().Count>0&&ch.Relics().Count>0&&ch.Augments().Count>0&&ch.NextSkill()!=null,"Advice "+id+"/"+d);
-      Check(ch.Rank(DB.Heroes,true,profile.Clears).All(p=>p.Id!=DB.Sniper),"Clear excluded");
+      Check(ch.Rank(DB.Heroes,true,profile.Clears).Concat(ch.Rank(DB.Heroes,false,profile.Clears))
+         .All(p=>!profile.Clears.Contains(p.Id)),"Both draft rankings exclude all clears");
     }
     log("186 hero and difficulty combinations have item, skill, souvenir and augment recommendations");
     Check(c.NextSkill()=="sniper_shrapnel","Sniper opening");
@@ -105,7 +106,7 @@ public static partial class Program {
           log(draft.Summary+" · "+string.Join(" / ",draft.Marks.Select(x=>x.Title)));
           Check(draft.Marks.Count>=1&&draft.State.Team.Contains("npc_dota_hero_oracle"),"Visual draft and ally");
           Check(draft.Marks.All(m=>m.Box.Y>1100&&m.Box.Y<1180),"Draft location");
-          using(var g=Graphics.FromImage(image))Ink.DrawMarks(g,draft.Marks,image.Size,0,0);
+          using(var g=Graphics.FromImage(image))Ink.DrawMarks(g,draft.Display(false,true),image.Size,0,0);
           image.Save(Path.Combine(DB.Root,"draft.png"));
         }
         reader.Arm(DB.Sniper);
@@ -129,16 +130,16 @@ public static partial class Program {
         var blank=new Plane(image);
         var words=new List<Readout>{Line("Choose your hero",810,730),Line("Midway of Madness",810,50),Line("Sniper",630,1190),Line("Oracle",980,1190),Line("99 Cogs",1200,250)};
         var a=reader.Evaluate(words,blank,r.Clone(),profile);
-        Check(a.Marks.Count==1&&a.Marks[0].Title=="Sniper"&&!a.Marks[0].Crown,"99 Cogs");
+        Check(a.Marks.Count==0&&a.Summary.Contains("1 more Cog for Oracle"),"99 Cogs never falls back to cleared Sniper");
         words[4].Text="100 Cogs";a=reader.Evaluate(words,blank,r.Clone(),profile);
         Check(a.Marks.Count==1&&a.Marks[0].Crown&&a.Marks[0].Title.Contains("Oracle"),"100 Cogs");
         words.Add(Line("x99 available",1300,320));
         a=reader.Evaluate(words,blank,r.Clone(),profile);
-        Check(a.Balance==99&&a.Marks.Single().Title=="Sniper","The available balance outranks the hero unlock price");
+        Check(a.Balance==99&&a.Marks.Count==0,"The available balance outranks the hero unlock price");
         words.RemoveAt(words.Count-1);
         words[3].Text="Spirit Breaker";a=reader.Evaluate(words,blank,r.Clone(),profile);
-        Check(a.Marks.Count==2&&a.Marks[1].Gold&&a.Marks[0].Title=="Sniper","Split ranking");
-        log("Crowned and dual highlights · affordability at 99/100 · stale marks · victory confirmation");
+        Check(a.Marks.Single().Title.StartsWith("Spirit Breaker")&&a.Marks[0].Crown,"Skip a stronger cleared hero in both lists");
+        log("Courier-only draft · affordability at 99/100 · stale marks · victory confirmation");
         reader.Arm(DB.Sniper);
         paint(new[]{"Zappy","Spell Amplification Augment","Take the Gold","Magic Resistance Augment"});
         var npc=reader.Read(image,r.Clone(),profile);

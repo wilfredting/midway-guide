@@ -4,7 +4,42 @@ using System.Drawing;
 using System.Collections.Generic;
 namespace Midway {
 public static partial class Program {
+ static void CheckPanelItems(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_lina",Stage=9,Owned={FinalBoss.Euls}};
+    var read=new Reading{State=run,ShoppingBreak=true,Backstage=new Coach(run).Forecast(),Shop=new Vision.ShopScan()};
+    read.Facts.Screen="Shop";
+    foreach(int h in new[]{720,1080,1440})foreach(bool wide in new[]{false,true}){
+       read.Shop.WideGrid=wide;
+       var marks=read.Display(false,true,true);
+       var items=PanelItems.Visible(marks);
+       using(var image=new Bitmap(h*16/9,h)){
+          Desk.Stamp(image,marks,18,12);
+          var tiles=items.Tiles.ToArray();
+          int wind=Array.IndexOf(items.Ids,FinalBoss.Wind);
+          Check(tiles.Length>6&&wind>=0&&tiles.All(t=>t.Width>0&&t.Height>0),"Visible gear and alternatives have click targets");
+          Check(!items.Click(new Point(tiles[0].Right,tiles[0].Top))&&!items.Click(Point.Empty),"Pass through gaps and the rest of the panel");
+          Check(items.Click(tiles[wind].Location)&&items.Selected==FinalBoss.Wind&&
+             items.Recipe.Inputs.SequenceEqual(new[]{FinalBoss.Euls,"item_mystic_staff"})&&items.Recipe.Fee==1400&&
+             items.Have.SequenceEqual(new[]{true,false}),"Inspect Wind Waker with owned Eul's and a recipe scroll");
+          Desk.Stamp(image,marks,18,12);
+          Check(items.Tiles.SequenceEqual(tiles),"Expanding the recipe leaves the targets in place");
+          run.Owned.Add("item_mystic_staff");
+          var fresh=PanelItems.Visible(read.Display(false,true));
+          fresh.Restore(items);
+          Check(fresh.Selected==FinalBoss.Wind&&fresh.Have.All(t=>t),"Keep the choice and refresh ownership");
+          run.Owned.Remove("item_mystic_staff");
+          Check(items.Click(tiles.Last().Location)&&items.Selected==items.Ids.Last(),"Switch to an alternative");
+          Check(items.Click(tiles.Last().Location)&&items.Recipe==null,"Click again to close the recipe");
+       }
+    }
+    Check(run.Owned.SequenceEqual(new[]{FinalBoss.Euls})&&read.HoverItem==null,"Inspecting items leaves the run and hover unchanged");
+    Check(PanelItems.Visible(read.Display(true,true))==null,"No clicks on a collapsed panel");
+    read.ShoppingBreak=false;
+    Check(PanelItems.Visible(read.Display(false,true))==null,"No clicks outside shopping breaks");
+    log("Side panel · click recipes, alternatives, owned parts and refresh at 720p, 1080p and 1440p");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckPanelItems(log);
     CheckLinaPriority(log);
     CheckShardGrades(log);
     CheckShopHistory(log);

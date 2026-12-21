@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 namespace Midway {
 public static partial class Ink {
  public static Color C(string h){return ColorTranslator.FromHtml("#"+h);}
+ public static readonly Color CourierRed=C("FF545B");
  public static Color Bg=C("0D131F"),Layer=C("151F30"),Raised=C("202F43"),Line=C("2A394F"),Mint=C("5DE7B6"),Gold=C("FFCE6B"),Paper=C("F2F6FF"),Dim=C("ABBCD0"),Faint=C("859BB5"),Dark=C("0C1B22"),Red=C("FF9487");
  static Dictionary<string,Font> fonts=new Dictionary<string,Font>();
  public static Font Face(float size,bool strong=false,string name="Segoe UI"){
@@ -39,6 +40,12 @@ public static partial class Ink {
     float s=Math.Max(.72f,view.Height/1080f);var used=new List<RectangleF>();
     g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
     foreach(var m in marks){
+      if(m.CourierClear){
+         var card=m.Box;card.Offset(dx,dy);
+         using(var edge=new Pen(Bg,5*s))g.DrawRectangle(edge,card);
+         using(var red=new Pen(m.Tint,3*s))g.DrawRectangle(red,card);
+         continue;
+      }
       if(m.Panel!=null){
          if(!m.HideSide)DrawBackstage(g,m,view,s);
          if(m.Diagram!=null)DrawRecipes(g,m,marks,used,view,s);
@@ -138,25 +145,86 @@ public static partial class Ink {
 }
 public class LayerWindow:Form {
  public List<Mark> Marks=new List<Mark>(); public int Dx,Dy;
+ const int NoActivateLayer=0x08080088; // WS_EX_NOACTIVATE | LAYERED | TOOLWINDOW | TOPMOST
+ PanelItems items;
+ ItemStrip strip;
+ // Keep the game-sized window click-through. Only the painted item tiles
+ // have a mouse surface, including when the panel is on another monitor.
+ sealed class ItemStrip:Form {
+    readonly LayerWindow layer;
+    Rectangle[] tiles;
+    internal ItemStrip(LayerWindow owner){
+       layer=owner;Owner=owner;
+       ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;
+       StartPosition=FormStartPosition.Manual;AutoScaleMode=AutoScaleMode.None;
+       Cursor=Cursors.Hand;BackColor=Color.Black;
+       SetStyle(ControlStyles.StandardDoubleClick,false);
+       Opacity=.01; // At alpha zero layered windows pass all clicks through.
+    }
+    protected override bool ShowWithoutActivation{get{return true;}}
+    protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=NoActivateLayer;return p;}}
+    protected override void OnHandleCreated(EventArgs e){
+       base.OnHandleCreated(e);SetWindowDisplayAffinity(Handle,0x11);
+    }
+    protected override void WndProc(ref Message m){
+       if(m.Msg==0x21){m.Result=new IntPtr(3);return;} // WM_MOUSEACTIVATE, MA_NOACTIVATE
+       base.WndProc(ref m);
+    }
+    protected override void OnMouseClick(MouseEventArgs e){
+       base.OnMouseClick(e);
+       if(e.Button!=MouseButtons.Left)return;
+       var point=layer.PointToClient(PointToScreen(e.Location));
+       layer.Update(); // Finish any pending scan repaint before using its tile bounds.
+       if(layer.items!=null&&layer.items.Click(point))layer.Invalidate();
+    }
+    internal void Align(Rectangle[] next){
+       var bounds=next.Aggregate(Rectangle.Union);
+       if(tiles==null||!tiles.SequenceEqual(next)){
+          tiles=next.ToArray();
+          var region=new Region();region.MakeEmpty();
+          foreach(var tile in tiles)region.Union(new Rectangle(tile.X-bounds.X,tile.Y-bounds.Y,tile.Width,tile.Height));
+          Region=region;
+       }
+       bounds.Offset(layer.PointToScreen(Point.Empty));
+       if(Bounds!=bounds||!IsHandleCreated||!IsWindowVisible(Handle))
+          SetWindowPos(Handle,new IntPtr(-1),bounds.X,bounds.Y,bounds.Width,bounds.Height,0x50);
+    }
+    internal void Dismiss(){
+       if(IsHandleCreated&&IsWindowVisible(Handle))SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,0x97);
+    }
+ }
  [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr h,uint flags);
  public LayerWindow(){
    BackColor=TransparencyKey=Color.FromArgb(1,2,3);DoubleBuffered=true;ShowInTaskbar=false;
    FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;AutoScaleMode=AutoScaleMode.None;
  }
  protected override bool ShowWithoutActivation {get{return true;}}
- protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x080800A0;return p;}}
+ protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=NoActivateLayer|0x20;return p;}}
  // Native positioning combines display, topmost placement and SWP_NOACTIVATE.
  // Form.Show can explicitly activate its first top-level window.
  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
  public bool ShownOnScreen {get{return IsHandleCreated&&IsWindowVisible(Handle);}}
  public void Dismiss(){
+    if(strip!=null)strip.Dismiss();
+    items=null;
     if(ShownOnScreen)SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,0x97); // hide, no move/size/z-order/focus
  }
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);SetWindowDisplayAffinity(Handle,0x11);}
- protected override void OnPaint(PaintEventArgs e){Ink.DrawMarks(e.Graphics,Marks,ClientSize,Dx,Dy);base.OnPaint(e);}
+ protected override void OnPaint(PaintEventArgs e){
+    Ink.DrawMarks(e.Graphics,Marks,ClientSize,Dx,Dy);
+    if(items!=null&&items.Tiles.Length>0&&ShownOnScreen){
+       if(strip==null)strip=new ItemStrip(this);
+       strip.Align(items.Tiles);
+    }else if(strip!=null)strip.Dismiss();
+    base.OnPaint(e);
+ }
  public void Draw(Rectangle bounds,List<Mark> m,Profile p){
    if(m.Count==0){Dismiss();return;}Dx=p.OffsetX;Dy=p.OffsetY;Marks=m;
+   var next=PanelItems.Visible(m);
+   if(next!=null&&next!=items)next.Restore(items);
+   items=next;
+   if(strip!=null&&(items==null||Bounds!=bounds))strip.Dismiss();
    if(Bounds!=bounds||!ShownOnScreen)
      SetWindowPos(Handle,new IntPtr(-1),bounds.Left,bounds.Top,bounds.Width,bounds.Height,0x50);
    Invalidate();
@@ -246,7 +314,7 @@ public partial class Desk:Form {
     if(!ReplayTest){
        liveProfile=P;liveRun=R;liveReader=eyes;
        P=new Profile{Clears=P.Clears.ToList(),Owned=P.Owned.ToList(),Cogs=P.Cogs,LastHero=P.LastHero,
-          Difficulty=P.Difficulty,Network=P.Network,OffsetX=P.OffsetX,OffsetY=P.OffsetY};
+          Difficulty=P.Difficulty,Network=P.Network,OffsetX=P.OffsetX,OffsetY=P.OffsetY,OutlineClears=P.OutlineClears};
        R=new Run{Hero=P.LastHero,Diff=P.Difficulty};eyes=new Vision(true);
        LastScan="Replay test · switch to Player Perspective in Dota";
     }else{
@@ -283,7 +351,7 @@ public partial class Desk:Form {
    bool report=requestUntil>DateTime.UtcNow;
    bool captureFrame=!ReplayTest&&(recording||report);
    if(report)requestUntil=DateTime.MinValue;
-   var local=new Profile{Clears=P.Clears.ToList(),Owned=P.Owned.ToList(),Cogs=P.Cogs,LastHero=P.LastHero};
+   var local=new Profile{Clears=P.Clears.ToList(),Owned=P.Owned.ToList(),Cogs=P.Cogs,LastHero=P.LastHero,OutlineClears=P.OutlineClears};
    try{
      var result=await Task.Run(()=>{
        if(GetForegroundWindow()!=h)return null;

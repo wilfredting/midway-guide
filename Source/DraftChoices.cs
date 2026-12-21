@@ -7,9 +7,9 @@ namespace Midway {
 // A positive padlock reading takes precedence over a saved ownership flag.
 internal sealed class DraftChoices {
  readonly HashSet<string> owned;
- internal readonly Pick Overall,Uncleared;
+ internal readonly Pick TeamFit,Uncleared;
  internal readonly string Blocked;
- internal bool Shared{get{return Uncleared!=null&&Uncleared.Id==Overall.Id;}}
+ internal bool Shared{get{return Uncleared!=null&&Uncleared.Id==TeamFit.Id;}}
  internal bool Unlocked(string hero){return owned.Contains(hero);}
  internal DraftChoices(Coach coach,Profile profile,int cogs,IEnumerable<string> cards,
    IEnumerable<string> locked,IEnumerable<string> visibleOwned=null){
@@ -18,7 +18,7 @@ internal sealed class DraftChoices {
    owned.ExceptWith(locked);
    var candidates=cards.Except(coach.R.Team).ToArray();
    var eligible=candidates.Where(id=>cogs>=100||Unlocked(id)).ToArray();
-   Overall=coach.Rank(eligible,false,profile.Clears).FirstOrDefault();
+   TeamFit=coach.Rank(eligible,false,profile.Clears).FirstOrDefault();
    Uncleared=coach.Rank(eligible,true,profile.Clears).FirstOrDefault();
    if(Uncleared!=null)return;
    var remaining=DB.Heroes.Except(profile.Clears).ToArray();
@@ -29,9 +29,9 @@ internal sealed class DraftChoices {
      "No uncleared hero in view";
  }
  internal string Why(Pick pick,int difficulty){
-   if(difficulty<5)return (pick==Uncleared?"Uncleared":"Overall")+" · Tier 5+ for credit";
+   if(difficulty<5)return (pick==Uncleared?"Uncleared":"Team fit")+" · Tier 5+ for credit";
    if(Uncleared==null)return Blocked;
-   return (pick.Id==Uncleared.Id?"Courier pick · ":"Overall · ")+pick.Why;
+   return (pick.Id==Uncleared.Id?"Courier pick · ":"Team fit · ")+pick.Why;
  }
 }
 }

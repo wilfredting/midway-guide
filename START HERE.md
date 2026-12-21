@@ -1,6 +1,6 @@
-# Midway Guide 4.5.0
+# Midway Guide 4.6.0
 
-Open **Midway Guide 4.5.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.6.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -15,6 +15,8 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 **Shop prompts** — The only action prompt in the shop is for an extra life when you have no spare hearts. It stays visible even with the panel hidden. If you’re short on gold, the guide shows how much you need. Once you have a spare heart, the prompt disappears. For a suggested purchase, pin or reroll, open **Run guide → Plan**.
 
 **Read the shop** — The first six icons in the side panel show your intended equipment and the last two are alternatives. Gold stars identify three core goals in Stages 1 and 2. The Eul’s to Wind Waker path gains a fourth star at Stage 3-1. Earlier, a shared component can still qualify through another active recipe. Every missing part of those recipes inherits its star. Blue outlines identify other goals and their components.
+
+**Check a recipe** — Left-click any equipment icon in the side panel to see its ingredients on the next row. Mint checks mark parts you own. The scroll shows the estimated recipe fee. Click another item to switch recipes or the same one to close the row. Only the equipment icons take clicks. The rest of the overlay passes them through to Dota. You can also try this in **Test a screenshot**.
 
 **Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. When Kunkka is building Sabatons of Mordiggian, the guide can recommend finishing Phase Boots even on a spellcasting build. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
 
@@ -60,7 +62,11 @@ The planner works locally without an API key. Its weights and spending limits ar
 
 ## Choosing a hero for the courier
 
-Play on **Puppet King or higher** for courier credit. Watch for the **gold** pick in the draft. It is the highest-ranked hero you still need among the heroes you can select or afford to unlock. A **crown** means that hero also leads the overall list. **Preview guide** lets you inspect a candidate. **Follow** selects that hero for the run. An on-screen padlock takes priority over an old unlock in your checklist.
+Play on **Puppet King or higher** for courier credit. The guide excludes every hero checked on the **Courier** page from both draft rankings. When no remaining hero is available or affordable, it leaves the pick empty.
+
+**Draft room → Outline courier clears in red** starts on. Red borders mark completed heroes in Draft room and on visible hero cards in Dota. Turn it off to hide the borders. Completed heroes still stay out of the recommendations. Correct any missing or extra checks on the **Courier** page.
+
+The **gold** pick prioritizes courier progress. The **green** pick is the best fit for the team among your remaining heroes. A single crowned green pick leads both lists. **Preview guide** lets you inspect a candidate. **Follow** selects that hero for the run. An on-screen padlock takes priority over an old unlock in your checklist.
 
 The guide draws on [thewondercow’s video](https://www.youtube.com/watch?v=VjzXnWd2TuE). Look for the chapter time under your hero’s name, in **Vendors** and alongside early item goals. The shop still checks the actual price, backpack, available sockets and benefits for this run.
 
@@ -107,7 +113,8 @@ The board and **Run guide → Upgrades** use the same [video sequence](https://w
 
 | Mark | Meaning |
 | --- | --- |
-| Green square in the draft | Strongest available pick for your current team |
+| Red border in the draft | You already earned courier credit with this hero |
+| Green square in the draft | Best team fit among available heroes you still need |
 | Gold square in the draft | Strongest available hero still needed for the courier |
 | Green square with a crown | One hero leads both rankings |
 | Unlock · 100 Cogs | This pick requires spending your Cogs |
@@ -184,7 +191,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.5.0.exe** after the tests pass. The release report in `Guide data/4.5.0-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.6.0.exe** after the tests pass. The release report in `Guide data/4.6.0-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

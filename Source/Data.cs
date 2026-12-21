@@ -85,7 +85,7 @@ public class Profile {
  public List<string> Owned=new List<string>{DB.Sniper};
  public int Cogs=0,Difficulty=5,OffsetX=0,OffsetY=0;
  public string LastHero="npc_dota_hero_sniper";
- public bool Network=true,HidePlan,AiReview;
+ public bool Network=true,HidePlan,AiReview,OutlineClears=true;
  public void Save(){DB.SafeWrite(DB.FilePath("profile.json"),Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(this)));}
  public bool Credit(string id,int diff,bool complete){
     if(!complete||diff<5||!DB.Heroes.Contains(id)||Clears.Contains(id))return false;

@@ -49,11 +49,13 @@ The number of distinct **Hero clears** out of 31. Teammates’ heroes do not cou
 **Uncleared hero**  
 A hero for whom the player still needs a **Qualifying win**. Unknown progress leaves this status undecided.
 
-**Strongest overall**  
-The **Available hero** estimated to give the current **Team composition** the best chance to win, including heroes that already have a **Hero clear**.
+**Best team fit**
 
-**Strongest uncleared**  
-The strongest **Available hero** who still needs a **Hero clear**, given the current **Team composition**. This can be the same hero as **Strongest overall**.
+The available **Uncleared hero** estimated to give the current **Team composition** the best chance to win.
+
+**Courier pick**
+
+The highest-ranked available **Uncleared hero** for courier progress. A strong team can favor a harder clear when two heroes have similar chances.
 
 ### The hero and the choices
 

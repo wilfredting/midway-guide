@@ -8,9 +8,10 @@ public class Mark {
  public Rectangle Box;public string Title,Why;public bool Gold,Crown,Quiet,Estimate,ShopPin,Gear;public Color Tint;
  internal UpgradePlan Board;
  internal RunPlan Panel;
+ internal PanelItems Items;
  internal RecipePreview Parts;
  internal RecipeDiagram Diagram;
- internal bool Badge,HideSide,HideFocus,Antique;
+ internal bool Badge,HideSide,HideFocus,Antique,CourierClear;
  internal Mark Alternative;
  internal int? RollQuote;
  internal string Grade;
@@ -21,6 +22,9 @@ public class Mark {
  internal bool PlanEstimate,AfterRelease;
  internal int PurchasePrice,PlanCost;
  internal string PurchaseName;
+ internal static Mark ClearedCard(Rectangle card){
+    return new Mark(card,"",quiet:true){CourierClear=true,Tint=Ink.CourierRed};
+ }
  public Mark(Rectangle box,string title,string why="",bool gold=false,bool crown=false,bool quiet=false){
     Box=box;Title=title;Why=why;Gold=gold;Crown=crown;Quiet=quiet;
  }
@@ -39,6 +43,8 @@ public class Reading {
  internal Vision.Shelf HoverSlot;
  internal bool Obscured,ShoppingBreak,DoorPrize;
  internal readonly Dictionary<string,Rectangle> RewardCards=new Dictionary<string,Rectangle>();
+ // Keep progress outlines out of Primary, Summary and the recommendation log.
+ internal List<Mark> ClearedCards;
  bool InShop{get{return Shop!=null||Facts.Screen=="Shop";}}
  // Keep the full shop evaluation for the Plan tab, recipes and scan stability.
  // Only a missing personal life warrants an action over the shop itself.
@@ -48,6 +54,7 @@ public class Reading {
     return State!=null&&State.Lives==0&&(pick.ItemId=="Extra life"||pick.PlanTarget=="Extra life")?pick:null;
  }}
  public List<Mark> Display(bool collapsed,bool shortcut,bool cycleKey=false,string inspect=null){
+    if(ClearedCards!=null)return ClearedCards.Concat(Marks).ToList();
     if(Backstage==null&&!InShop)return Marks;
     var display=new List<Mark>();
     var prompt=Prompt;
@@ -59,7 +66,8 @@ public class Reading {
        (Popup==null||!Popup.Box.IntersectsWith(option.Box)))display.Add(option);
     var notes=PlanBadges.Add(this,display);
     var panel=new Mark(Rectangle.Empty,shortcut?"CTRL + ALT + F6":"RUN GUIDE"){
-       Panel=Backstage,HideSide=!ShoppingBreak,HideFocus=InShop,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};
+       Panel=Backstage,HideSide=!ShoppingBreak,HideFocus=InShop,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey),
+       Items=ShoppingBreak?new PanelItems(this):null};
     if(Popup!=null||HoverGear!=null&&HoverGear.Id==HoverItem){
        string id=Popup!=null?Popup.Id:HoverItem;
        if(RecipePaths.Parents(id,Backstage.Hero).Any())
@@ -286,17 +294,21 @@ public partial class Vision {
      if(!watchedRun&&!replay)r.DraftLocks=draftLocks;
      a.Facts.Screen="Draft";
      foreach(var hit in cards)a.Facts.Put("Draft · "+DB.Name(hit.Id),hit.Lock?"Locked":hit.Dark?"Unavailable":"Available",hit.Box,"Portrait and lock");
-     if(ObserveOnly||ShowConfirmedDraft(a))return a;
+     if(ObserveOnly)return a;
+     if(profile.OutlineClears)
+        a.ClearedCards=boxes.Where(b=>profile.Clears.Contains(b.Key))
+           .Select(b=>Mark.ClearedCard(b.Value)).ToList();
+     if(ShowConfirmedDraft(a))return a;
      var unavailable=cards.Where(hit=>hit.Dark&&!hit.Lock).Select(hit=>hit.Id);
      var draftOptions=new DraftChoices(new Coach(r),profile,cogs,boxes.Keys.Except(unavailable),draftLocks,a.Unlocked);
-     var overall=draftOptions.Overall;var fresh=draftOptions.Uncleared;
-     a.Mode="Draft · "+boxes.Count+" heroes found";
+     var teamFit=draftOptions.TeamFit;var fresh=draftOptions.Uncleared;
+     a.Mode="Draft · "+(draftOptions.Blocked??boxes.Count+" heroes found");
      Action<Pick,bool,bool> outline=(pick,yellow,crown)=>{
        if(pick==null)return;var box=boxes[pick.Id];int side=Math.Min(box.Height,Math.Max(32,box.Width+z(5)));
        string suffix=draftOptions.Unlocked(pick.Id)?"":"  ·  Unlock 100 Cogs";
        a.Marks.Add(new Mark(new Rectangle(box.X+(box.Width-side)/2,box.Y+(box.Height-side)/2,side,side),pick.Label+suffix,draftOptions.Why(pick,r.Diff),yellow,crown));
      };
-     if(overall!=null){outline(overall,false,draftOptions.Shared);if(!draftOptions.Shared)outline(fresh,true,false);}
+     if(teamFit!=null){outline(teamFit,false,draftOptions.Shared);if(!draftOptions.Shared)outline(fresh,true,false);}
      return a;
    }
    if(exchange){
