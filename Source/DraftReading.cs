@@ -55,25 +55,27 @@ public partial class Vision {
    return true;
  }
  void SyncDraft(Run r,List<Readout> lines,List<Found> cards,string self,Plane screen,string viewedPick=null){
-   var strip=DraftRoster(screen);
+   int previews;
+   var strip=DraftRoster(screen,out previews);
    if(self==null&&Local!=null&&Local.Hero!=null&&strip.Contains(Local.Hero)){
       self=Local.Hero;DataUsed="Hero";
    }
    var view=viewedPick??PlayerView(screen,lines,strip);
    if(self!=null)r.Team.RemoveAll(h=>h==self);
    if(r.ManualTeam){r.Mine=self;r.Viewing=view;return;}
-   // A completed draft can have four confirmed cards before a local
-   // lock or HUD is available. Keep all four even in directed camera.
-   if(strip.Count<4&&Local!=null&&Local.Picks.Count==4&&
+   // When every slot is accounted for, a gray preview is positive
+   // evidence of an open slot. Older picks cannot complete this draft.
+   bool open=previews>0&&strip.Count+previews==4&&(self==null||strip.Contains(self));
+   if(!open&&strip.Count<4&&Local!=null&&Local.Picks.Count==4&&
       (strip.Count>=2||self!=null&&strip.Contains(self))&&strip.All(Local.Picks.Contains)&&
       (self==null||Local.Picks.Contains(self))){
       // Complete a partially obscured strip only when the visible picks agree.
       strip=Local.Picks.ToList();
       if(self==null&&strip.Contains(Local.Hero))self=Local.Hero;
    }
-   if(strip.Count==4){
-      if(Local!=null&&Local.Picks.Count==4&&strip.All(Local.Picks.Contains))
-         DataUsed=self!=null&&self==Local.Hero?"Hero · Draft":"Draft";
+   if(strip.Count==4||open){
+      if(Local!=null&&strip.Count>0&&Local.Picks.Count==strip.Count&&strip.All(Local.Picks.Contains))
+         DataUsed=!open&&self!=null&&self==Local.Hero?"Hero · Draft":"Draft";
       r.SetLineup(strip,self??(r.Lineup.Length==4&&r.Lineup.All(strip.Contains)?r.Mine:null),view);
       if(r.Mine!=null||r.Viewing!=null)r.Hero=r.Mine??r.Viewing;
       priorAvailable=null;

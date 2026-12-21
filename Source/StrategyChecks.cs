@@ -125,7 +125,29 @@ public static partial class Program {
     Check(!hints().Any(m=>FinalBoss.IsEscape(m.Upgrade)),"A completed target no longer needs upgrade previews");
     log("Shop upgrades · direct steps, native icons, limited offers, hidden and completed goals");
  }
+ static void CheckMuertaBallista(Action<string> log){
+    const string quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
+    var run=new Run{Hero="npc_dota_hero_muerta",Gold=50,Lives=2,Owned={"item_boots"}};
+    foreach(bool heart in new[]{false,true}){
+       var opening=run.Clone();
+       if(heart)opening.AddRelic("eldwurms_heart");
+       var plan=new Coach(opening).Forecast();
+       Check(plan.Loadout.CoreItems.Contains(ballista)&&!plan.Loadout.EndgameItems.Contains(quiver)&&
+          plan.CoreParts.Contains(quiver)&&plan.CoreParts.Contains("item_dragon_lance"),
+          "Muerta · Ballista is core with or without Slyrak's Heart · "+plan.FinalBuild);
+       Check(plan.FocusId==quiver&&plan.Focus=="Enchanted Quiver → Ballista"&&
+          plan.Budget.Contains("2,700")&&plan.Budget.Contains("2,650 short"),
+          "Muerta · keep the Quiver purchase and its own shortfall");
+       opening.Owned.Add(quiver);
+       var next=new Coach(opening).Forecast();
+       Check(next.Loadout.CoreItems.Contains(ballista)&&!next.BuildGoals.Contains(quiver)&&
+          new Requirements(next.Loadout,opening).Reserved[quiver].Contains(ballista),
+          "Muerta · reserve the purchased Quiver for Ballista");
+    }
+    log("Muerta · Enchanted Quiver into Ballista before and after Slyrak's Heart");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckMuertaBallista(log);
     CheckGemReward(log);
     CheckPanelItems(log);
     CheckShopUpgrades(log);

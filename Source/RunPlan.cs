@@ -74,8 +74,14 @@ public sealed class RunPlan {
     FocusId=note!=null&&note.Target!=null?note.BuildId:Focus=="Extra life"?null:
        escape.Active?escape.Target:goals.Count==0?null:goals[0].Id;
     Goals=next.Count==0?Focus:string.Join("  ·  ",next.Distinct(StringComparer.OrdinalIgnoreCase).Take(3));
-    Action=live?note.Action:r.FinalShop?"Spend for this fight":"Aim for "+Focus;
     Detail=live?note.Detail:goals.Count>0&&goals[0].Label==Focus?goals[0].Why:escape.Active?escape.Summary:Reason;
+    // Show the destination of an early purchase without quoting the
+    // full upgrade price or opening its recipe instead of the component's.
+    if(FocusId!=null&&Focus==DB.Name(FocusId)&&HeroStrategy.For(Hero).Early.Contains(FocusId)){
+       var upgrade=RecipePaths.Parents(FocusId,Hero).FirstOrDefault(Loadout.CoreItems.Contains);
+       if(upgrade!=null)Focus+=" → "+DB.Name(upgrade);
+    }
+    Action=live?note.Action:r.FinalShop?"Spend for this fight":"Aim for "+Focus;
     FinalItems=Loadout.EndgameItems.Select(DB.Name).ToArray();
     FinalBuild=string.Join("  ·  ",FinalItems);
     int life=live&&r.Budget!=null&&r.Budget.Stage==r.Stage&&r.Budget.Gold==r.Gold?r.Budget.Life:BuildPlan.LifeReserve(r);

@@ -47,6 +47,11 @@ public static partial class Program {
       }
       var board=draft.ForFrame().Evaluate(new List<Readout>{title,hint},screen,run.Clone(),profile);
       Check(board.Facts.Screen=="Upgrades"&&board.Marks.Count==0,"Opening the dashboard clears the lineup");
+      // A covered portrait is unknown, unlike a visible gray preview.
+      using(var g=Graphics.FromImage(shot))using(var cover=new SolidBrush(Ink.Layer))
+         g.FillRectangle(cover,h*660/1440,0,h*148/1440,h*108/1440);
+      var covered=new Vision{LiveData=sample}.Evaluate(noCamera,new Plane(shot),new Run(),profile);
+      Check(covered.State.Lineup.SequenceEqual(ids),h+"p a covered fourth portrait still accepts matching draft data");
       log(h+"p · four picks · "+string.Join(", ",viewed.State.Lineup.Select(DB.Name))+" · viewing Lina · selected Mars");
    }
  }

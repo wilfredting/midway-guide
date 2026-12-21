@@ -64,7 +64,12 @@ internal sealed class EndgamePlan {
        .ThenBy(id=>plan.Excludes(id)||strategy.Discouraged(id,r.Stage)||r.AvoidDuplicate(id))
        .ThenByDescending(pool.Contains).ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).FirstOrDefault();
     bootPath=Boots==null?new HashSet<string>():paths[Boots];
-    var ranked=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
+    // An early purchase can outrank its upgrade in the shop. When the
+    // strategy calls for both, only the eligible upgrade takes a final slot.
+    var earlyParts=new HashSet<string>(eligible.Where(strategy.Targets.Contains)
+       .SelectMany(id=>paths[id]).Where(strategy.Early.Contains));
+    var ranked=eligible.Where(id=>!OtherBoots(id)&&!earlyParts.Contains(id))
+       .OrderByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
     Ranked=ranked;
     Func<string,string,bool> incompatible=(a,b)=>paths[a].Contains(b)||paths[b].Contains(a)||
        paths[a].Contains("item_boots")&&paths[b].Contains("item_boots")||

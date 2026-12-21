@@ -37,27 +37,38 @@ public partial class Plane {
  }
  // The draft shows even tentative portraits in grayscale with a tinted wash.
  // Only a committed pick has a solid player-color stripe across the top.
- internal bool PickStripe(int x,int y,int halfWidth){
+ internal bool PickStripe(int x,int y,int halfWidth,out bool preview){
+   preview=false;
    if(x-halfWidth<0||x+halfWidth>=W||y<0||y>=H)return false;
-   int vivid=0;
+   int vivid=0,tinted=0;
    for(int i=x-halfWidth;i<=x+halfWidth;i++){
      int c=pixels[y*W+i],r=c>>16&255,g=c>>8&255,b=c&255;
      if(Math.Max(r,Math.Max(g,b))-Math.Min(r,Math.Min(g,b))>55)vivid++;
+     else if(r<g&&g<b&&b-r>=12)tinted++;
    }
+   // A missing stripe alone could be an occlusion. A preview has the
+   // same blue-gray wash across almost the entire width of the portrait.
+   preview=tinted*5>=(2*halfWidth+1)*4;
    return vivid>halfWidth;
  }
 }
 public partial class Vision {
  // The top bar uses landscape art, separate from the vertical picker.
  // Replays can show four small portraits instead of one enlarged player.
- static List<string> ReadRoster(Plane screen,bool draft,bool enlarged){
+ static List<string> ReadRoster(Plane screen,bool draft,bool enlarged,out int previews){
+   previews=0;
    var ids=new List<string>();
    if(Art.TeamArt.Count==0)return ids;
    Func<int,int> px=n=>(int)Math.Round(n*screen.H/1440.0);
    var templates=Art.TeamArt.ToArray();
    for(int i=0;i<4;i++){
      int cx=px(draft?239+165*i:enlarged?(i==0?282:303+99*i):263+99*i);
-     if(draft&&!screen.PickStripe(cx,px(4),px(46)))continue;
+     bool preview,unused;
+     if(draft&&!screen.PickStripe(cx,px(4),px(46),out preview)){
+        // The lower player-color band stays visible under a preview.
+        if(preview&&screen.PickStripe(cx,px(103),px(46),out unused))previews++;
+        continue;
+     }
      int[] widths=draft?new[]{156,170}:enlarged&&i==0?new[]{134,140}:new[]{96,102,106};
      int[] heights=draft?new[]{86,92}:enlarged&&i==0?new[]{70,76}:new[]{50,54};
      Found best=null;
@@ -71,7 +82,11 @@ public partial class Vision {
    }
    return ids;
  }
- internal static List<string> DraftRoster(Plane screen){return ReadRoster(screen,true,false);}
+ internal static List<string> DraftRoster(Plane screen,out int previews){return ReadRoster(screen,true,false,out previews);}
+ static List<string> PartyRoster(Plane screen,bool enlarged){
+   int unused;
+   return ReadRoster(screen,false,enlarged,out unused);
+ }
  // The tiny replay portrait is a minimap icon, not the selection artwork.
  // A spectator's camera never establishes the local player's identity.
  internal static bool HasPlayerView(Plane screen,List<Readout> lines){
@@ -112,11 +127,11 @@ public partial class Vision {
     var order=new[]{0,1,2,3};
     if(compact){
        if(screen.BarLives(px(267),px(69))<0&&screen.BarLives(px(366),px(69))<0){previousHearts=null;return -1;}
-       var roster=ReadRoster(screen,false,false);
+       var roster=PartyRoster(screen,false);
        if(roster.Count!=4||!roster.Contains(r.Hero)){previousHearts=null;return -1;}
        order=order.OrderByDescending(k=>roster[k]==r.Hero).ToArray();
     }else if(cameraFrame||replay||r.Viewing!=null&&r.Mine==null){
-       var roster=ReadRoster(screen,false,true);
+       var roster=PartyRoster(screen,true);
        if(roster.Count!=4||roster[0]!=r.Hero){previousHearts=null;return -1;}
     }
     var hearts=new int[4];int mine=-1;
@@ -134,8 +149,8 @@ public partial class Vision {
  string[] recentRoster;
  void ReadParty(Run r,Plane screen){
    if(r.ManualTeam)return;
-   var ids=ReadRoster(screen,false,true);
-   if(ids.Count!=4||!ids.Contains(r.Hero))ids=ReadRoster(screen,false,false);
+   var ids=PartyRoster(screen,true);
+   if(ids.Count!=4||!ids.Contains(r.Hero))ids=PartyRoster(screen,false);
    if(ids.Count!=4||!ids.Contains(r.Hero)){recentRoster=null;return;}
    if(recentRoster!=null&&ids.SequenceEqual(recentRoster)){
       bool watching=replay||cameraFrame||r.Viewing!=null&&r.Mine==null&&Local==null&&!pinned;

@@ -15,8 +15,27 @@ public static partial class Program {
      var r=new Vision(true).Read(shot,new Run{Diff=1},profile);
      Check(r.Mode.StartsWith("Draft")&&r.State.Diff==5,"Puppet King heading outranks player named clown");
      Check(r.State.Team.Count==3&&expected.All(r.State.Team.Contains),"Three confirmed picks, no tentative Crystal Maiden");
-     var upper=Vision.DraftRoster(new Plane(shot));
-     Check(upper.Count==3&&expected.All(upper.Contains),"Top strip independently identifies the three locked picks");
+     var screen=new Plane(shot);
+     int previews;
+     var upper=Vision.DraftRoster(screen,out previews);
+     Check(upper.Count==3&&expected.All(upper.Contains)&&previews==1,"Top strip identifies three locks and one preview");
+     // After Muerta locks, the fourth portrait is still a gray preview.
+     // Neither an earlier sighting nor a delayed draft packet can fill it.
+     const string mirana="npc_dota_hero_mirana";
+     var words=new List<Readout>{Line("The Midway of Madness",1100,45),Line("MUERTA LOCKED IN",1100,1060)};
+     var eye=new Vision();
+     var prior=new Run{Team={mirana,expected[0]}};
+     for(int i=0;i<2;i++){
+        if(i==1){
+           eye.LiveData=new GameSample{Hero=expected[2]};
+           eye.LiveData.Picks.AddRange(expected.Concat(new[]{mirana}));
+        }
+        eye=eye.ForFrame();
+        var locked=eye.Evaluate(words,screen,prior.Clone(),profile);
+        prior=locked.State;
+        Check(prior.Mine==expected[2]&&prior.Team.Count==2&&expected.Take(2).All(prior.Team.Contains)&&
+           prior.Lineup.Length<4&&locked.Marks.Count==0,"Gray draft preview cannot confirm Mirana · "+locked.Summary);
+     }
      Check(r.Marks.Count>0&&r.Marks.All(m=>m.Box.Y>shot.Height*.78&&expected.All(h=>!m.Title.StartsWith(DB.Name(h)))),"Draft marks on available cards");
      Check(r.Clear==null&&r.Unlocked.Count==0&&r.Balance<0,"Draft replay leaves progress unchanged");
      log("Draft screenshot · Puppet King · "+string.Join(", ",r.State.Team.Select(DB.Name))+" · "+r.Marks.First().Title);
