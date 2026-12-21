@@ -307,7 +307,7 @@ public static partial class Program {
        inspect=shop("Phase Boots",1200,"Force Staff",2000);
        Check(inspect.Display(false,true,true,FinalBoss.Euls).Last().Diagram.Id==FinalBoss.Euls&&
           inspect.Display(false,true,true).Last().Diagram==null&&
-          inspect.Display(true,true).Single()==inspect.Primary,"Cycle to Eul's, then hide all secondary information");
+          inspect.Display(true,true).Count==0,"Cycle to Eul's, then hide the shop overlay");
        eye.ShopCursor=null;
        r.Stage=8;
        r.Owned=new List<string>{"item_dc_force_boots","item_kaya_and_sange","item_bracer","item_bracer"};
@@ -323,19 +323,21 @@ public static partial class Program {
        // Different shop for the paid souvenir, independent of Mask modifiers.
        extra.AddRange(new[]{Line("Limited time offer",1987,386),Line("Autocannon",1987,457),Line("3,200",1987,522)});
        var combo=shop("Yasha",2750,"Crystalys",2000);
-       var detail=combo.Display(false,true).Last().Notes;
-       Check(detail.Any(s=>s.Contains("Conditional")&&s.Contains("Dragon Shells"))&&
-             !combo.Display(false,true).Any(m=>m.Gold&&m.ItemId=="autocannon"),
+       var label=combo.Display(false,true).Single(m=>m.Souvenir!=null);
+       Check(label.ItemId=="autocannon"&&!label.Gold&&label.Souvenir.Evidence.Rating=="Conditional"&&
+             label.Souvenir.Evidence.Reason.Contains("Dragon Shells")&&label.Souvenir.Details.Count==0,
           "Shared spells alone cannot justify a star · "+combo.Summary);
        eye.ShopCursor=new Point(1960,465);
        combo=shop("Yasha",2750,"Crystalys",2000);
        eye.ShopCursor=null;
-       var rates=combo.Display(false,true).Last().Notes;
+       var badges=combo.Display(false,true);
+       var rates=badges.Single(m=>m.Souvenir!=null).Souvenir.Details;
        using(var screen=new Bitmap(2560,1440)){
           Desk.Stamp(screen,combo.Display(false,true,true),0,0);
           screen.Save(System.IO.Path.Combine(DB.Root,"souvenir-overlay.png"));
        }
-       Check(rates.Any(s=>s.StartsWith("Bought"))&&rates.Any(s=>s.StartsWith("Combination")),
+       Check(rates.Any(s=>s.StartsWith("Bought"))&&rates.Any(s=>s.StartsWith("Combination"))&&
+          !badges.Last().Notes.Any(s=>rates.Contains(s))&&!combo.Display(true,true).Any(m=>m.Souvenir!=null),
           "Offer inspection separates purchase and combination statistics");
        Check(shop("Mask of Madness",2550,DB.Name(FinalBoss.Euls),2600).Primary.PurchaseName==DB.Name(FinalBoss.Euls),
           "Visible escape still comes first");

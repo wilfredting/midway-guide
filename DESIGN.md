@@ -2,7 +2,7 @@
 
 ## What the player wants
 
-Earn **Cosmic Chaos Baby Roshan** while playing solo queue. Highlight the strongest overall hero and the strongest uncleared hero for the team during the draft. After the draft, guide each build decision with a single recommendation.
+Earn **Cosmic Chaos Baby Roshan** while playing solo queue. Highlight the strongest overall hero and the strongest uncleared hero for the team during the draft. After the draft, show how offers fit the build and keep detailed shopping advice on the Plan tab.
 
 **Starting progress — 1/31 cleared, 30 remaining.** The player confirmed Sniper earned courier credit. He remains eligible for strongest overall. Read actual hero availability separately during the draft.
 
@@ -77,7 +77,7 @@ Version 4.0 uses [one build plan](docs/adr/0002-share-a-build-plan-across-decisi
 | 22. Saving for a goal | Compare each purchase with the cost of delaying a stronger option. A player can save for a goal while leaving the shop slot open. Apply the exceptional offer rule in decision 66 before suggesting a pin. | With Napalm Array and 4,900 gold, distinguish a normal Daedalus from an exceptional offer for that same item. |
 | 23. Video exceptions | Start from the hero’s video priorities and stage timing. A substantially stronger combination can override them. Require stronger evidence for an explicit warning and explain significant departures. This refines decision 12. | If a previously discouraged item becomes the best choice, identify the confirmed interaction and the benefit that justifies the change. |
 | 24. Uncertain information | Continue planning with known facts. If every plausible reading supports the same action, give that action. Ask for a tooltip only when the hidden detail could change the choice. | A Legendary Flak Cannon icon alone cannot establish which stat it improves. A choice that depends on that stat should prompt inspection. |
-| 25. Showing the plan | Add a collapsible Backstage panel with the build direction, next goals, relevant gold shortfall and next boss. Keep one primary recommendation and put the full explanation in the desktop guide. | Hide the panel during combat and retain only the existing skill-point cue. |
+| 25. Showing the plan | Show the build direction, item goals and next boss in a collapsible Backstage panel. Keep routine shop decisions and their explanations in the desktop guide. | Hide the panel during combat and retain only the existing skill-point cue. |
 
 ### Planning example — Gyrocopter with Napalm Array
 
@@ -147,14 +147,14 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 | Decision | Agreed behavior |
 | --- | --- |
 | 45. Final build | Plan six equipped items and up to two alternatives across all heroes. Reserve one slot for a boots upgrade the hero can craft and keep any existing boots investment. Apply this to optional model reviews. Count Wind Waker and its Eul’s milestone as one slot. Keep decision 44 in force. |
-| 46. Shop markings | Give core items a gold star. Outline other useful endgame items and alternatives in blue. Keep a single green recommendation for the action to take now. A starred offer may also be green. |
+| 46. Shop markings | Give core items a gold star. Outline other planned items, alternatives and their components in blue. Reserve shop prompts for zero spare lives. Show the life offer or the shortfall even with the panel hidden. |
 | 47. Components | Mark useful parts all the way down each planned recipe, including parts offered under a different shop heading. Carry the core star down through every required intermediate item to its first ingredients. Stop marking a part once the player has enough copies. |
 | 48. Shared parts | Count each copy once. If Eul’s and Spell Prism each need a Void Stone, allocate the first stone to the higher priority goal and keep the other need visible. A completed intermediate item covers its own ingredients. |
 | 49. Replanning | After each confirmed new souvenir, reconsider direction, item goals, components, skill order, augment targets, reserves and next action together. Account for switching costs and retain useful investments. A shop offer alone cannot change which souvenirs the hero owns. |
 | 50. Augments | Aim for six to eight specific modifiers that advance the build. Grade each readable standalone and component augment from S to D, using ? for uncertain reads. Check build fit before rewarding rarity. Include modifier premiums in both component and whole-recipe decisions. Reserve Crystalys and Daedalus sockets for Item Base Stats. |
-| 51. Backstage | Show a collapsible side panel only during shopping breaks. Keep the direction, six item icons and alternatives, priority augments and souvenirs, next action and final boss readiness. A combat dialog must leave the panel hidden. |
+| 51. Backstage | Show a collapsible side panel only during shopping breaks. Keep the direction, six item icons and alternatives, priority augments and souvenirs, and final boss readiness. Omit the focus and budget rows in the shop. A combat dialog must leave the panel hidden. |
 | 52. Strategic review | Allow an optional language model to review the plan after meaningful changes. Keep recognition, prices and immediate decisions local. The full guide must work without an API key. |
-| 53. Souvenir comparisons | Show only the signed difference from the same hero’s Tier 4+ baseline, using a % suffix. Explain synergy separately from measured results, including when the two signals disagree. |
+| 53. Souvenir comparisons | Place the signed difference from the same hero’s Tier 4+ baseline beside each shop or reward icon, using a % suffix. Explain synergy separately from measured results, including when the two signals disagree. |
 | 54. Tier 4+ throughout | Use the same pooled Tier 4+ population for every evaluation and displayed comparison regardless of the selected difficulty. Weight rates by the corresponding sample sizes. Exclude lower tiers and the combined “all” bucket. The selected difficulty still determines courier eligibility. |
 | 55. Synergy | Rate each offered souvenir against the souvenirs the player owns as Exceptional, Strong, Conditional, Neutral or Conflicting. Name the relevant partner and explain the benefit, condition or conflict. Keep uncertainty about an interaction visible. |
 | 56. Combination evidence | Compare runs for the same hero holding the current souvenirs with and without the offered souvenir. Show the signed difference when comparable observations exist. Keep the mechanical assessment usable independently. Never infer the pair’s win rate from two individual rates. |

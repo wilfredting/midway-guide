@@ -5,6 +5,21 @@ using System.Collections.Generic;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckShopSouvenirs(Reading result,int h,bool sold){
+    var shown=result.Display(false,true);
+    Check(shown.Single(m=>!m.Badge).HideFocus&&result.Display(true,true).Count==0,
+       h+"p · no life purchase or other shop prompt while Oracle has a spare heart");
+    var labels=shown.Where(m=>m.Souvenir!=null).ToList();
+    Check(labels.Count==(sold?1:2)&&labels.Any(m=>m.ItemId=="whirling_death")&&
+       labels.Any(m=>m.ItemId=="shopkeepers_favor")!=sold,h+"p · compare only the available souvenirs");
+    foreach(var mark in labels){
+       var offer=result.Shop.Specials.Single(t=>t.Id==mark.ItemId);
+       var box=Ink.SouvenirBox(mark.Souvenir,mark.Box,Math.Max(.72f,h/1080f));
+       Check(mark.Souvenir.Paid&&mark.Box==offer.Icon&&box.Left>offer.Icon.Right&&
+          box.Right<offer.Area.Right&&box.Top>offer.Icon.Top+offer.Icon.Height/2&&
+          box.Bottom<offer.Icon.Bottom+16*h/1440f,h+"p · place stats between the title and price of "+mark.ItemId);
+    }
+ }
  static void CheckOracleFrames(string[] files,Action<string> log){
    const string hero="npc_dota_hero_oracle";
    var eye=new Vision();var run=new Run();
@@ -38,6 +53,7 @@ public static partial class Program {
         if(i==5||i==6)Check(mark.Why.Contains("Spell Prism"),at+"Orb serves the active recipe");
         if(i==11)Check(mark.Why.Contains("Rare"),at+"beneficial augment on Vambrace");
         if(i==13)Check(mark.Why.Contains("Vambrace"),at+"complete the equipped component");
+        if(pass==1&&(i==8||i==9))CheckShopSouvenirs(result,shot.Height,i==9);
       }
       if(i==9){
          Check(run.Relics.Contains("shopkeepers_favor"),at+"purchased Favor is visible in the souvenir strip");

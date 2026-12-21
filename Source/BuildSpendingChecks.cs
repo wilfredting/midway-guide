@@ -28,9 +28,16 @@ public static partial class Program {
     var skadi=Quote("item_skadi",5590);
     skadi.Parts.Add(Quote("item_orb_of_frost",550,"TIDEBRINGER","CLEAVE RANGE: +125","COMMON"));
     var shop=new Vision.ShopScan{Recipes={phase,skadi}};
-    var pick=Decide(run,shop);
+    var shopView=new Reading{State=run.Clone(),Backstage=plan,ShoppingBreak=true};
+    new Vision(true).Grid(shopView,shop,1440,new Coach(shopView.State),new List<Found>(),n=>n);
+    var pick=shopView.Primary;
     Check(pick.ItemId==phase.Id&&pick.PurchasePrice==450&&pick.BuildId==plan.Loadout.Boots,
        "Finish Phase Boots for the planned Sabatons · "+pick.Title+" / "+pick.Why);
+    var shown=shopView.Display(false,true);
+    Check(shown.All(m=>m.Badge||m.Panel==plan&&m.HideFocus)&&
+       shown.Any(m=>m.Badge&&!m.Gold&&m.ItemId==phase.Id&&m.Box==pick.Box)&&
+       shopView.DisplaySummary=="Shop"&&shopView.Display(true,true).Count==0,
+       "Keep the blue Phase Boots outline without a purchase prompt or duplicate in the panel");
     run.Gold=449;
     Check(Decide(run,shop).PurchasePrice==0,"Do not recommend unaffordable Phase Boots");
     var snapfire=new Run{Hero="npc_dota_hero_snapfire",Stage=2,Lives=2,Gold=642,Owned={"item_boots","item_chainmail"}};
@@ -215,10 +222,10 @@ public static partial class Program {
     expect(decideWind().Primary.Alternative==null,"Wait for a stable reroll price");
     var both=decideWind();var alt=both.Primary.Alternative;
     expect(both.Primary.ItemId==FinalBoss.Wind&&alt!=null&&alt.RollQuote==190&&alt.Why.Contains("Wind Waker")&&
-       !alt.Tint.IsEmpty&&alt.Tint!=Ink.Mint&&both.Display(false,true).Contains(alt)&&both.Display(true,true).Single()==both.Primary,
-       "Give an optional, distinct reroll while keeping the Wind Waker recommendation");
+       !alt.Tint.IsEmpty&&alt.Tint!=Ink.Mint&&both.Display(false,true).All(m=>m.Badge||m.Panel!=null)&&
+       both.Display(true,true).Count==0,"Keep both Wind Waker and the alternate reroll off the shop overlay");
     windShop.RollPrice=200;
-    expect(!both.Display(false,true).Contains(alt),"Do not paint a stale alternative");
+    expect(!windShop.Visible(alt),"A changed roll price invalidates the alternative");
     wind.Gold=5900;decideWind();
     expect(decideWind().Primary.Alternative==null,"Do not spend the life reserve on another roll");
     wind.Gold=6740;wind.Owned.Add("item_monkey_king_bar");decideWind();
@@ -227,8 +234,20 @@ public static partial class Program {
     windShop.Hearts=1;windShop.RollPrice=-1;windShop.Footer=null;
     windShop.Life=Quote("Extra life",800);
     windShop.Life.Icon=new Rectangle(980,760,55,40);
-    var life=decideWind().Primary.Alternative;
-    expect(life!=null&&life.PurchasePrice==800&&life.ItemId=="Extra life","Second safe purchase when the roll price is unknown");
+    var spare=decideWind();var life=spare.Primary.Alternative;
+    expect(life!=null&&life.PurchasePrice==800&&life.ItemId=="Extra life"&&!spare.Display(false,true).Contains(life),
+       "A spare life as an alternative stays hidden");
+    windShop.Recipes.Clear();
+    var oneLife=decideWind();
+    expect(oneLife.Primary.ItemId=="Extra life"&&!oneLife.Display(false,true).Contains(oneLife.Primary)&&
+       oneLife.Display(true,true).Count==0,"No life prompt while one heart remains");
+    wind.Lives=windShop.Hearts=0;
+    var empty=decideWind();
+    expect(empty.Primary.ItemId=="Extra life"&&empty.Primary.PurchasePrice==800&&empty.Primary.Box==windShop.Life.Icon&&
+       empty.Display(false,true).Single(m=>!m.Badge&&m.Panel==null)==empty.Primary&&
+       empty.Display(true,true).Single()==empty.Primary,"Keep the zero-life purchase on the life offer even with the plan hidden");
+    empty.Obscured=true;
+    expect(empty.Display(true,true).Count==0,"Do not highlight an obscured life offer");
     run.Stage=10;run.Gold=3157;
     run.Owned=new List<string>{boots,crit,"item_dragon_lance","item_satanic",FinalBoss.Euls};
     var blade=Quote("item_blade_of_alacrity",2200,"SCATTERBLAST","LEVELS: +2","LEGENDARY");

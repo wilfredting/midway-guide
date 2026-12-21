@@ -257,8 +257,8 @@ public partial class Desk {
          var reader=new Vision(true);
          if(R.Mine==R.Hero||R.Viewing==R.Hero)reader.Arm(R.Hero,R.Mine==R.Hero);
          var data=System.Threading.Tasks.Task.Run(()=>reader.Preview(b,new Run{Hero=R.Hero,Diff=R.Diff},P)).GetAwaiter().GetResult();
-         LastScan="Test · "+data.Summary;using(var output=new Bitmap(b)){
-           using(var canvas=Graphics.FromImage(output))Ink.DrawMarks(canvas,data.Marks,b.Size,P.OffsetX,P.OffsetY);
+         LastScan="Test · "+data.DisplaySummary;using(var output=new Bitmap(b)){
+           using(var canvas=Graphics.FromImage(output))Ink.DrawMarks(canvas,data.Display(P.HidePlan,planKey),b.Size,P.OffsetX,P.OffsetY);
            using(var f=new Form{Icon=appIcon,Text=LastScan+"   /   No changes saved",Width=1150,Height=720,BackColor=bg,StartPosition=FormStartPosition.CenterParent}){
              f.Controls.Add(new PictureBox{Image=output,SizeMode=PictureBoxSizeMode.Zoom,Dock=DockStyle.Fill});f.ShowDialog(this);
            }

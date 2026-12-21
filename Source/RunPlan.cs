@@ -36,9 +36,7 @@ public sealed class RunPlan {
  internal readonly HashSet<string> CoreParts,GoalParts;
  internal readonly string FocusId;
  internal readonly string[] AugmentTargets,Wishlist;
- internal readonly string WishlistHeader;
  internal readonly string ShardGrade;
- internal readonly Dictionary<string,string> WishlistRates=new Dictionary<string,string>();
  internal readonly HashSet<string> KeySouvenirs;
  internal readonly string Hero;
  internal readonly string[] Owned;
@@ -54,12 +52,10 @@ public sealed class RunPlan {
     GoalParts=RecipePaths.Ingredients(Loadout.ShoppingItems.Concat(Loadout.Alternates).Except(Loadout.CoreItems),Hero);
     var relics=c.Relics();
     Wishlist=relics.Take(3).Select(p=>p.Id).ToArray();
-    WishlistHeader="WISHLIST · TIER 4+";
     KeySouvenirs=new HashSet<string>();
     foreach(var pick in relics){
        var evidence=new SouvenirEvidence(c,pick.Id);
        if(evidence.Key)KeySouvenirs.Add(pick.Id);
-       if(Wishlist.Contains(pick.Id))WishlistRates[pick.Id]=evidence.Overall;
     }
     AugmentTargets=c.AugmentTargets(plan);
     Direction=plan.Direction;Reason=plan.Reason;Boss=plan.NextBoss;Escape=escape.Summary;

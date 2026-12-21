@@ -140,8 +140,9 @@ public static partial class Program {
     Check(session.Request(run,true)!=null,"New stage review");
     var example=new Coach(snap);
     var wishlistRun=new Run{Hero=snap.Hero,Stage=2,Diff=5};wishlistRun.AddRelic("dragon_shells");
-    var wishlist=new Coach(wishlistRun).Forecast();
-    Check(!wishlist.WishlistHeader.Contains("%")&&wishlist.WishlistRates["shopkeepers_favor"].StartsWith("+13.79%"),
+    var wishlist=new Coach(wishlistRun);
+    Check(wishlist.Forecast().Wishlist.Contains("shopkeepers_favor")&&
+       new SouvenirEvidence(wishlist,"shopkeepers_favor").End.Value=="+13.79%",
        "Only show the signed difference from the Tier 4+ hero baseline");
     var measured=CombinationResults.Compare(snap,"autocannon");
     Check(measured.Contains("-6.39%")&&measured.Contains("limited"),"Measured pair vs same hero and held set · "+measured);
@@ -190,7 +191,9 @@ public static partial class Program {
        var lines=new List<Readout>{Line("Choose your free souvenir",1180,270),Line(DB.Name(missing),730,560),
           Line(picks[0].Label,1180,560),Line(picks[1].Label,1630,560)};
        var cards=eye.Evaluate(lines,new Plane(frame),snap.Clone(),new Profile());
-       Check(cards.RewardCards.ContainsKey(missing)&&cards.Display(false,true).Last().Notes.Any(t=>t.EndsWith("No data")),
+       var labels=cards.Display(false,true).Where(m=>m.Souvenir!=null).ToArray();
+       Check(labels.Length==3&&labels.Single(m=>m.ItemId==missing).Souvenir.Evidence.End.Value=="No data"&&
+          labels.All(m=>m.Box.Bottom<560)&&!cards.Display(true,true).Any(m=>m.Souvenir!=null),
           "A valid reward without a statistical row remains visible · "+cards.Summary);
     }
  }
@@ -258,11 +261,14 @@ public static partial class Program {
           if(op==null)continue;
           var reward=new Reading{State=start,DoorPrize=true,HoverItem=op.option,Backstage=coach.Forecast()};
           reward.RewardCards.Add(op.option,new Rectangle(730,430,80,80));
-          var notes=reward.Display(false,true).Last().Notes;
-          Check(notes.Any(n=>n.Contains(" · End "))&&notes.Any(n=>n.StartsWith("Door ")&&n.Contains(" pp")&&n.Contains("% picked"))&&
+          var door=reward.Display(false,true).Single(m=>m.Souvenir!=null).Souvenir;
+          var notes=door.Details;
+          Check(door.DoorDelta!=null&&door.Picked!=null&&notes.Any(n=>n.Contains(" · End "))&&
+             notes.Any(n=>n.StartsWith("Door ")&&n.Contains(" pp")&&n.Contains("% picked"))&&
              notes.Any(n=>n.Contains(" picks in ")),hero+" · distinguish opening results, popularity and final ownership");
           reward.DoorPrize=false;
-          Check(!reward.Display(false,true).Last().Notes.Any(n=>n.StartsWith("Door ")),hero+" · no opening stats on later choices");
+          Check(reward.Display(false,true).Single(m=>m.Souvenir!=null).Souvenir.DoorDelta==null,
+             hero+" · no opening stats on later choices");
        }
     }
     var hood=new Run{Hero="npc_dota_hero_hoodwink",Stage=8,Gold=407,Lives=1};

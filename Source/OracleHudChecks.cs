@@ -36,6 +36,7 @@ public static partial class Program {
            session=session.ForFrame();
            var step=session.Evaluate(lines,screen,run.Clone(),profile);
            run=step.State;
+           if(pass==1&&(i==8||i==9))CheckShopSouvenirs(step,h,i==9);
            if(pass==1)Check(run.Hero==hero&&run.Stage==stage[i]&&run.Gold==wallet[i]&&step.Marks.Count>0&&step.Marks[0].Title==actions[i],
              at+"expected "+actions[i]+" at round "+stage[i]+" · saw round "+run.Stage+" · "+step.Summary);
          }

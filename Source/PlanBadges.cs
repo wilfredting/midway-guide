@@ -32,32 +32,16 @@ internal static class PlanBadges {
     var r=read.State;
     Action<string,Rectangle,bool> badge=(id,box,star)=>{
        if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
-       if(!star&&!read.Obscured&&read.Primary!=null&&read.Primary.Box.IntersectsWith(box))return;
        if(!star&&marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(box)))return;
        marks.Add(new Mark(box,"",gold:star){Badge=true,ItemId=id});
     };
     var coach=new Coach(r);
-    Action<string,Rectangle,bool> relic=(id,box,paid)=>{
-       var evidence=new SouvenirEvidence(coach,id);
-       if(evidence.Key)badge(id,box,true);
-       bool door=read.DoorPrize&&!paid;
-       string outcome=door?"End "+evidence.Overall.Replace("%"," pp"):evidence.Overall;
-       notes.Add((evidence.Key?"★ ":"")+DB.Name(id)+" · "+outcome);
-       if(door){
-          var opening=coach.DoorPrizes.FirstOrDefault(x=>x.option==id);
-          notes.Add(SouvenirEvidence.Opening(opening,coach.S.wr));
-          if(read.HoverItem==id&&opening!=null&&opening.offered>0)
-             notes.Add(opening.picked.ToString("N0")+" picks in "+opening.offered.ToString("N0")+" offers");
-       }
-       if(!door||r.Relics.Count>0)notes.Add(evidence.Fit);
-       if(paid&&read.HoverItem==id)notes.Add("Bought · "+evidence.Purchase);
-       if(read.HoverItem!=id)return;
-       string pair=CombinationResults.Compare(r,id);
-       if(pair==null)return;
-       notes.AddRange(CombinationResults.Caption.Split('\n'));
-       notes.Add(pair);
+    Action<string,Rectangle,Vision.Shelf> relic=(id,box,offer)=>{
+       if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
+       var label=new SouvenirLabel(coach,id,read,offer);
+       marks.Add(new Mark(box,"",gold:label.Evidence.Key){Badge=true,ItemId=id,Souvenir=label});
     };
-    foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,false);
+    foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,null);
     Inventory(read,marks);
     if(shop==null&&read.SocketHover==null)return notes;
     Action<Vision.AugmentCard> gradeCard=card=>{
@@ -107,7 +91,8 @@ internal static class PlanBadges {
           badge(offer.Id,offer.Icon,panel.Loadout.CoreItems.Contains(goals[n++]));
        }
     }
-    foreach(var offer in shop.Specials.Where(t=>t.Relic&&!t.Conflict))relic(offer.Id,offer.Icon,true);
+    foreach(var offer in shop.Specials.Where(t=>t.Relic&&!t.Conflict&&!t.Disabled&&!t.Owned))
+       relic(offer.Id,offer.Icon,offer);
     return notes;
  }
 }

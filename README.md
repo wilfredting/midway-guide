@@ -8,7 +8,8 @@ A Windows companion for Dota 2’s Midway of Madness. It reads visible game info
 
 1. Download the Windows ZIP from **Releases** and extract it into a writable folder. Open the versioned **Midway Guide** executable. No installer is required.
 2. Set Dota 2 to English and borderless mode. Start at 2560 × 1440 for the best-tested layout. Windows English OCR and a local Dota 2 installation are needed for full recognition.
-3. Open **Run guide → Plan**. During shopping breaks, hover over an item for its recipes. Stars mark core ingredients and blue outlines mark other planned upgrades. Mint shows the first choice. Purple **ALT** shows a separate option when one is available.
+3. Open **Run guide → Plan** for detailed spending advice. In the shop, gold stars mark core items and their ingredients. Blue outlines mark other build goals, alternatives and their parts. Hover over an item for its recipes. A purchase prompt appears only when you have no spare lives.
+4. Compare souvenir stats beside each offer in the shop or on reward cards. Hover over an offer to see how it fits your current souvenirs.
 
 When upgrading from 4.1 or earlier, close the old instance and copy the new executable beside your existing **Guide data** folder. Keep that folder private. It contains settings, progress and any screenshots or diagnostics you save.
 

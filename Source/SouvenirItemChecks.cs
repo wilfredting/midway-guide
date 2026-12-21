@@ -79,7 +79,7 @@ public static partial class Program {
        run.AddRelic("napalm_array");var after=pick();
        log("Same offers · "+(before==null?"none":before.Title)+" → "+(after==null?"none":after.Title+" · "+after.Why));
        Check(before!=null&&before.Title=="BUY · Octarine Core"&&after!=null&&after.Title=="BUY · Daedalus"&&
-          after.Why.Contains("Napalm Array"),"Confirmed souvenir redirects the displayed shop buy");
+          after.Why.Contains("Napalm Array"),"Confirmed souvenir redirects the planned purchase");
        run.Owned.Add("item_greater_crit");
        Check(pick().Title!="BUY · Daedalus","No duplicate souvenir goal");
        run.RemoveGear("item_greater_crit");lines[1].Text="4,900";
@@ -91,7 +91,8 @@ public static partial class Program {
        var held=eye.Evaluate(lines,plane,run.Clone(),new Profile());
        var saved=held.Marks.First();
        var visible=held.Display(false,true);
-       Check(visible.Count(m=>!m.Badge)==2&&visible.Any(m=>m.Gold&&m.Badge&&m.ItemId=="item_greater_crit")&&held.Display(true,true).Count==1,"One action and optional plan");
+       Check(visible.Single(m=>!m.Badge).HideFocus&&visible.Any(m=>m.Gold&&m.Badge&&m.ItemId=="item_greater_crit")&&
+          held.Display(true,true).Count==0,"Keep the Daedalus star and item plan without the save prompt");
        using(var hud=new Bitmap(1920,1080)){
           Desk.Stamp(hud,visible,0,0);
           hud.Save(System.IO.Path.Combine(DB.Root,"plan-overlay.png"));

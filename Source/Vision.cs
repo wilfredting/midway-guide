@@ -10,10 +10,11 @@ public class Mark {
  internal RunPlan Panel;
  internal RecipePreview Parts;
  internal RecipeDiagram Diagram;
- internal bool Badge,HideSide;
+ internal bool Badge,HideSide,HideFocus;
  internal Mark Alternative;
  internal int? RollQuote;
  internal string Grade;
+ internal SouvenirLabel Souvenir;
  internal List<string> Notes;
  internal string ItemId,BuildId;
  internal string PlanTarget;
@@ -38,18 +39,27 @@ public class Reading {
  internal Vision.Shelf HoverSlot;
  internal bool Obscured,ShoppingBreak,DoorPrize;
  internal readonly Dictionary<string,Rectangle> RewardCards=new Dictionary<string,Rectangle>();
+ bool InShop{get{return Shop!=null||Facts.Screen=="Shop";}}
+ // Keep the full shop evaluation for the Plan tab, recipes and scan stability.
+ // Only a missing personal life warrants an action over the shop itself.
+ Mark Prompt{get{
+    var pick=Primary;
+    if(!InShop||pick==null)return pick;
+    return State!=null&&State.Lives==0&&(pick.ItemId=="Extra life"||pick.PlanTarget=="Extra life")?pick:null;
+ }}
  public List<Mark> Display(bool collapsed,bool shortcut,bool cycleKey=false,string inspect=null){
-    if(Backstage==null)return Marks;
+    if(Backstage==null&&!InShop)return Marks;
     var display=new List<Mark>();
+    var prompt=Prompt;
     if(Facts.Screen=="HUD")display.AddRange(Marks);
-    else if(Primary!=null&&!Obscured)display.Add(Primary);
-    if(collapsed)return display;
-    var option=Primary==null?null:Primary.Alternative;
-    if(option!=null&&!Obscured&&(Shop!=null?Shop.Visible(option):Facts.Screen=="Vendor")&&
+    else if(prompt!=null&&!Obscured)display.Add(prompt);
+    if(collapsed||Backstage==null)return display;
+    var option=prompt==null?null:prompt.Alternative;
+    if(option!=null&&!Obscured&&Facts.Screen=="Vendor"&&
        (Popup==null||!Popup.Box.IntersectsWith(option.Box)))display.Add(option);
     var notes=PlanBadges.Add(this,display);
     var panel=new Mark(Rectangle.Empty,shortcut?"CTRL + ALT + F6":"RUN GUIDE"){
-       Panel=Backstage,HideSide=!ShoppingBreak,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};
+       Panel=Backstage,HideSide=!ShoppingBreak,HideFocus=InShop,Notes=notes,Parts=RecipePreview.For(this,inspect,cycleKey)};
     if(Popup!=null||HoverGear!=null&&HoverGear.Id==HoverItem){
        string id=Popup!=null?Popup.Id:HoverItem;
        if(RecipePaths.Parents(id,Backstage.Hero).Any())
@@ -63,6 +73,8 @@ public class Reading {
  public List<string> Unlocked=new List<string>();
  internal string[] CourierClears;
  public string Mode="Waiting for Midway",Clear=null;public int Balance=-1;
+ internal string DisplayMode{get{return InShop&&Marks.Any(m=>m.ShopPin)?"Shop":Mode;}}
+ internal string DisplaySummary{get{return InShop&&(Prompt==null||Obscured)?DisplayMode:Summary;}}
  public string Summary {get{
    var pick=(Mode.StartsWith("Draft")?Marks.FirstOrDefault(m=>m.Gold):null)??Primary;
    return pick!=null&&!string.IsNullOrWhiteSpace(pick.Title)?Mode+"  /  "+pick.Title:Mode;
@@ -419,7 +431,8 @@ public partial class Vision {
    if(socket)a.Facts.Screen="Sockets";
    if(!socket&&UpgradeGemAdvice(a,screen,lines,z,ObserveOnly))return a;
    if(!socket&&!shop&&SmittyAdvice(a,screen,lines,bag,z,ObserveOnly))return a;
-   if(!socket&&!shop)ObserveCards(a.Facts,screen,labels,z,has("choose your free souvenir|door prize|crumpy|choose your reward"));
+   bool souvenirDialog=!shop&&has("choose your free souvenir|door prize|crumpy|choose your reward|choose a souvenir");
+   if(!socket&&!shop)ObserveCards(a.Facts,screen,labels,z,souvenirDialog);
    if(ObserveOnly&&!socket)return a;
    if(socket){SocketAdvice(a,screen,lines,ObserveOnly?null:new Coach(r),bag,z);return a;}
    var coach2=new Coach(r);
@@ -434,7 +447,7 @@ public partial class Vision {
    // Only printed card titles prove an offer is available. The old full-screen
    // souvenir scan also matched curtains, the vendor and the frame of the menu.
    var relics=shop?coach2.PaidRelics().Where(p=>!priorRelics.Contains(p.Id)).ToList():coach2.Relics();
-   if(!shop&&(opening||has("crumpy|choose your reward"))){
+   if(souvenirDialog){
       // A real card can be absent from the Tier 4+ sample. Keep unranked
       // cards local to this dialog, out of the wishlist and owned build.
       var unknown=DB.Names.Keys.Where(k=>k.StartsWith(RelicPrefix)).Select(k=>k.Substring(RelicPrefix.Length))
@@ -495,21 +508,27 @@ public partial class Vision {
      var good=Drawback.Rank(relics,offers,labels,r,z,true).First();
      a.DoorPrize=opening&&r.Stage<=1;
      a.Facts.Screen="Reward";
+     var selected=offers[good.Id];
+     var box=layout?new Rectangle(selected.X-z(29),z(329),z(58),z(58)):selected.Box;
      foreach(var entry in offers.Where(x=>DB.Names.ContainsKey(RelicPrefix+x.Key))){
         var card=entry.Value;
-        a.RewardCards[entry.Key]=layout?new Rectangle(card.X-z(29),z(329),z(58),z(58)):card.Box;
+        // The OCR box is the title. Anchor each comparison to the medal
+        // above it, including prizes that aren't the recommended pick.
+        var medal=new Rectangle(card.X-z(29),layout?z(329):card.Y-z(88),z(58),z(58));
+        Pattern art;
+        if(!layout&&Art.Items.TryGetValue(RelicPrefix+entry.Key,out art)){
+           var area=new Rectangle(card.X-z(42),card.Y-z(101),z(84),z(84));
+           var icon=screen.Search(new[]{art},area,z(55),z(55),Math.Max(2,z(2)),false,.86).FirstOrDefault();
+           if(icon!=null){
+              medal=icon.Box;
+              if(entry.Key==good.Id)box=medal;
+           }
+        }
+        a.RewardCards[entry.Key]=medal;
         if(ShopCursor.HasValue&&Math.Abs(ShopCursor.Value.X-card.X)<z(108)&&
            Math.Abs(ShopCursor.Value.Y-card.Y)<z(206))a.HoverItem=entry.Key;
      }
-     var selected=offers[good.Id];Rectangle box=selected.Box;
-     Pattern art;
-     if(layout)box=new Rectangle(selected.X-z(29),z(329),z(58),z(58));
-     else if(Art.Items.TryGetValue("item_dark_carnival_relic_"+good.Id,out art)){
-       var area=new Rectangle(selected.X-z(42),selected.Y-z(101),z(84),z(84));
-       var icon=screen.Search(new[]{art},area,z(55),z(55),Math.Max(2,z(2)),false,.86).FirstOrDefault();
-       if(icon!=null)box=icon.Box;
-     }
-     a.Marks.Add(new Mark(box,good.Label,good.Why));a.Mode="Souvenir";return a;
+     a.Marks.Add(new Mark(box,good.Label,good.Why){ItemId=good.Id});a.Mode="Souvenir";return a;
    }
    if(!shop&&VendorAdvice(a,screen,labels,coach2,gold,z))return a;
    if(shop||has("augment|socket")){
@@ -581,7 +600,8 @@ public partial class Vision {
        if(rec!=null){
          if(rec.Id=="check"||rec.Id=="save"||rec.Id=="reroll"||rec.Id=="done")a.Marks.Add(new Mark(rec.Id=="reroll"&&roll!=null?roll.Box:Rectangle.Empty,rec.Id.ToUpperInvariant(),rec.Why));
          else if(rec.Why.StartsWith("Pin"))a.Marks.Add(new Mark(Rectangle.Empty,"PIN · "+rec.Label,"Use the pin above the item"));
-         else a.Marks.Add(new Mark(visible[rec.Id].Box,(rec.Id=="life"?"Extra life":match.ContainsKey(rec.Id)?Coach.AugName(rec.Id,r.Hero):rec.Label),rec.Why));
+         else if(rec.Id=="life")a.Marks.Add(new Mark(life.Box,"Extra life",rec.Why){ItemId="Extra life"});
+         else a.Marks.Add(new Mark(visible[rec.Id].Box,match.ContainsKey(rec.Id)?Coach.AugName(rec.Id,r.Hero):rec.Label,rec.Why));
        }
        return a;
      }

@@ -87,43 +87,41 @@ public static partial class Ink {
     if(mark.Notes!=null)foreach(string note in mark.Notes)
        line(note,note.StartsWith("★")?Gold:Paper,note.StartsWith("★"));
     if(p.Wishlist.Length>0){
-       section(p.WishlistHeader);
+       section("WISHLIST");
        foreach(string id in p.Wishlist){
           bool key=p.KeySouvenirs.Contains(id);
-          string name=(key?"★ ":"")+DB.Name(id),stats=p.WishlistRates[id];
-          if(g.MeasureString(name+"   "+stats,Face((narrow?10.5f:11.5f)*s)).Width<=inside)
-             line(name+"   "+stats,key?Gold:Paper,false);
-          else{
-             line(name,key?Gold:Paper,false);
-             line(stats,Dim,false);
-          }
+          line((key?"★ ":"")+DB.Name(id),key?Gold:Paper,false);
        }
     }
     section("AUGMENT TARGETS");
     foreach(string id in p.AugmentTargets)line(Coach.AugName(id,p.Hero),Dim,false);
     float lineH=Math.Min(19*s,605*s/Math.Max(1,rows.Count));
-    float height=188*s+lineH*rows.Count;
+    float focusHeight=mark.HideFocus?0:40*s;
+    float height=148*s+focusHeight+lineH*rows.Count;
     float y=Math.Min(view.Height*.426f,view.Height*.778f-height);
     Box(g,x,y,w,height,Bg,8*s,Line,1.2f*s);
     Text(g,p.Boss.ToUpperInvariant(),left,y+6*s,inside-64*s,16*s,10*s,Mint,true);
     Text(g,mark.Title,left,y+6*s,inside,16*s,9*s,Faint,true,2);
     Text(g,p.Direction,left,y+24*s,inside,22*s,16*s,Paper,true);
     Text(g,p.Reason,left,y+46*s,inside,17*s,10.5f*s,Dim);
-    Text(g,p.Focus,left,y+65*s,inside,19*s,13*s,Paper,true);
-    Text(g,p.Budget,left,y+85*s,inside,17*s,11*s,Gold);
+    if(!mark.HideFocus){
+       Text(g,p.Focus,left,y+65*s,inside,19*s,13*s,Paper,true);
+       Text(g,p.Budget,left,y+85*s,inside,17*s,11*s,Gold);
+    }
+    float gearY=y+70*s+focusHeight;
     float step=inside/8.3f;int i=0;
     foreach(var id in p.Loadout.EndgameItems.Concat(p.Loadout.Alternates)){
        float at=left+(i+(i>=6?.3f:0))*step;
        bool key=p.Loadout.CoreItems.Contains(id);
-       Box(g,at,y+110*s,step-2*s,21*s,Layer,3*s,p.Owned.Contains(id)?Mint:key?Gold:Line,s);
+       Box(g,at,gearY,step-2*s,21*s,Layer,3*s,p.Owned.Contains(id)?Mint:key?Gold:Line,s);
        Bitmap img;
-       if(Art.Icons.TryGetValue(id,out img))g.DrawImage(img,at+s,y+111*s,step-4*s,19*s);
-       else Text(g,DB.Name(id).Substring(0,2),at,y+110*s,step-2*s,21*s,10*s,Dim,true,1);
-       if(key)Text(g,"★",at-3*s,y+101*s,15*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
+       if(Art.Icons.TryGetValue(id,out img))g.DrawImage(img,at+s,gearY+s,step-4*s,19*s);
+       else Text(g,DB.Name(id).Substring(0,2),at,gearY,step-2*s,21*s,10*s,Dim,true,1);
+       if(key)Text(g,"★",at-3*s,gearY-9*s,15*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
        i++;
     }
-    Text(g,p.Escape,left,y+134*s,inside,18*s,(narrow?10:11)*s,Dim);
-    y+=156*s;
+    Text(g,p.Escape,left,gearY+24*s,inside,18*s,(narrow?10:11)*s,Dim);
+    y=gearY+46*s;
     foreach(var row in rows){
        float size=Math.Min((narrow?10.5f:11.5f)*s,lineH*.8f);
        if(g.MeasureString(row.Item1,Face(size,row.Item3)).Width>inside)size*=.87f;

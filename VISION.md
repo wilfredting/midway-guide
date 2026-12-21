@@ -1,6 +1,8 @@
-# Vision in Midway Guide 4.4.1
+# Vision in Midway Guide 4.5.0
 
-Open **Midway Guide 4.4.1.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
+Open **Midway Guide 4.5.0.exe** and focus Dota 2. The guide uses your existing checklist and preferences. Start with English at 2560 × 1440 borderless. No API key is required.
+
+In the shop, gold stars and blue outlines show which offers fit your build. The only purchase prompt appears when you have no spare lives. Open **Run guide → Plan** for other spending advice. Souvenir comparisons appear beside the icons in the shop and on reward cards.
 
 ## The final boss
 

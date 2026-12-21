@@ -46,6 +46,10 @@ public static partial class Ink {
       }
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
+         if(m.Souvenir!=null){
+            DrawSouvenir(g,m,badge,used,view,s);
+            if(!m.Gold)continue;
+         }
          if(m.Grade!=null){
             Color tint=m.Grade=="S"?Gold:m.Grade=="A"?Mint:m.Grade=="B"?C("81C8FF"):
                m.Grade=="D"||m.Grade=="SEVERE"?Red:m.Grade=="HIGH"?C("FFAB6B"):
@@ -98,13 +102,20 @@ public static partial class Ink {
       // Keep the crafting row and wallet free of floating messages and
       // reroll captions. The square still points at the actual control.
       bool wallet=b.IsEmpty&&(m.Title=="SAVE"||m.Title=="DONE"||m.Title=="ALT · Save");
-      if(wallet||m.RollQuote.HasValue||m.Title=="REROLL"||m.Title=="FREE REROLL"){
+      // A BUY caption above the lower limited offer would cover the
+      // souvenir comparison and price in the row immediately above it.
+      bool limited=m.PurchasePrice>0&&marks.Any(t=>t.Souvenir!=null&&t.Souvenir.Paid&&t.Souvenir.ShopRows.IntersectsWith(b));
+      if(wallet||limited||m.RollQuote.HasValue||m.Title=="REROLL"||m.Title=="FREE REROLL"){
          top=16*s;
          float gap=Math.Min(view.Width*.14f,198*s);
          left=Math.Min(view.Width-wide-6*s,view.Width/2+gap);
          if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))
             left=Math.Max(6*s,view.Width/2-gap-wide);
       }else{
+         // A reward without an artwork match still has a verified title.
+         // Keep its caption above the medal and the adjacent comparison.
+         var reward=marks.FirstOrDefault(t=>t.Souvenir!=null&&!t.Souvenir.Paid&&t.ItemId==m.ItemId);
+         if(reward!=null)top=Math.Min(top,reward.Box.Top+dy-ht-14*s);
          if(m.ShopPin)top=cy-44*s-ht;
          if(m.Gear){top=view.Height*.737f;left=view.Width/2+24*s;}
          if(top<5)top=cy+side/2+8*s;
@@ -305,11 +316,11 @@ public partial class Desk:Form {
      if(result.Clear!=null||result.CourierClears!=null)review=false;
      else if(result.Mode.StartsWith("Result"))review=true;
      if(!ReplayTest&&P.ApplyProgress(result)){Save();Invalidate();}
-     LastScan=result.Summary;
+     LastScan=result.DisplaySummary;
      SetCycleGoals(result);
      vendorFrame=result.Facts.Screen=="Vendor";
      overlay.Draw(rect,result.Display(P.HidePlan,planKey,cycleKey,inspected),P);stale=DateTime.UtcNow.AddMilliseconds(820);
-     DisplayStatus(result.Mode);
+     DisplayStatus(result.DisplayMode);
    }catch(Exception ex){
      if(!IsDisposed){
        if(clean!=null&&generation==ver&&enabled&&GetForegroundWindow()==h&&Located(h)==rect){

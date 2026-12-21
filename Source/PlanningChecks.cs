@@ -117,8 +117,8 @@ public static partial class Program {
        lines.RemoveAll(t=>t.Text.Contains("Sell Price")||t.Text.Contains("Empty sockets"));
        lines[3].Text="Crystalys";
        step();var pack=step();
-       Check(pack.Display(true,true).First().Title.StartsWith("EQUIP · Eul")&&pack.Backstage.Action==pack.Primary.Title,
-          "Equip the backpack escape before the Grand Finale · "+pack.Summary+" · "+string.Join(",",r.Owned));
+       Check(pack.Primary.Title.StartsWith("EQUIP · Eul")&&pack.Backstage.Action==pack.Primary.Title&&pack.Display(true,true).Count==0,
+          "Keep the backpack escape on the Plan tab without a shop prompt · "+pack.Summary+" · "+string.Join(",",r.Owned));
        log("Replacement · Bracer for Eul's · quote, gear and proceeds rechecked");
     }
  }
@@ -176,8 +176,8 @@ public static partial class Program {
        Check(paid.Marks.First().Title=="REROLL"&&paid.Marks.First().Why.Contains("190")&&
           paid.Marks.First().Why.Contains("Eul"),"Affordable, bounded search for Eul's · "+paid.Summary);
        Check(paid.Backstage.Focus.Contains("Eul")&&paid.Backstage.Budget.StartsWith("Est. "),"Display the search target as an estimate");
-       Check(paid.Display(false,true).Count(m=>!m.Badge)==2&&paid.Display(true,true).Single()==paid.Primary&&
-          paid.Backstage.Action==paid.Primary.Title,"Hiding the plan preserves only the primary action");
+       Check(paid.Display(false,true).Single(m=>!m.Badge).HideFocus&&paid.Display(true,true).Count==0&&
+          paid.Backstage.Action==paid.Primary.Title,"Keep the reroll on the Plan tab only");
        lines[3].Text="TOTAL: 8,400";Check(!step().Summary.Contains("REROLL"),"Recheck a changed quote on the same offer");step();
        lines[1].Text="5,710";Check(!step().Summary.Contains("REROLL"),"Wait for the new offers after a roll");
        Check(r.Budget.Used==0,"Wallet alone cannot confirm a roll");
@@ -187,7 +187,8 @@ public static partial class Program {
        r.Stage=8;r.Lives=0;lines[1].Text="500";
        lines.Add(Line("LIVES",1972,958));lines.Add(Line("680",1972,1095));
        var life=step();
-       Check(life.Backstage.Focus=="Extra life"&&life.Backstage.Budget.Contains("180 short")&&life.Primary.Why.Contains("180"),
+       Check(life.Backstage.Focus=="Extra life"&&life.Backstage.Budget.Contains("180 short")&&life.Primary.Why.Contains("180")&&
+          life.Display(true,true).Single()==life.Primary&&life.Display(false,true).Contains(life.Primary),
           "One exact discounted life price across displays · "+life.Backstage.Budget);
        log("Budget · life and Eul's reserves, changed offers, two paid rolls at most");
     }

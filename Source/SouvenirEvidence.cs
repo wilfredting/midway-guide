@@ -46,7 +46,9 @@ internal static class CombinationResults {
  }
 }
 internal sealed class SouvenirEvidence {
- internal readonly string Id,Overall,Purchase,Rating,Reason;
+ internal readonly string Id,Purchase,Rating,Reason;
+ internal readonly Rate End;
+ internal string Overall{get{return End.Text;}}
  internal readonly bool Key;
  internal readonly double Adjustment;
  internal string Fit{get{return Rating+" · "+Reason;}}
@@ -59,23 +61,25 @@ internal sealed class SouvenirEvidence {
  internal static string Delta(double rate,double baseline){
     return (100*(rate-baseline)).ToString("+0.00;-0.00;0.00")+"%";
  }
- static string Rate(Row row,double baseline,bool paid){
-    int n=row==null?0:paid?row.bought:row.n;
-    if(n==0||!row.wr.HasValue)return "No data";
-    return Delta(row.wr.Value,baseline)+(n<100?" · limited":"")+Warning;
- }
- internal static string Opening(Row row,double baseline){
-    if(row==null||row.picked<=0||!row.wr.HasValue)return "Door · No data";
-    string picked=row.offered>0?" · "+Math.Round(100*row.pick_rate)+"% picked":"";
-    return "Door "+Delta(row.wr.Value,baseline).Replace("%"," pp")+picked+
-        (row.picked<100?" · limited":"")+Warning;
+ internal struct Rate {
+    internal readonly string Value;
+    internal readonly bool Known,Limited;
+    internal Rate(Row row,double baseline,int count){
+       Known=count>0&&row!=null&&row.wr.HasValue;
+       Limited=Known&&count<100;
+       Value=Known?Delta(row.wr.Value,baseline):"No data";
+    }
+    internal string Text{get{return Value+(Known?Limits(Limited):"");}}
+    internal static string Limits(bool limited){return (limited?" · limited":"")+Warning;}
  }
  internal SouvenirEvidence(Coach coach,string id){
     Id=id;
     var r=coach.R;var stats=coach.S;
     var overall=stats.souvenirs.FirstOrDefault(x=>x.souvenir==id);
     var paid=(stats.lto??new Row[0]).FirstOrDefault(x=>x.item==Vision.RelicPrefix+id);
-    Overall=Rate(overall,stats.wr,false);Purchase=Rate(paid,stats.wr,true);
+    int n=overall==null?0:overall.n,bought=paid==null?0:paid.bought;
+    End=new Rate(overall,stats.wr,n);
+    Purchase=new Rate(paid,stats.wr,bought).Text;
     Rating="Neutral";Reason=r.Relics.Count==0?"First souvenir":"No known interaction";
     var stat=SouvenirItems.Primary(id);
     foreach(string partner in r.Relics.OrderBy(k=>k,StringComparer.Ordinal)){

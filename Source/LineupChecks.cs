@@ -49,6 +49,17 @@ public static partial class Program {
          Check(run.Viewing==mars&&run.Mine==null&&eye.DataUsed==""&&result.Clear==null,h+"p follow Mars in Player View");
          Check(result.Mode=="Souvenir"&&result.Marks.Single().Title=="Colosseum"&&
               result.Marks[0].Box.Contains(1072*h/1440,478*h/1440),h+"p Crumpy frame "+i+" "+result.Summary);
+         if(i==2){
+            var rewards=result.Display(false,true).Where(m=>m.Souvenir!=null).OrderBy(m=>m.Box.X).ToArray();
+            Check(rewards.Select(m=>m.ItemId).SequenceEqual(new[]{"colosseum","strygwyrs_tooth"}),
+               h+"p · compare both souvenirs and skip the random augment");
+            foreach(var m in rewards){
+               var label=Ink.SouvenirBox(m.Souvenir,m.Box,Math.Max(.72f,h/1080f));
+               Check(!m.Souvenir.Paid&&label.Left>m.Box.Right&&label.Right<m.Box.Left+240*h/1440f&&
+                  label.Bottom<540*h/1440f&&label.Top<478*h/1440f&&label.Bottom>478*h/1440f,
+                  h+"p · stay beside the medal and above the reward title for "+m.ItemId);
+            }
+         }
          if(i==0)Check(run.Relics.Count==0,"First sighting cannot change saved souvenirs");
          if(h==1440)Check(result.Marks[0].Why.Contains("3%"),"Explain the movement penalty");
       }

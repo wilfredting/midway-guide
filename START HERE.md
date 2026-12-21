@@ -1,6 +1,6 @@
-# Midway Guide 4.4.1
+# Midway Guide 4.5.0
 
-Open **Midway Guide 4.4.1.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.5.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -10,11 +10,11 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Run guide** opens on **Plan**. It shows the next decision, the reason, team needs, gold reserves, next boss and intended final gear. Change the hero, round, items or souvenirs to compare plans. Estimates use local list prices and known parts. A purchase needs a readable offer and wallet. Every hero starts looking for Eul’s and Wind Waker at Stage 3-1. Your ally’s escape cannot cover you.
 
-**Shopping breaks** — The side panel appears in the shop and between rounds at Backstage. It disappears when play resumes, including when you open a socket or augment dialog in a fight. Skill cues still work. **Ctrl + Alt + F6** hides or restores the extra information during breaks. The Plan page has the same control. Your next action stays visible.
+**Shopping breaks** — The side panel appears in the shop and between rounds at Backstage. It disappears when play resumes, including when you open a socket or augment dialog in a fight. Skill cues still work. **Ctrl + Alt + F6** hides or restores the panel, ratings and stars. The Plan page has the same control.
 
-**Shop alternatives** — Mint marks the first choice. Purple **ALT** shows a separate option, such as a different purchase or saving your gold. Choose one and let the guide read the shop again. In Stage 3 with an open slot, the guide can suggest a reroll if you can still cover the primary purchase and life reserve. Rerolling may remove the offer. Save and reroll messages sit beside the heading at the top, leaving the crafting row and wallet visible. The guide suppresses uncertain or unsafe alternatives.
+**Shop prompts** — The only action prompt in the shop is for an extra life when you have no spare hearts. It stays visible even with the panel hidden. If you’re short on gold, the guide shows how much you need. Once you have a spare heart, the prompt disappears. For a suggested purchase, pin or reroll, open **Run guide → Plan**.
 
-**Read the shop** — Green marks the next action. Gold stars identify three core goals in Stages 1 and 2. The Eul’s to Wind Waker path gains a fourth star at Stage 3-1. Earlier, a shared component can still qualify through another active recipe. Every missing part of those recipes inherits its star. Blue outlines identify the other goals and up to two alternatives. The first six icons show the intended equipment and the last two are alternatives. A star alone never means pin. For Napalm Array on Gyrocopter, a 300-gold gap on an ordinary Daedalus is a reason to save.
+**Read the shop** — The first six icons in the side panel show your intended equipment and the last two are alternatives. Gold stars identify three core goals in Stages 1 and 2. The Eul’s to Wind Waker path gains a fourth star at Stage 3-1. Earlier, a shared component can still qualify through another active recipe. Every missing part of those recipes inherits its star. Blue outlines identify other goals and their components.
 
 **Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. When Kunkka is building Sabatons of Mordiggian, the guide can recommend finishing Phase Boots even on a spellcasting build. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
 
@@ -24,7 +24,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Augment grades** — In the shop and on **Click to Socket** cards, the rarity strip grades the benefit from **S** (best) to **D** (worst). A gold star means the exact effect matches one of your Augment Targets. The red row shows estimated Eldritch harm across heroes. **≈0** means the penalty comes with a positive augment. **?** means the guide couldn't read enough to judge. The purchase recommendation also checks price, equipment goals and reserves.
 
-**Aghanim’s Shard** — The letter beside the Shard shows its current priority for your hero, from **S** to **D**. You can see the grade even when the price is unreadable or you’re short on gold. Check the separate **BUY** or **SAVE** advice before spending.
+**Aghanim’s Shard** — The letter beside the Shard shows its current priority for your hero, from **S** to **D**. You can see the grade even when the price is unreadable or you’re short on gold. Check the price against your balance before spending.
 
 In Stage 3, a rare or legendary standalone upgrade graded A or S for a learned primary attack skill can be worth spare gold without a matching souvenir. This exception protects the life reserve and the estimated cost of a missing Eul’s. Check for a free socket outside Crystalys and Daedalus. A star on an ingredient does not guarantee the complete item is a good deal.
 
@@ -34,11 +34,11 @@ When a vendor offers rare or legendary souvenir upgrades, the guide compares the
 
 **Sockets** — The guide reserves Crystalys and Daedalus sockets for Item Base Stats. If only those sockets are available for a spell bonus, it shows **HOLD**. Augment Amplifier needs a beneficial augment and a free socket on the same item. A grade followed by a question mark, such as **S?**, shows the potential of a standalone augment whose socket requirements are unconfirmed. The guide looks for a matching item in the last socket view and the current inventory before recommending a purchase.
 
-**Souvenir wishlist** — A star marks a priority pick. Each percentage compares runs that ended with that souvenir against your hero’s Tier 4+ average. For example, −2.90% means 2.90 percentage points below average.
+**Souvenir offers** — Look beside each souvenir icon on the reward screen or under its name in the shop. The signed percentage compares runs that ended with the souvenir against your hero’s Tier 4+ average. For example, −2.90% means 2.90 percentage points below average. A positive number is mint and a negative one is red. The wishlist in the side panel keeps the names and stars. A star marks a priority pick.
 
 **Door prizes** — **End** compares runs that finished with the souvenir. **Door** compares runs that started with it. Both differences are in percentage points (pp) against the hero’s Tier 4+ average. **% picked** tells you how often players chose it when offered. Hover for the number of picks and offers. The guide weighs opening results, sample size, pick frequency, build fit and readable costs. A popular pick can win a close comparison even when another card has a higher win rate.
 
-**Souvenirs** — The synergy label describes how the effects could work together. On hover, **Bought** compares purchased offers with the hero’s baseline. **Combination** compares round 13+ final builds that held your other souvenirs, with and without the offered one. **Old** flags data over 14 days old. **Check build** flags an untested version. Groups below 100 are limited. Combination comparisons need at least 10 runs per group. These differences describe past runs and cannot predict the effect of buying a souvenir now.
+**Souvenir synergy** — The rating beside the percentage describes how well the offer fits your current souvenirs. Hover over the offer for the reason and more stats. **Bought** compares purchased offers with the hero’s baseline. **Combination** compares round 13+ final builds that held your other souvenirs, with and without the offered one. **Old** flags data over 14 days old. **Check build** flags an untested version. Groups below 100 are limited. Combination comparisons need at least 10 runs per group. These differences describe past runs and cannot predict the effect of buying a souvenir now.
 
 **Optional AI review** — The guide works locally by default. [OpenAI bills API calls separately from ChatGPT](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). To enable [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) reviews, [create a project key](https://platform.openai.com/api-keys) with permission to call `POST /v1/responses`. Set a monthly hard limit that suits your budget.
 
@@ -109,26 +109,19 @@ The board and **Run guide → Upgrades** use the same [video sequence](https://w
 | Gold square in the draft | Strongest available hero still needed for the courier |
 | Green square with a crown | One hero leads both rankings |
 | Unlock · 100 Cogs | This pick requires spending your Cogs |
-| Green square after the draft | The suggested purchase or choice. |
-| BUY | The item icon, using the current shop price and available gold. |
-| Gold PIN in the shop | Keep the indicated offer. The guide shows one shop action and checks again after each change. |
-| Coral UNPIN | Release the highlighted recipe, standalone item or augment. The label gives the reason. |
-| SAVE | Keep your gold and free rerolls. The label can name a pin worth keeping. |
-| FREE REROLL | A free refresh is available and there is enough gold to use the new offers. |
-| REROLL | A paid roll can fit alongside the target and life reserves. The guide waits for a stable price, balance and offers. It allows up to two observed paid rolls per stage before bosses. |
-| CHECK or SELL on equipped gear | Inspect the named item’s augments and resale value. The guide considers cheap replaceable gear for a specific upgrade. SELL needs two matching readings of the named item, price and explicit evidence of empty sockets. If the tooltip omits that information, expect CHECK. The guide waits for the actual inventory and wallet before recommending the purchase. |
-| EQUIP or HOLD with an item name | Move the recommended item into play or keep the marked item in the backpack for a shared upgrade. |
+| Green square after the draft | A suggested choice, such as a reward or vendor offer. |
+| BUY · Extra Life | You have no spare lives and can afford the highlighted life offer. |
+| SAVE or CHECK LIFE | You have no spare lives. Check the shortfall or verify the life offer. |
 | SLOT NOW or HOLD | Apply the augment to the marked empty socket or wait for the reason shown. |
 | TUNE or HOLD | At Smitty, the square marks an item with at least two confirmed positive augments. Tuning preserves rarity and chooses a random ability or souvenir. Keep the item as it is if the current effects already suit your build. |
 | UPGRADE or CHECK AUGMENTS | The square marks the individual gem. Hover to check its exact bonus. If the guide cannot confirm a suitable gem, it leaves the square off. |
 | SCRAP | Recycleseus will destroy this item and return the augment. Check the item before confirming. |
-| DONE | The guide found no useful purchase within the remaining last-shop balance. |
 | FILL with an item name | Shifty’s card and your suggested inventory item are both marked. |
 | Text without a square | Save or plan ahead. There may be nothing to click. |
 
 **Ctrl + Alt + F8** pauses and resumes the guide. If another app owns that shortcut, use the Pause button or press F8 while the guide is focused. Closing the guide stops scanning. The player always makes the choice.
 
-**No square?** Check that Dota is in front and a Midway decision is visible. A tooltip or transition may obscure the choice. If hero detection misses, select **Run guide → Change hero** or **Follow** for the current hero. **Reset run** clears the build and returns to automatic detection. Choosing a different hero starts a new build.
+**No square?** This is normal in the shop while you have spare lives. Elsewhere, check that Dota is in front and a Midway decision is visible. A tooltip or transition may obscure the choice. If hero detection misses, select **Run guide → Change hero** or **Follow** for the current hero. **Reset run** clears the build and returns to automatic detection. Choosing a different hero starts a new build.
 
 **Run guide** also works on its own. Set the round, gold, lives and points spent. Click items or Souvenirs to add them to the build. Click an owned entry to remove it. This is useful after a sale, a missed purchase or an unusual ability order. The points control reconstructs the suggested order, so it may differ from the abilities you actually leveled.
 
@@ -170,7 +163,7 @@ Keep a pin for a standout offer that fits the plan and is likely to be affordabl
 
 The guide prioritizes affordable stage goals and useful equipment over routine Common and Uncommon bonuses. A strong souvenir interaction or a useful extra charge can justify an early purchase. Ordinary scrolls wait for spare gold at the Grand Finale. At the Grand Finale a useful upgrade to an equipped component gets priority. Check for an open socket before buying a scroll. It considers skill rank, souvenir synergy, rarity and relevant damage effects. When it recognizes a specific modifier, it also checks how often Tier 4+ players bought that offer and how their runs went. Those associations are estimates. They cannot show whether the purchase caused a win. A percentage marked **bought** refers to offers purchased. The last shop can favor a smaller bonus you can use right away.
 
-The guide uses purchase records for paid souvenirs and skips dimmed or owned offers. It checks component rows and the side panel for upgrades to souvenirs you already own. An affordable legendary upgrade can make a component worth buying even if a teammate already has the finished aura. The square marks the component, and the label shows the purchase price and augment.
+The guide uses purchase records for paid souvenirs and skips dimmed or owned offers. It checks component rows and the side panel for upgrades to souvenirs you already own. An affordable legendary upgrade can make a component worth buying even if a teammate already has the finished aura.
 
 **Courier** starts at **1/31**. Two matching Puppet King or Insanity victories on the Stage Summary screen add only your hero. The guide checks the highlighted results column against any confirmed player identity. A conflicting identity, a replay or a defeat awards no credit. To correct the checklist, hover over the progress icon for the Puppet King achievement that requires every hero on the Midway dashboard. Keep the tooltip open for two matching scans. When the colored portraits match the printed count, the guide checks those heroes and unchecks everyone else, including any manual entries. At **0/31**, it must recognize all 31 gray portraits before clearing the list. This leaves **Unlocks** unchanged. You can also click a portrait on the Courier page to correct it manually.
 
@@ -189,7 +182,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.4.1.exe** after the tests pass. The release report in `Guide data/4.4.1-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.5.0.exe** after the tests pass. The release report in `Guide data/4.5.0-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 
