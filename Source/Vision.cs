@@ -215,6 +215,11 @@ public partial class Vision {
    // At smaller HUD sizes the roll button can disappear from OCR. Keep
    // the paid grid out of the free reward picker even in that case.
    if(!shop&&has("backstage")&&lines.Count(l=>GridTotal(l,h))>=2)shop=true;
+   // The lock screen shares the dashboard's upgrade hint. A centered
+   // hero confirmation still identifies the draft when Recent Changes fades.
+   bool spendPoints=has("spend points to unlock upgrades");
+   var lockedHero=LockedHero(lines,w,h);
+   if(lockedHero!=null&&(midway||spendPoints))draft=true;
    int observed=ObservedDifficulty(lines,w,h,draft);
    if(observed==0)observed=Math.Min(6,Number(text,@"ascension\s*[:|]?\s*(\d{1,2})\b",0));
    if(midway&&NamedHero(lines,@"(?:you are )?playing as|your hero|you locked in")!=null){live=true;lastEvent=DateTime.UtcNow;}
@@ -222,8 +227,8 @@ public partial class Vision {
    // point board before looking for a result or a selected hero.
    if(observed>0)a.Facts.Put("Difficulty",observed.ToString(),new Rectangle(0,0,z(217),z(112)),"Difficulty badge");
    bool counter=has("upgrade points remaining");
-   bool dashboard=midway&&has("spend points to unlock upgrades|increase maximum upgrade points")&&!draft;
-   if(dashboard||counter&&(midway||exchange||has("spend points to unlock upgrades"))){
+   bool dashboard=midway&&!draft&&(spendPoints||has("increase maximum upgrade points"));
+   if(dashboard||counter&&(midway||exchange||spendPoints)){
      a.Facts.Screen="Upgrades";
      // The achievement tooltip can cover the entire upgrade counter.
      if(!replay&&!cameraFrame&&!ObserveOnly)a.CourierClears=ReadCourier(screen,lines);
@@ -250,8 +255,7 @@ public partial class Vision {
      if(available>=0&&available<100000)a.Balance=cogs=available;
    }
    if(a.Balance>=0)a.Facts.Put("Cogs",a.Balance.ToString(),Rectangle.Empty,"Printed Cogs");
-   var lockedHero=(live||draft||midway||has("ready up"))?LockedHero(lines,w,h):null;
-   if(lockedHero!=null){
+   if(lockedHero!=null&&(live||draft||has("ready up"))){
      a.Facts.Screen="Locked in";a.Facts.Put("Hero",DB.Name(lockedHero),Rectangle.Empty,"Locked portrait");
      if(!postPick&&(!live||known)){
        ClearHistory();r=new Run{Hero=lockedHero,Diff=r.Diff,Team=r.Team.ToList(),ManualTeam=r.ManualTeam};a.State=r;
@@ -469,15 +473,19 @@ public partial class Vision {
          .Except(relics.Select(p=>p.Id)).Except(r.Relics).ToArray();
       foreach(string id in unknown)relics.Add(new Pick(id,.1,"No data"));
    }
-   var titles=opening?labels.Where(l=>l.Y>h*.30&&l.Y<h*.53).ToList():labels;
+   bool crumpy=!shop&&!opening&&has("crumpy|choose your reward");
+   // A saved screenshot can repeat the selected title in the guide caption.
+   // Prefer the printed card row for both souvenirs and augment offers.
+   var rewardLabels=crumpy?labels.OrderBy(l=>Math.Abs(l.Y-z(417))).ToList():labels;
+   var titles=opening?labels.Where(l=>l.Y>h*.30&&l.Y<h*.53).ToList():rewardLabels;
    var offers=Locate(relics,titles,p=>p.Label);
    if(!shop){
-     var improve=Find(labels,"Legendary Souvenir Augment")??Find(labels,"Rare Souvenir Augment");
+     var improve=Find(rewardLabels,"Legendary Souvenir Augment")??Find(rewardLabels,"Rare Souvenir Augment");
      if(improve!=null){
        // The HUD medal needs two scans before it can change inventory.
        // A fresh, unambiguous sighting can still price this random reward.
        var rewardCoach=coach2;
-       if(r.Relics.Count==0&&priorRelics.Count>0){
+       if(priorRelics.Any(id=>!r.Relics.Contains(id)&&!r.IgnoredRelics.Contains(id))){
           var preview=r.Clone();preview.Relics.UnionWith(priorRelics.Except(r.IgnoredRelics));rewardCoach=new Coach(preview);
        }
        var upgrade=rewardCoach.SouvenirUpgrade(DB.Key(improve.Text).StartsWith("legendary"));
@@ -489,7 +497,7 @@ public partial class Vision {
    int[] columns={w/2-z(156),w/2+z(161),w/2+z(477)};
    // A narrow title can be truncated by OCR. Recover only a missing
    // Crumpy card from its medal, inside the confirmed reward dialog.
-   if(!shop&&!opening&&has("crumpy|choose your reward")&&offers.Count>0){
+   if(crumpy&&offers.Count>0){
       foreach(int x in columns){
          if(offers.Values.Any(t=>Math.Abs(t.X-x)<z(36)&&Math.Abs(t.Y-z(417))<z(20)))continue;
          string id=MedalAt(screen,x,z(358),z(59),r.Hero)??MedalAt(screen,x,z(358),z(63),r.Hero);

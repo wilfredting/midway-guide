@@ -30,6 +30,23 @@ public static partial class Program {
       var live=eye.Evaluate(noCamera,screen,viewed.State.Clone(),profile);
       Check(live.State.Mine==ids[1]&&live.State.Viewing==null&&live.State.Team.SequenceEqual(ids.Where(t=>t!=ids[1]))
          &&eye.DataUsed.Contains("Draft"),"Live local hero and three allies");
+      // Keep the real portrait strip. The animated corner label can lose
+      // its final S or disappear while the lock and upgrade hint stay put.
+      var title=Line("THE MIDWAY OF MADNESS",shot.Width/2-100,45);
+      var hint=Line("Spend points to unlock upgrades before each match or customize your loadout",shot.Width/2-100,h*4/5);
+      var draft=new Vision();var run=new Run();
+      foreach(string label in new[]{"RECENT CHANGE","RECENT CHANGES",""}){
+         var input=new List<Readout>{hint,Line("AGILITY",110,h/5),Line("CRYSTAL MAIDEN LOCKED IN",shot.Width/2-100,h*3/4)};
+         if(label!=""){input.Add(title);input.Add(Line(label,shot.Width-210,10));}
+         draft=draft.ForFrame();
+         var locked=draft.Evaluate(input,screen,run.Clone(),profile);
+         run=locked.State;
+         Check(run.Mine==ids[3]&&run.Team.SequenceEqual(ids.Take(3))&&
+            locked.Display(false,true).Single().Title=="YOU · Crystal Maiden",
+            h+"p locked lineup stays visible with '"+label+"' · "+locked.Summary);
+      }
+      var board=draft.ForFrame().Evaluate(new List<Readout>{title,hint},screen,run.Clone(),profile);
+      Check(board.Facts.Screen=="Upgrades"&&board.Marks.Count==0,"Opening the dashboard clears the lineup");
       log(h+"p · four picks · "+string.Join(", ",viewed.State.Lineup.Select(DB.Name))+" · viewing Lina · selected Mars");
    }
  }

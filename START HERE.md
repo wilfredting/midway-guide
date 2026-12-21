@@ -1,6 +1,6 @@
-# Midway Guide 4.6.1
+# Midway Guide 4.6.2
 
-Open **Midway Guide 4.6.1.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.6.2.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -32,7 +32,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 In Stage 3, a rare or legendary standalone upgrade graded A or S for a learned primary attack skill can be worth spare gold without a matching souvenir. This exception protects the life reserve and the estimated cost of a missing Eul’s. Check for a free socket outside Crystalys and Daedalus. A star on an ingredient does not guarantee the complete item is a good deal.
 
-When a vendor offers rare or legendary souvenir upgrades, the guide compares them with the individual souvenirs on offer.
+When a vendor offers rare or legendary souvenir upgrades, the guide compares them with the individual souvenirs on offer. If Gorgon's Gem is your only souvenir on a spellcasting build, the guide gives the Legendary Souvenir Augment extra weight. Its +15% mana leech helps refill your damage barrier as your spells deal damage. With more than one souvenir, the upgrade target is random.
 
 **When to save** — A legendary roll can still earn a C. Attack Snapfire should generally skip the 1,200 extra gold for two Scatterblast levels. Dragon Shells can make the same roll valuable on a spell build. The guide checks the final price after any discount. To allow for small shop-wide price changes, it treats an increase above 5% or 100 gold, whichever is lower, as a surcharge. A weak premium can rule out the entire recipe while leaving its clean parts available.
 
@@ -191,7 +191,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.6.1.exe** after the tests pass. The release report in `Guide data/4.6.1-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.6.2.exe** after the tests pass. The release report in `Guide data/4.6.2-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

@@ -57,7 +57,38 @@ public static partial class Program {
     Check(new PanelRecipe("item_boots",parts,run.Hero).Steps.Count==0,"Base items have no crafting steps");
     log("Side panel · multi-step recipes, both branches, owned parts and refresh at 720p, 1080p and 1440p");
  }
+ static void CheckGemReward(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_crystal_maiden",Stage=9,Spent=15,Ranks=new[]{4,4,4,3,0,0,0},
+       Owned={"item_aether_lens","item_octarine_core"}};
+    var coach=new Coach(run);
+    Check(coach.SouvenirUpgrade(true)==null,"No souvenir to upgrade");
+    run.AddRelic("gorgons_gem");
+    var lines=new List<Readout>{Line("Crumpy",550,410),Line("Choose your reward!",550,455),
+       Line("Frosty Locket",972,540),Line("Razzil's Midas Tonic",1395,540),Line("Legendary Souvenir Augment",1816,540),
+       Line("Lose 6 Intelligence.",972,941),Line("Lose 6% base attack damage.",1395,941),Line("Mana: -30",1816,941)};
+    using(var image=new Bitmap(2560,1440)){
+       var screen=new Plane(image);
+       var eye=new Vision();eye.Arm(run.Hero);
+       foreach(string caption in new[]{"","Frosty Locket","Legendary Souvenir Augment"}){
+          var input=new List<Readout>(lines);
+          if(caption!="")input.Insert(0,Line(caption,caption=="Frosty Locket"?972:1816,355));
+          var read=eye.Evaluate(input,screen,run.Clone(),new Profile());
+          var mark=read.Primary;
+          Check(mark!=null&&mark.ItemId=="legendary_souvenir_augment"&&mark.Box.Contains(1916,478)&&
+             mark.Why.Contains("Gorgon's Gem")&&mark.Why.Contains("mana leech")&&mark.Why.Contains("−30 Max mana"),
+             "Crumpy · target the Gem on the third card, caption '"+caption+"' · "+read.Summary);
+       }
+    }
+    Check(!coach.SouvenirUpgrade(false).Why.Contains("+15%"),"Rare rolls cannot promise legendary mana leech");
+    var attack=run.Clone();
+    attack.Owned=new List<string>{"item_greater_crit","item_desolator","item_monkey_king_bar"};
+    Check(new Coach(attack).SouvenirUpgrade(true).Why=="Upgrade Gorgon's Gem","Keep normal scoring on attack builds");
+    run.AddRelic("arctic_coat");
+    Check(coach.SouvenirUpgrade(true).Why.Contains("Random"),"A second souvenir makes the target uncertain");
+    log("Crumpy · Crystal Maiden's lone Gorgon's Gem, card penalties and repeated captions");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckGemReward(log);
     CheckPanelItems(log);
     CheckLinaPriority(log);
     CheckShardGrades(log);

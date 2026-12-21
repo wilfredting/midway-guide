@@ -233,6 +233,12 @@ public class Coach {
       }
     }
     string why=R.Relics.Count==1?"Upgrade "+DB.Name(R.Relics.First()):"Random upgrade across "+R.Relics.Count+" souvenirs";
+    // The Gem has one augment. On a spell build its mana leech also
+    // refills the damage barrier. Only credit that synergy for a sure target.
+    if(legendary&&R.Relics.Count==1&&R.Relics.Contains("gorgons_gem")&&new BuildPlan(R).Casting){
+       bonus+=.11;
+       why=DB.Name("gorgons_gem")+" · +15% mana leech";
+    }
     return new Pick(legendary?"legendary_souvenir_augment":"rare_souvenir_augment",(legendary?.62:.50)+bonus/R.Relics.Count,why);
  }
  // Invoked spells have no separate rank pips. Require each contributing
