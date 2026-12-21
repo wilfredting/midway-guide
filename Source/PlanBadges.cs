@@ -59,6 +59,8 @@ internal static class PlanBadges {
     };
     if(read.SocketHover!=null)foreach(var row in read.SocketHover.GradeRows())gradeCard(row);
     if(shop==null)return notes;
+    foreach(var hint in shop.Antiques)
+       marks.Add(new Mark(hint.Box,""){Badge=true,Antique=true,ItemId=hint.Id});
     if(read.SocketNote!=null)notes.Add(read.SocketNote);
     var rows=shop.Cards.SelectMany(card=>card.GradeRows()).ToArray();
     var penalties=rows.Where(c=>c.Rarity=="eldritch").ToArray();

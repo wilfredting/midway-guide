@@ -23,6 +23,8 @@ public partial class Vision {
     internal List<Shelf> Recipes=new List<Shelf>(),Singles=new List<Shelf>(),Specials=new List<Shelf>();
     // Visible artwork whose column price is covered. Never purchase evidence.
     internal readonly List<Shelf> InspectOnly=new List<Shelf>();
+    // Visual hints only. A hidden upgrade is neither an offer nor owned gear.
+    internal readonly List<Found> Antiques=new List<Found>();
     internal readonly List<AugmentCard> Cards=new List<AugmentCard>();
     internal ItemPopup Popup;
     internal Shelf Augment,Life;

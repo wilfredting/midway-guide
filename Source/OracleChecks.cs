@@ -5,6 +5,13 @@ using System.Collections.Generic;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckAntiqueHint(Reading result,int h){
+    var marks=result.Display(false,true);
+    var hint=marks.Single(m=>m.Antique);
+    Check(hint.Badge&&hint.ItemId=="item_dc_khanda"&&hint.Box.Left>=1200*h/1440&&hint.Box.Right<=1255*h/1440&&
+       hint.Box.Top<282*h/1440&&hint.Box.Bottom>282*h/1440&&result.Display(true,true).Count==0,
+       h+"p · show Khanda right of the hidden Crystalys upgrade and leave the revealed armor alone");
+ }
  static void CheckShopSouvenirs(Reading result,int h,bool sold){
     var shown=result.Display(false,true);
     Check(shown.Single(m=>!m.Badge).HideFocus&&result.Display(true,true).Count==0,
@@ -53,6 +60,7 @@ public static partial class Program {
         if(i==5||i==6)Check(mark.Why.Contains("Spell Prism"),at+"Orb serves the active recipe");
         if(i==11)Check(mark.Why.Contains("Rare"),at+"beneficial augment on Vambrace");
         if(i==13)Check(mark.Why.Contains("Vambrace"),at+"complete the equipped component");
+        if(pass==1&&i==6)CheckAntiqueHint(result,shot.Height);
         if(pass==1&&(i==8||i==9))CheckShopSouvenirs(result,shot.Height,i==9);
       }
       if(i==9){

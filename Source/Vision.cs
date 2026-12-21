@@ -10,7 +10,7 @@ public class Mark {
  internal RunPlan Panel;
  internal RecipePreview Parts;
  internal RecipeDiagram Diagram;
- internal bool Badge,HideSide,HideFocus;
+ internal bool Badge,HideSide,HideFocus,Antique;
  internal Mark Alternative;
  internal int? RollQuote;
  internal string Grade;
@@ -412,7 +412,10 @@ public partial class Vision {
    if(!socket&&!ObserveOnly){
       a.SocketHover=ReadSocketHover(lines,w,h,z);
       if(identified&&ShopCursor.HasValue&&!eventCard&&a.SocketHover==null)a.HoverGear=InventoryHover(bag,ShopCursor.Value);
-      if(scan!=null)a.Popup=scan.Popup;
+      if(scan!=null){
+         a.Popup=scan.Popup;
+         ReadAntiques(screen,scan,r.Hero,z);
+      }
       else if(a.HoverGear!=null||a.ShoppingBreak)
          a.Popup=ItemPopup.Find(screen,lines,EquipmentNames(EquipmentArt()),z);
       if(a.HoverGear!=null&&a.HoverGear.Id==null){

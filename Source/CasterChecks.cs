@@ -67,7 +67,9 @@ public static partial class Program {
                 g.FillRectangle(Brushes.DarkSlateGray,1115,y+3,805,bottom-y-6);
                 g.DrawImage(Art.Icons[id],1131,y+14,88,64);
                 if(id=="item_force_staff")g.FillRectangle(Brushes.Black,1158,y+47,61,31);
-                lines.Add(new Readout(DB.Name(id),new Rectangle(1233,y+36,200,20)));
+                lines.Add(id=="item_dc_quickening_charm"?
+                   new Readout("UICKENING CHARM",new Rectangle(1256,y+29,250,20)):
+                   new Readout(DB.Name(id),new Rectangle(1233,y+36,200,20)));
              }
           }
           eye=eye.ForFrame();eye.ShopCursor=cursor;
@@ -94,6 +96,7 @@ public static partial class Program {
           Check(marks.Count(m=>m.Badge&&m.Gold&&m.ItemId=="item_force_staff"&&m.Box.Contains(1516,1285))==1,
              "Keep one star on Force Staff across item hovers and mouse-out");
        }
+       read("item_dc_quickening_charm",new Point(1516,1350));
        Check(!read("item_ultimate_scepter",new Point(1536,1285)).Any(m=>m.Badge&&m.ItemId=="item_force_staff"),
           "A replaced inventory item loses its star immediately");
        log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent star and mouse-out");

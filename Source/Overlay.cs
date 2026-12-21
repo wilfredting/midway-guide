@@ -46,6 +46,14 @@ public static partial class Ink {
       }
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
+         if(m.Antique){
+            Bitmap icon;
+            if(Art.Icons.TryGetValue(m.ItemId,out icon)){
+               Box(g,badge.X-1,badge.Y-1,badge.Width+2,badge.Height+2,Bg,2*s,C("A68ACD"),s);
+               g.DrawImage(icon,badge);
+            }
+            continue;
+         }
          if(m.Souvenir!=null){
             DrawSouvenir(g,m,badge,used,view,s);
             if(!m.Gold)continue;

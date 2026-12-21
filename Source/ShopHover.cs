@@ -42,6 +42,17 @@ public partial class Vision {
           if(patterns.Length==0)continue;
           var icon=image.Search(patterns,new Rectangle(left+z(8),y+z(6),z(78),z(58)),
              z(66),z(48),Math.Max(1,z(1)),false,exact?.84:.88).FirstOrDefault();
+          // When OCR drops the first glyph (QUICKENING → UICKENING),
+          // its text box moves right too. Recover the edge from the art.
+          if(icon==null&&!exact&&left>=z(22)&&names.Keys.Any(k=>k.Length==key.Length+1&&k.EndsWith(key,StringComparison.Ordinal))){
+             icon=image.Search(patterns,new Rectangle(left-z(8),y+z(6),z(94),z(58)),
+                z(66),z(48),Math.Max(1,z(1)),false,.88).FirstOrDefault();
+             if(icon!=null){
+                left=icon.Box.Left-z(14);
+                start=left+z(9);
+                if(left<0||left+width>image.W||image.Mean(start,y,span,1)>=4||image.Mean(start,y+z(5),span,1)<=14)continue;
+             }
+          }
           // Only extend the box across the socket column when the same
           // black border and filled header continue above that column.
           int wide=z(608),extra=left+width+z(9),length=wide-width-z(18);

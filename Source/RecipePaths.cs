@@ -27,6 +27,7 @@ internal static class RecipePaths {
     .Where(k=>k!=p.Key).Select(k=>new {part=k,goal=p.Key})).ToLookup(t=>t.part,t=>t.goal);
  // The two installed lists contain finished items. Expand down to the
  // leaves, never up through unrelated recipes sharing one ingredient.
+ static readonly Dictionary<string,HashSet<string>> antiques=new Dictionary<string,HashSet<string>>();
  static readonly Dictionary<string,HashSet<string>> personal=LoadPools();
  static Dictionary<string,HashSet<string>> LoadPools(){
     var byHero=new Dictionary<string,HashSet<string>>();
@@ -39,7 +40,9 @@ internal static class RecipePaths {
              var row=line.Split('\t');
              if(!byHero.ContainsKey(row[0]))byHero.Add(row[0],new HashSet<string>());
              if(name=="regular.tsv")starters.Add(row[0],"item_"+row[2]);
-             foreach(string item in row[1].Split(' '))byHero[row[0]].Add("item_"+item);
+             var items=row[1].Split(' ').Select(item=>"item_"+item);
+             if(name=="antiques.tsv")antiques.Add(row[0],new HashSet<string>(items));
+             byHero[row[0]].UnionWith(items);
           }
        }
     }
@@ -77,6 +80,10 @@ internal static class RecipePaths {
  }
  internal static IEnumerable<string> Parents(string id,string hero=null){
     return parents[id].Where(k=>Craftable(k,hero));
+ }
+ internal static IEnumerable<string> AntiqueUpgrades(string id,string hero){
+    HashSet<string> pool;
+    return hero!=null&&antiques.TryGetValue(hero,out pool)?Parents(id,hero).Where(pool.Contains):Enumerable.Empty<string>();
  }
  internal static IEnumerable<string[]> Choices(string id){
     return routes.ContainsKey(id)?routes[id]:Enumerable.Empty<string[]>();

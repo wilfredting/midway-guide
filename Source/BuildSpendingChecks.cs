@@ -53,6 +53,10 @@ public static partial class Program {
  }
  static void CheckBuildSpending(Action<string> log){
     CheckCasterBoots(log);
+    Check(RecipePaths.AntiqueUpgrades("item_mage_slayer","npc_dota_hero_void_spirit").Single()=="item_dc_princes_knife"&&
+       !RecipePaths.AntiqueUpgrades("item_mage_slayer","npc_dota_hero_oracle").Any()&&
+       !RecipePaths.AntiqueUpgrades("item_maelstrom","npc_dota_hero_void_spirit").Any(),
+       "Only show a direct antique upgrade available to this hero");
     var rolls=new[]{"All stats: -2","Strength: -3","Spell Amp: -1%","Lose 3% Move Speed","Max Health: -10%",
        "Shop items cost 7% more Gold.","Attack Speed: -5%","Agility: -3","Intellect: -6","Damage: -5","Mana: -30"};
     var points=new[]{1.86,1.26,1.12,1.08,.93,.86,.82,.49,.43,.38,.19};
