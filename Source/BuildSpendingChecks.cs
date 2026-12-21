@@ -16,7 +16,36 @@ public static partial class Program {
     new Vision(true).Grid(read,shop,1440,new Coach(r),new List<Found>(),n=>n);
     return read.Primary;
  }
+ static void CheckCasterBoots(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_kunkka",Stage=2,Lives=2,Gold=642,Spent=3,
+       Ranks=new[]{1,2,0,0,0,0,0},Owned={"item_boots","item_chainmail"}};
+    run.AddRelic("curiosity");
+    var plan=new Coach(run).Forecast();
+    Check(plan.Direction==BuildPlan.Cast&&plan.Loadout.Boots=="item_berserkers_sabatons",
+       "Grand Magus Staff Kunkka plans Sabatons of Mordiggian");
+    var phase=Quote("item_phase_boots",450);
+    phase.Parts.Add(Quote("item_blades_of_attack",450));
+    var skadi=Quote("item_skadi",5590);
+    skadi.Parts.Add(Quote("item_orb_of_frost",550,"TIDEBRINGER","CLEAVE RANGE: +125","COMMON"));
+    var shop=new Vision.ShopScan{Recipes={phase,skadi}};
+    var pick=Decide(run,shop);
+    Check(pick.ItemId==phase.Id&&pick.PurchasePrice==450&&pick.BuildId==plan.Loadout.Boots,
+       "Finish Phase Boots for the planned Sabatons · "+pick.Title+" / "+pick.Why);
+    run.Gold=449;
+    Check(Decide(run,shop).PurchasePrice==0,"Do not recommend unaffordable Phase Boots");
+    var snapfire=new Run{Hero="npc_dota_hero_snapfire",Stage=2,Lives=2,Gold=642,Owned={"item_boots","item_chainmail"}};
+    snapfire.AddRelic("dragon_shells");
+    Check(new Coach(snapfire).Forecast().Loadout.Boots=="item_dc_force_boots"&&Decide(snapfire,shop).PurchasePrice==0,
+       "Preserve Boots of Speed when Force Boots are planned");
+    run.Gold=642;
+    run.Owned.Remove("item_chainmail");
+    shop.Recipes.Clear();
+    shop.Singles.Add(phase.Parts[0]);
+    Check(Decide(run,shop).PurchasePrice==0,"A boots goal does not authorize loose attack items");
+    log("Caster boots · Kunkka's Sabatons, Snapfire's Force Boots, affordability and loose Blades of Attack");
+ }
  static void CheckBuildSpending(Action<string> log){
+    CheckCasterBoots(log);
     var rolls=new[]{"All stats: -2","Strength: -3","Spell Amp: -1%","Lose 3% Move Speed","Max Health: -10%",
        "Shop items cost 7% more Gold.","Attack Speed: -5%","Agility: -3","Intellect: -6","Damage: -5","Mana: -30"};
     var points=new[]{1.86,1.26,1.12,1.08,.93,.86,.82,.49,.43,.38,.19};

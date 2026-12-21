@@ -1,6 +1,6 @@
-# Midway Guide 4.4.0
+# Midway Guide 4.4.1
 
-Open **Midway Guide 4.4.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.4.1.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -16,7 +16,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Read the shop** — Green marks the next action. Gold stars identify three core goals in Stages 1 and 2. The Eul’s to Wind Waker path gains a fourth star at Stage 3-1. Earlier, a shared component can still qualify through another active recipe. Every missing part of those recipes inherits its star. Blue outlines identify the other goals and up to two alternatives. The first six icons show the intended equipment and the last two are alternatives. A star alone never means pin. For Napalm Array on Gyrocopter, a 300-gold gap on an ordinary Daedalus is a reason to save.
 
-**Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
+**Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. When Kunkka is building Sabatons of Mordiggian, the guide can recommend finishing Phase Boots even on a spellcasting build. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
 
 **Inspect components** — Hover over a shop, inventory or backpack item to see its upgrades. The guide places recipes above Dota’s tooltip when space allows. Items with no further upgrades for your hero skip the chart. Read each row from left to right. Shading groups the ingredients that make an intermediate item. A scroll shows the approximate recipe fee. A mint underline marks the hovered item and blue outlines mark planned routes. Gold stars stay on recognized core items and components when you move the pointer away.
 
@@ -189,7 +189,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.4.0.exe** after the tests pass. The release report in `Guide data/4.4.0-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.4.1.exe** after the tests pass. The release report in `Guide data/4.4.1-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

@@ -206,7 +206,11 @@ internal sealed class Requirements {
     }
     foreach(var entry in Missing){
        string id=entry.Key,goal=entry.Value[0];
-       if(r.AvoidDuplicate(id)||build.Excludes(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage))continue;
+       // A caster may need Phase Boots for Sabatons. Keep the chosen
+       // boots path eligible without promoting loose attack components.
+       bool plannedBoots=goal==plan.Boots&&EndgamePlan.IsFootwear(id);
+       if(build.Excludes(id)&&!plannedBoots)continue;
+       if(r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage))continue;
        bool core=plan.CoreItems.Contains(goal);
        bool alternative=plan.Alternates.Contains(goal);
        Pick p;
