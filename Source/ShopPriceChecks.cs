@@ -46,6 +46,16 @@ public static partial class Program {
        var current=new Readout("5?0",new Rectangle(63,120,32,15));
        Check(Vision.ShopPrice(screen,new[]{old,current},400)<0,"Unreadable adjustment cannot fall back to a crossed-out price");
      }
+     using(var row=new Bitmap(z(360),z(80)))
+     using(var g=Graphics.FromImage(row))
+     using(var ink=new SolidBrush(Color.FromArgb(2,46,6))){
+        Func<int,int> scale=n=>(int)Math.Round(n*height/1080.0);
+        Func<bool> owned=()=>new Plane(row).OwnedComponent(z(180),z(40),scale);
+        g.FillRectangle(ink,z(112),z(45),z(65),z(12));
+        Check(!owned(),"A green caption without the check mark cannot establish ownership");
+        g.FillRectangle(ink,z(318),z(36),z(16),z(6));
+        Check(owned(),"Recover a dimmed component with both green ownership markers");
+     }
    }
    log("Prices · split thousands, crossed-out prices, missing digits and red affordability at 720p, 1080p and 1440p");
  }

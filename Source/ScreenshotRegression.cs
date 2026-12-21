@@ -137,9 +137,15 @@ public static partial class Program {
        screen=new Plane(frame);
        eye.Evaluate(lines,screen,hero,profile);
        var shop=eye.Evaluate(lines,screen,hero,profile);
+       var standalone=shop.Shop.Cards.Single(c=>c.Standalone);
+       var grades=shop.Display(false,true).Where(m=>m.Grade!=null&&m.Box.Left>standalone.Box.Left-80&&
+          m.Box.Top>=standalone.Box.Top&&m.Box.Top<standalone.Box.Bottom+45).OrderBy(m=>m.Box.Top).ToArray();
        Check(shop.State.Ranks[3]==4&&shop.Primary!=null&&shop.Primary.PurchaseName=="Laguna Blade"&&
-          shop.Primary.PurchasePrice==1600&&shop.Primary.Why.Contains("Intelligence")&&shop.Display(false,true).Any(m=>m.Grade=="A"&&m.Gold),
-          "Five-slot Lina · rank four Laguna Blade, standalone Rare and 1,600 gold · "+shop.Summary);
+          shop.Primary.PurchasePrice==1600&&shop.Primary.Why.Contains("Intelligence")&&
+          grades.Length==2&&grades[0].Grade=="S"&&grades[0].Gold&&grades[1].Grade=="≈0"&&!grades[1].Gold&&
+          Vision.Grade(new Coach(shop.State),standalone)=="S",
+          "Five-slot Lina · S benefit keeps its grade with an Intelligence penalty · "+shop.Summary+
+          " · "+string.Join(", ",grades.Select(m=>m.Grade)));
        var other=new Vision.AugmentCard{Rarity="rare",Lines=new List<Readout>{
           Line("Laguna Blade",1731,220),Line("Cast range: +200",1731,252)}};
        Check(!Vision.IsAugmentTarget(other,shop.Backstage),"A different effect for the same skill gets no target star");

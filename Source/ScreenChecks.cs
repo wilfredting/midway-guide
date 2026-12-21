@@ -59,9 +59,10 @@ public static partial class Program {
        using(var g=Graphics.FromImage(overlay))Ink.DrawMarks(g,marks,overlay.Size,0,0);
        int cx=875;
        {
-         Check(overlay.GetPixel(cx-32,210).ToArgb()==Ink.Gold.ToArgb()&&
-           overlay.GetPixel(cx+32,210).ToArgb()==Ink.Gold.ToArgb()&&overlay.GetPixel(cx,210).A==0,
-           "Gold square centered around each pushpin at 1440p");
+         Check(overlay.GetPixel(cx-20,210).ToArgb()==Ink.Gold.ToArgb()&&
+           overlay.GetPixel(cx+20,210).ToArgb()==Ink.Gold.ToArgb()&&overlay.GetPixel(cx,210).A==0&&
+           Enumerable.Range(161,24).All(y=>overlay.GetPixel(cx,y).A==0),
+           "Gold square frames the pushpin and leaves the recipe title clear at 1440p");
        }
      }
      gold.Text="0";marks=read();
@@ -178,9 +179,12 @@ public static partial class Program {
    Check(cases.Select(Drawback.Parse).All(c=>c!=null&&c.Cost(run)>0),"All 11 tradeoffs parse");
    Check(Drawback.Parse("Eldritch Grasp")==null&&Drawback.Parse("Damage: +25%")==null,"Ignore spell name and positive modifiers");
    var slots=new Dictionary<string,Readout>{{"a",Line("A",900,550)},{"b",Line("B",1340,550)}};
-   var penalty=Drawback.Rank(new[]{new Pick("a",.54,"a"),new Pick("b",.52,"b")},slots,
+   var penalty=Drawback.Rank(new[]{new Pick("a",.525,"a"),new Pick("b",.52,"b")},slots,
      new List<Readout>{Line("Lose 5% Attack Speed",900,957)},run,n=>n*4/3,true);
-   Check(penalty.First().Id=="b","A visible penalty changes the winner");
+   Check(penalty.First().Id=="b"&&Math.Abs(penalty.Last().Score-.5168)<1e-9,"Apply one attack speed estimate to a close choice");
+   var unknown=Drawback.Rank(new[]{new Pick("a",.54,"a")},slots,
+     new List<Readout>{Line("ELDRITCH",900,957)},run,n=>n*4/3,true).Single();
+   Check(Math.Abs(unknown.Score-.5315)<1e-9,"Only the full-item average is available without the stat");
    var katana=Vision.SpecialIcon(2089,473,n=>(int)Math.Round(n*4.0/3),true);
    Check(Math.Abs(katana.Left+katana.Width/2-1964)<=1&&Math.Abs(katana.Top+katana.Height/2-473)<=1,"Limited-offer icon center");
    log("11 Eldritch drawbacks, offer re-ranking, insufficient/unknown gold and side-column centering");

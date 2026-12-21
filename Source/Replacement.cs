@@ -48,8 +48,7 @@ public partial class Vision {
     var best=routes.Where(p=>!p.Side&&stock.ContainsKey(p.Id)&&stock[p.Id].Goal==p.Id&&p.Parts==0&&
        p.Value>=.63&&p.Cost>0&&(full||p.Cost>r.Gold)&&p.Cost-r.Gold<=DB.Cost(old.Id)&&
        (p.Release==null||p.Release=="No equipment slot or swap"||p.Release.StartsWith("Last shop"))&&
-       (r.FinalShop||FinalBoss.IsEscape(p.Id))&&
-       !scan.Recipes.Any(t=>t.Id==p.Id&&t.Parts.Any(part=>part.Details.Any(l=>Drawback.Parse(l.Text)!=null))))
+       (r.FinalShop||FinalBoss.IsEscape(p.Id))&&!p.PureLoss)
        .OrderByDescending(p=>p.Value).FirstOrDefault();
     if(best==null)return null;
     string label=DB.Name(old.Id),goal=DB.Name(best.Id);

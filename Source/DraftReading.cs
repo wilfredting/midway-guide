@@ -54,12 +54,12 @@ public partial class Vision {
    a.Marks.Add(new Mark(Rectangle.Empty,title,detail){Tint=run.Mine!=null?Ink.Mint:Ink.C("A8CCFF")});
    return true;
  }
- void SyncDraft(Run r,List<Readout> lines,List<Found> cards,string self,Plane screen){
+ void SyncDraft(Run r,List<Readout> lines,List<Found> cards,string self,Plane screen,string viewedPick=null){
    var strip=DraftRoster(screen);
    if(self==null&&Local!=null&&Local.Hero!=null&&strip.Contains(Local.Hero)){
       self=Local.Hero;DataUsed="Hero";
    }
-   var view=PlayerView(screen,lines,strip);
+   var view=viewedPick??PlayerView(screen,lines,strip);
    if(self!=null)r.Team.RemoveAll(h=>h==self);
    if(r.ManualTeam){r.Mine=self;r.Viewing=view;return;}
    // A completed draft can have four confirmed cards before a local

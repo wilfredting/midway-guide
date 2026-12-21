@@ -77,9 +77,17 @@ public partial class Vision {
  internal static bool HasPlayerView(Plane screen,List<Readout> lines){
    return lines.Any(l=>l.X>screen.W-screen.H*.24&&l.Y<screen.H*.14&&DB.Key(l.Text)=="playerview");
  }
- internal static bool HasDirectedCamera(Plane screen,List<Readout> lines){
-   // The camera icon can merge with the first two letters on a scaled replay.
-   return lines.Any(l=>l.X>screen.W-screen.H*.24&&l.Y<screen.H*.14&&DB.Key(l.Text).EndsWith("rectedcamera"));
+ internal static bool CameraLabel(string key){
+   return key=="playerview"||key=="playerperspective"||key=="freecamera"||key=="herochase"||
+      key=="simplecamera"||key=="directed"||key.EndsWith("rectedcamera");
+ }
+ internal static bool SpectatorControl(Plane screen,Readout l){
+   int w=screen.W,h=screen.H;
+   if(l.X>w-h*.26&&l.Y<h*.25){
+      string key=DB.Key(l.Text);
+      return l.Y<h*.14&&CameraLabel(key)||key=="nexthighlight";
+   }
+   return Math.Abs(l.X-w/2)<h*.18&&l.Y>h*.24&&l.Y<h*.60&&DB.Key(l.Text)=="playbackpaused";
  }
  internal static string PlayerView(Plane screen,List<Readout> lines,List<string> strip){
    int h=screen.H,w=screen.W;

@@ -27,7 +27,7 @@ try {
     $archive=[IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$portable,$exe) | Out-Null
-        foreach($name in @('LICENSE','THIRD-PARTY-NOTICES.md','START HERE.md','VISION.md','DESIGN.md','GLOSSARY.md','docs/adr/0001-keep-live-guidance-external.md','Guide data/Recipe audit.csv')){
+        foreach($name in @('LICENSE','THIRD-PARTY-NOTICES.md','START HERE.md','VISION.md','DESIGN.md','GLOSSARY.md','docs/adr/0001-keep-live-guidance-external.md','docs/video-review.md','Guide data/Recipe audit.csv')){
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,(Join-Path $root $name),$name) | Out-Null
         }
     }finally{$archive.Dispose()}

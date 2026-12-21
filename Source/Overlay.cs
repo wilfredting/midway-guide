@@ -47,11 +47,15 @@ public static partial class Ink {
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
          if(m.Grade!=null){
-            Color tint=m.Grade=="S"?Gold:m.Grade=="A"?Mint:m.Grade=="B"?C("81C8FF"):m.Grade=="D"?Red:Dim;
+            Color tint=m.Grade=="S"?Gold:m.Grade=="A"?Mint:m.Grade=="B"?C("81C8FF"):
+               m.Grade=="D"||m.Grade=="SEVERE"?Red:m.Grade=="HIGH"?C("FFAB6B"):
+               m.Grade=="MED"?Gold:m.Grade=="LOW"?Paper:Dim;
             Box(g,badge.X,badge.Y,badge.Width,badge.Height,Bg,5*s,tint,1.25f*s);
             float star=m.Gold?badge.Height:0;
             if(m.Gold)Text(g,"★",badge.X+2*s,badge.Y-s,star,star,.78f*star,Gold,true,1,"Segoe UI Symbol");
-            Text(g,m.Grade,badge.X+star,badge.Y,badge.Width-star,badge.Height,badge.Height*(m.Grade.Length>=3?.50f:m.Grade.Length>1?.61f:.70f),tint,true,1);
+            float size=badge.Height*(m.Grade.Length>=3?.55f:m.Grade.Length>1?.61f:.70f);
+            if(m.Grade.Length>=3)size=Math.Min(size,badge.Width/(m.Grade.Length*.72f+1));
+            Text(g,m.Grade,badge.X+star,badge.Y,badge.Width-star,badge.Height,size,tint,true,1);
             continue;
          }
          if(m.Gold){
@@ -64,6 +68,7 @@ public static partial class Ink {
       Color color=m.Tint.IsEmpty?(m.Gold?Gold:Mint):m.Tint;
       var b=m.Box;float cx=b.IsEmpty?view.Width/2:b.X+b.Width/2+dx,cy=b.IsEmpty?view.Height*.21f:b.Y+b.Height/2+dy;
       float side=m.Quiet?b.Height+4*s:Math.Max(48*s,Math.Min(90*s,Math.Max(b.Height+8*s,b.Width+6*s)));
+      if(m.ShopPin)side=Math.Max(b.Height,b.Width)+3*s;
       if((m.Title.StartsWith("BUY · ")||m.Title.StartsWith("CHECK · "))&&cy>view.Height*.16f&&
           cy<view.Height*.22f&&cx<view.Width*.74f)side=Math.Min(side,72*s);
       if(m.Title.StartsWith("SLOT NOW · "))side=Math.Max(b.Width,b.Height)+2*s;
@@ -100,6 +105,7 @@ public static partial class Ink {
          if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))
             left=Math.Max(6*s,view.Width/2-gap-wide);
       }else{
+         if(m.ShopPin)top=cy-44*s-ht;
          if(m.Gear){top=view.Height*.737f;left=view.Width/2+24*s;}
          if(top<5)top=cy+side/2+8*s;
          if(used.Any(r=>r.IntersectsWith(new RectangleF(left,top,wide,ht))))top=Math.Max(5,top-ht-18*s);
@@ -268,9 +274,9 @@ public partial class Desk:Form {
          if(captureFrame)clean=(Bitmap)capture.Clone();
          var pointer=System.Windows.Forms.Cursor.Position;
          reader.ShopCursor=new Point(pointer.X-rect.Left,pointer.Y-rect.Top);
-         reader.LiveData=sample=ReplayTest?null:GameSample.Parse(gameData.Latest());
+         reader.LiveData=sample=ReplayTest?null:GameSample.Parse(gameData.Latest(),out reader.SpectatorData);
          var read=reader.Read(capture,snapshot,local);
-         reader.LiveData=null;
+         reader.LiveData=null;reader.SpectatorData=false;
          return read;
        }
      });

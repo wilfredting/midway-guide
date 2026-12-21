@@ -23,7 +23,7 @@ public static partial class Program {
        var connected=new Vision{LiveData=new GameSample{Hero=mars}};
        connected.LiveData.Picks.AddRange(new[]{team[0],mars,team[1]});
        // Test the original replay and a live draft separately, as in CheckFullDraft.
-       var liveLines=lines.Where(l=>!DB.Key(l.Text).EndsWith("rectedcamera")).ToList();
+       var liveLines=lines.Where(l=>!Vision.SpectatorControl(screen,l)).ToList();
        if(liveLines.Count!=lines.Count){
           var directed=connected.Evaluate(lines,screen,new Run(),profile);
           Check(directed.State.Team.Contains(mars)&&directed.State.Mine==null&&connected.DataUsed==""&&

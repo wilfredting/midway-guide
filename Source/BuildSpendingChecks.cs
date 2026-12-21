@@ -19,24 +19,46 @@ public static partial class Program {
  static void CheckBuildSpending(Action<string> log){
     var rolls=new[]{"All stats: -2","Strength: -3","Spell Amp: -1%","Lose 3% Move Speed","Max Health: -10%",
        "Shop items cost 7% more Gold.","Attack Speed: -5%","Agility: -3","Intellect: -6","Damage: -5","Mana: -30"};
-    var judge=new Coach(new Run{Hero=DB.Sniper});
+    var points=new[]{1.86,1.26,1.12,1.08,.93,.86,.82,.49,.43,.38,.19};
+    var harm=new[]{"SEVERE","HIGH","HIGH","HIGH","MED","MED","LOW","LOW","LOW","LOW","LOW"};
+    Coach judge=null;
     Func<string[],string> penalty=lines=>Vision.Grade(judge,new Vision.AugmentCard{
        Rarity="eldritch",Lines=lines.Select(t=>Line(t,0,0)).ToList()});
-    foreach(var roll in rolls)Check("SABCD".Contains(penalty(new[]{roll})),"Eldritch grade for "+roll);
+    foreach(var hero in DB.Heroes){
+       judge=new Coach(new Run{Hero=hero,Lives=2});
+       var bonus=judge.Augments().First();
+       var options=new[]{bonus};
+       var slots=new Dictionary<string,Readout>{{bonus.Id,Line("Augment",300,400)}};
+       var mixed=Drawback.Rank(options,slots,new List<Readout>{Line(rolls[0],300,501)},judge.R,n=>n,false,options).Single();
+       Check(mixed.Score==bonus.Score&&mixed.Why.Contains("All stats"),hero+" · preserve a paired bonus in the picker");
+       for(int i=0;i<rolls.Length;i++){
+          var loss=Drawback.Parse(rolls[i]);
+          Check(loss!=null&&Math.Abs(100*loss.Cost(judge.R)-points[i])<1e-9&&penalty(new[]{rolls[i]})==harm[i]&&
+             loss.Points(judge.R,true)==.01&&loss.Harm(judge.R,true)=="≈0",hero+" · full and paired "+rolls[i]);
+       }
+    }
+    judge=new Coach(new Run{Hero=DB.Sniper});
+    var health=Drawback.Parse("LOSE 70/0 MAX HEALTH.");
+    Check(health!=null&&health.Stat=="Max health"&&health.Amount==7&&health.Percent&&
+       Drawback.Parse("LOSE MAX HEALTH.")==null,"Read the door prize's 7% health cost without guessing missing amounts");
     Check(penalty(new[]{"ELDRITCH"})=="?"&&penalty(rolls)=="?"&&penalty(new[]{"Damage: -5","Damage: -9"})=="?",
        "Unreadable or conflicting penalties stay unranked");
-    Check(penalty(new[]{"All stats: -1"})=="A"&&penalty(new[]{"All stats: -2"})=="B"&&
-       penalty(new[]{"All stats: -3"})=="C"&&penalty(new[]{"All stats: -6"})=="D",
-       "Larger losses get worse grades");
-    var caster=new Run{Hero="npc_dota_hero_lina",Stage=10,Lives=2};
+    Check(penalty(new[]{"All stats: -1"})=="SEVERE"&&Drawback.Parse("All stats: -1").Cost(judge.R)==
+       Drawback.Parse("All stats: -6").Cost(judge.R),"One estimate per item regardless of the printed magnitude");
+    var caster=new Run{Hero="npc_dota_hero_lina",Stage=10,Lives=0};
     caster.AddRelic("splintered_bolt");
-    string attack=penalty(new[]{"Damage: -10"});
+    Check(Math.Abs(health.Cost(caster)-.0093)<1e-9&&Drawback.Parse("Item cost: +3%").Cost(judge.R)==
+       Drawback.Parse("Item cost: +7%").Cost(caster),"No stage or last-life multiplier");
     judge=new Coach(caster);
-    Check(penalty(new[]{"Damage: -5"})=="A"&&penalty(new[]{"Damage: -10"})=="A"&&attack=="B",
-       "Lina's spellcasting build tolerates attack damage loss better than Sniper");
     caster.AddRelic("berserkers_blood");
-    Check(penalty(new[]{"Mana: -30"})=="S","A zero-cost mana penalty earns S");
-    log("Eldritch · 11 penalty types, build and amount sensitivity, S through D and unknown rolls");
+    Check(penalty(new[]{"Mana: -30"})=="NONE","No mana pool means no loss");
+    log("Eldritch · "+rolls.Length+" video estimates across "+DB.Heroes.Count+" heroes, paired benefits, no mana and unknown rolls");
+    var team=new Run{Hero=DB.Sniper,Stage=8,Lives=1,AllyLives=new[]{1,0,0}};
+    Check(new Coach(team).Forecast().Team.Contains("3 before boss"),"Team reserve for the first two bosses");
+    team.Stage=12;
+    Check(new Coach(team).Forecast().Team.Contains("5 before Encore"),"Keep the team reserve into the second phase");
+    team.AllyLives[2]=-1;
+    Check(!team.NeedsTeamLife&&new Coach(team).Forecast().Team.Contains("unknown"),"Hidden lives cannot establish a shortage");
     var escapeShop=new Vision.ShopScan();
     var column=Quote(FinalBoss.Wind,6800);
     column.Parts.Add(Quote(FinalBoss.Euls,2600));

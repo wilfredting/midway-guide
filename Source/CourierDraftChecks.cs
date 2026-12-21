@@ -4,6 +4,36 @@ using System.Drawing;
 using System.Linq;
 namespace Midway {
 public static partial class Program {
+ static void CheckWatchedDraft(Action<string> log){
+    const string mars="npc_dota_hero_mars";
+    using(var image=new Bitmap(1920,1080)){
+       var screen=new Plane(image);
+       var locked=new List<Readout>{Line("Choose your hero",810,730),Line("MARS LOCKED IN",860,790),Line("100 Cogs",900,280)};
+       var profile=new Profile();
+       foreach(string label in new[]{"Player View","Directed Camera","Free Camera","Player Perspective","Playback Paused","Next Highlight"}){
+          var eye=new Vision();
+          var controls=label=="Playback Paused"?Line(label,860,380):Line(label,1640,label=="Next Highlight"?220:74);
+          var frame=eye.Evaluate(locked.Concat(new[]{controls}).ToList(),screen,new Run(),profile);
+          Check(frame.State.Hero==mars&&frame.State.Mine==null&&frame.State.Viewing==mars&&
+             frame.Unlocked.Count==0&&!profile.ApplyProgress(frame),label+" follows the viewed pick without owning it");
+          eye=eye.ForFrame();
+          var hidden=eye.Evaluate(locked,screen,frame.State.Clone(),profile);
+          Check(hidden.Unlocked.Count==0&&!profile.ApplyProgress(hidden),label+" protects the draft when the camera UI disappears");
+          eye.Evaluate(new List<Readout>{Line("Find Match",900,240)},screen,hidden.State,profile);
+          var local=eye.Evaluate(locked,screen,new Run(),profile);
+          Check(local.State.Mine==mars&&local.Unlocked.Contains(mars),"A new live draft can still unlock a hero");
+       }
+       var viewing=new Vision().Evaluate(locked,screen,new Run{Viewing=mars},profile);
+       Check(viewing.Unlocked.Count==0&&!profile.ApplyProgress(viewing),"An existing player view cannot become a local lock");
+       foreach(var eye in new[]{new Vision(true),new Vision{ObserveOnly=true}}){
+          var view=eye.Evaluate(locked,screen,new Run(),profile);
+          Check(view.Unlocked.Count==0&&!profile.ApplyProgress(view),"Replay and observation leave the profile unchanged");
+       }
+       var conflict=new Vision{LiveData=new GameSample{Hero=DB.Sniper}}.Evaluate(locked,screen,new Run(),profile);
+       Check(!conflict.Unlocked.Contains(mars)&&!profile.Owned.Contains(mars),"Another player's lock conflicts with local identity");
+    }
+    log("Watched drafts · camera changes, hidden controls, local identity and return to live selection");
+ }
  static void CheckCourierTooltip(Action<string> log){
    string[] heroes={"legion_commander","lina","mars","oracle","sniper","windrunner"};
    var ids=heroes.Select(id=>"npc_dota_hero_"+id).ToArray();
@@ -75,6 +105,7 @@ public static partial class Program {
    log("Courier tooltip · corrected clears, 0/31, conflicting counts, replays and separate unlocks");
  }
  static void CheckCourierDraft(Action<string> log){
+   CheckWatchedDraft(log);
    CheckCourierTooltip(log);
    const string hero="npc_dota_hero_spirit_breaker";
    var profile=new Profile{Owned=DB.Heroes.ToList()};

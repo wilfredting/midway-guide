@@ -36,7 +36,7 @@ public class Reading {
  internal Vision.AugmentCard SocketHover;
  internal string SocketNote;
  internal Vision.Shelf HoverSlot;
- internal bool Obscured,ShoppingBreak;
+ internal bool Obscured,ShoppingBreak,DoorPrize;
  internal readonly Dictionary<string,Rectangle> RewardCards=new Dictionary<string,Rectangle>();
  public List<Mark> Display(bool collapsed,bool shortcut,bool cycleKey=false,string inspect=null){
     if(Backstage==null)return Marks;
@@ -72,7 +72,7 @@ public partial class Vision {
  internal static readonly Regex StageCaption=new Regex(@"\b(?:stage|arena|round)\s*([1-3])\s*(?:[-–.]\s*([1-4])|[:\-]?\s*(finale))\b",RegexOptions.IgnoreCase);
  Reader ocr;bool live,known;int wins;string prevVictory="";
  string lastHero="";int seenHero;DateTime lastEvent=DateTime.MinValue;
- bool singlePreview;
+ bool singlePreview,watchedRun,doorPrizeSeen;
  HashSet<string> earlier=new HashSet<string>();
 
 
@@ -80,7 +80,7 @@ public partial class Vision {
  string[] seenRelics;
  // Team edits can restart the scanner without replacing the current build.
  internal Vision Restart(Run run){
-    return new Vision(replay){seenRelics=seenRelics==null?null:seenRelics.Where(run.Relics.Contains).ToArray()};
+    return new Vision(replay){watchedRun=watchedRun,seenRelics=seenRelics==null?null:seenRelics.Where(run.Relics.Contains).ToArray()};
  }
  HashSet<string> priorRelics=new HashSet<string>();
  // Scan on a copy. A frame can be discarded if focus, window bounds or
@@ -91,7 +91,7 @@ public partial class Vision {
    next.priorRelics=new HashSet<string>(priorRelics);
    return next;
  }
- public void Reset(){shiftyItem=null;live=known=false;lastEvent=DateTime.MinValue;ClearHistory();}
+ public void Reset(){shiftyItem=null;live=known=watchedRun=false;lastEvent=DateTime.MinValue;ClearHistory();}
  public void Arm(string hero,bool manual=false){live=known=true;pinned=manual;lastHero=hero;seenHero=2;lastEvent=DateTime.UtcNow;}
  static int Number(string raw,string pattern,int fallback){
    var m=Regex.Match(raw,pattern,RegexOptions.IgnoreCase);int i;
@@ -138,7 +138,14 @@ public partial class Vision {
  public Reading Evaluate(List<Readout> lines,Plane screen,Run state,Profile profile){
    DataUsed="";
    state.LevelButtons=0;
-   cameraFrame=HasPlayerView(screen,lines)||HasDirectedCamera(screen,lines);
+   // Replay controls can fade or disappear during a seek. Remember the
+   // session across copies of this reader, hero changes and new draft frames.
+   bool controls=SpectatorData||lines.Any(l=>SpectatorControl(screen,l));
+   if(controls||state.Viewing!=null)watchedRun=true;
+   if(watchedRun&&!controls&&lines.Any(l=>Regex.IsMatch(DB.Key(l.Text),"^(findmatch|returntodashboard|spendpointstounlockupgrades|increasemaximumupgradepoints)$"))){
+      watchedRun=false;state.Viewing=null;
+   }
+   cameraFrame=controls||watchedRun&&LiveData==null;
    var previousBoard=priorAuras;
    var previousMedals=priorRelics;
    var read=Inspect(lines,screen,state,profile);
@@ -160,9 +167,11 @@ public partial class Vision {
          read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
       }
    }
-   if(replay||cameraFrame){
+   if(replay||watchedRun||ObserveOnly||singlePreview){
+     read.CourierClears=null;
      read.Clear=null;read.Balance=-1;read.Unlocked.Clear();
-     if(read.Mode.StartsWith("Result")||read.Mode.StartsWith("Confirmed clear"))read.Mode="Replay result · no credit";
+     if((replay||watchedRun)&&(read.Mode.StartsWith("Result")||read.Mode.StartsWith("Confirmed clear")))
+        read.Mode="Replay result · no credit";
    }
    return read;
  }
@@ -228,13 +237,17 @@ public partial class Vision {
        ClearHistory();r=new Run{Hero=lockedHero,Diff=r.Diff,Team=r.Team.ToList(),ManualTeam=r.ManualTeam};a.State=r;
      }
      Follow(r,lockedHero);postPick=true;
-     SyncDraft(r,lines,null,lockedHero,screen);
+     bool viewing=replay||watchedRun||Local!=null&&Local.Hero!=null&&Local.Hero!=lockedHero;
+     SyncDraft(r,lines,null,viewing?null:lockedHero,screen,viewing?lockedHero:null);
      if(observed>0)r.Diff=observed;
-     a.Unlocked.Add(lockedHero);a.Mode="Locked in · "+DB.Name(lockedHero);
+     if(!viewing)a.Unlocked.Add(lockedHero);
+     a.Mode=(viewing?"Viewing · ":"Locked in · ")+DB.Name(lockedHero);
      if(r.Lineup.Length==4)ShowConfirmedDraft(a);return a;
    }
    if(postPick&&(draft||midway&&has("ready up|recent changes")&&!shop&&!gameArea)){
-     SyncDraft(r,lines,null,r.Hero,screen);a.Mode="Locked in · "+DB.Name(r.Hero);
+     bool viewing=replay||watchedRun;
+     SyncDraft(r,lines,null,viewing?null:r.Hero,screen,viewing?r.Hero:null);
+     a.Mode=(viewing?"Viewing · ":"Locked in · ")+DB.Name(r.Hero);
      if(r.Lineup.Length==4)ShowConfirmedDraft(a);return a;
    }
    if(!draft&&!exchange)postPick=false;
@@ -257,12 +270,13 @@ public partial class Vision {
      live=true;known=pinned;seenHero=0;lastEvent=DateTime.UtcNow;
      if(observed>0)r.Diff=observed;
      SyncDraft(r,lines,cards,pinned?r.Hero:null,screen);
-     if(cards.Count>0)r.DraftLocks=locked.ToArray();
+     var draftLocks=cards.Count>0?locked.ToArray():r.DraftLocks;
+     if(!watchedRun&&!replay)r.DraftLocks=draftLocks;
      a.Facts.Screen="Draft";
      foreach(var hit in cards)a.Facts.Put("Draft · "+DB.Name(hit.Id),hit.Lock?"Locked":hit.Dark?"Unavailable":"Available",hit.Box,"Portrait and lock");
      if(ObserveOnly||ShowConfirmedDraft(a))return a;
      var unavailable=cards.Where(hit=>hit.Dark&&!hit.Lock).Select(hit=>hit.Id);
-     var draftOptions=new DraftChoices(new Coach(r),profile,cogs,boxes.Keys.Except(unavailable),r.DraftLocks,a.Unlocked);
+     var draftOptions=new DraftChoices(new Coach(r),profile,cogs,boxes.Keys.Except(unavailable),draftLocks,a.Unlocked);
      var overall=draftOptions.Overall;var fresh=draftOptions.Uncleared;
      a.Mode="Draft · "+boxes.Count+" heroes found";
      Action<Pick,bool,bool> outline=(pick,yellow,crown)=>{
@@ -318,6 +332,19 @@ public partial class Vision {
       a.Facts.Screen="Checking HUD";
       a.Facts.Put("Hero",known?DB.Name(r.Hero):null,new Rectangle(w/2-z(440),h-z(190),z(288),z(190)),"Player HUD unconfirmed",VisionFacts.Previous);
       return a;
+   }
+   // The draft can pass while the guide is paused. A confirmed opening
+   // starts a fresh build even if the same hero was selected twice.
+   if(identified&&shop)doorPrizeSeen=false;
+   if(identified&&!doorPrizeSeen&&!shop&&has("claim your door prize|choose your free souvenir")){
+      var headerLines=lines.Where(t=>t.Y<z(100)&&Math.Abs(t.X-w/2)<z(210)).ToArray();
+      if(headerLines.Any(t=>DB.Key(t.Text)=="intro")&&headerLines.Any(t=>DB.Key(t.Text)=="upnextstage11")){
+         bool manual=pinned;
+         ClearHistory();Arm(r.Hero,manual);doorPrizeSeen=true;
+         r=new Run{Hero=r.Hero,Diff=r.Diff,ManualTeam=r.ManualTeam,Team=r.Team.ToList(),
+            Lineup=r.Lineup,Mine=r.Mine,Viewing=r.Viewing,DraftLocks=r.DraftLocks};
+         a.State=r;
+      }
    }
    var sample=identified&&Local!=null&&Local.Hero==r.Hero?Local:null;
    if(identified)ReadParty(r,screen);
@@ -466,6 +493,7 @@ public partial class Vision {
    if(!shop&&offers.Count>=2)eventCard=true;
    if(!shop&&eventCard&&(offers.Count>=2||offers.Count==1&&!has("choose your free souvenir|door prize"))){
      var good=Drawback.Rank(relics,offers,labels,r,z,true).First();
+     a.DoorPrize=opening&&r.Stage<=1;
      a.Facts.Screen="Reward";
      foreach(var entry in offers.Where(x=>DB.Names.ContainsKey(RelicPrefix+x.Key))){
         var card=entry.Value;
@@ -511,7 +539,7 @@ public partial class Vision {
        var icons=screen.Search(look,area,z(79),z(58),Math.Max(4,z(6)),false,.925);
        foreach(var ent in icons)visible[ent.Id]=new Readout(DB.Name(ent.Id),ent.Box);
      }
-     if(!shop&&match.Count>0){var best=Drawback.Rank(augment,match,labels,r,z,false).First();a.Marks.Add(new Mark(match[best.Id].Box,Coach.AugName(best.Id,r.Hero),best.Why));a.Mode="Augment";return a;}
+     if(!shop&&match.Count>0){var best=Drawback.Rank(augment,match,labels,r,z,false,augment).First();a.Marks.Add(new Mark(match[best.Id].Box,Coach.AugName(best.Id,r.Hero),best.Why));a.Mode="Augment";return a;}
      if(shop){
        foreach(var p in offers)visible[p.Key]=p.Value;
        // A text-only shop can resemble the free augment picker. Apply the
@@ -533,7 +561,7 @@ public partial class Vision {
           }
           visible[p.Id]=card;
        }
-       var options=Drawback.Rank(goods.Concat(relics).Concat(paid),visible,labels,r,z,false);
+       var options=Drawback.Rank(goods.Concat(relics).Concat(paid),visible,labels,r,z,false,paid);
        var price=new Dictionary<string,int>();
        foreach(var p in options){
         var label=visible[p.Id];

@@ -95,6 +95,13 @@ public partial class Vision {
  internal static bool GridTotal(Readout l,int height){
    return l.Y>height*.19&&l.Y<height*.29&&TotalLabel.IsMatch(l.Text);
  }
+ // A remembered item can prevent a duplicate buy. Releasing a pin also
+ // needs a visible copy or the specific upgrade that consumed the part.
+ static string VisibleDuplicate(string id,List<Found> bag){
+    if(bag.Any(t=>t.Id==id))return "Already in inventory";
+    var upgrade=bag.FirstOrDefault(t=>Coach.BuiltInto(new[]{t.Id}).Contains(id));
+    return upgrade==null?null:"Part of "+DB.Name(upgrade.Id);
+ }
  internal bool Grid(Reading a,ShopScan scan,int h,Coach coach,List<Found> bag,Func<int,int> z){
    if(scan==null)return false;
    var r=a.State;a.Mode="Shop";
@@ -156,14 +163,16 @@ public partial class Vision {
      if(!recommended)parent=new Pick(id,.18,"Available upgrade");
      var parts=RecipePaths.Best(id,preview.Owned,preview.Hero,scan);
      var route=new ShopRoute{
-        Id=id,Cost=cost,Base=parent.Score,Parts=parts.Distinct().Count(held.Contains),
+        Id=id,Cost=cost,Base=parent.Score,Parts=parts.Distinct().Count(inventory.Contains),
         Pin=recipe.Pin,Pinned=recipe.Pinned
      };
      route.Consolidates=six&&parts.Where(MajorPart).Distinct().Count(k=>bag.Any(b=>b.Id==k))>=2;
      route.PartsReady=parts.Length>0&&parts.GroupBy(k=>k).All(g=>inventory.Count(k=>k==g.Key)>=g.Count());
-     if(!deferred&&cost>0&&(recommended||route.Pinned||route.Consolidates))routes.Add(route);
      var conflict=needs.Conflict(id,inventory);
-     if(covered)route.Release=r.AvoidDuplicate(id)?"Ally supplies this aura":"Already built";
+     if(covered){
+        route.Release=r.AvoidDuplicate(id)?"Ally supplies this aura":VisibleDuplicate(id,bag);
+        if(route.Release==null)continue;
+     }
      else if(planner.Loadout.OtherBoots(id))route.Release="Keep boots for "+DB.Name(planner.Loadout.Boots);
      else if(r.FinalShop&&cost>r.Gold)route.Release="Last shop · "+(cost-r.Gold).ToString("N0")+" gold short";
      else if(r.Stage>=7&&Coach.Starter(id))route.Release="Past the early game";
@@ -172,6 +181,7 @@ public partial class Vision {
      else if(conflict!=null&&(!route.Pinned||plan.Excludes(id)))route.Release=conflict;
      else if(plan.Excludes(id)&&(!recommended||parent.Goal==null))route.Release="Keep the spellcasting build";
      else if(!plan.Casting&&Coach.Carry(r.Hero)&&Coach.UtilityItem(id)&&!FinalBoss.IsEscape(id))route.Release="Prioritize boss damage";
+     if(!deferred&&cost>0&&(recommended||route.Pinned||route.Consolidates))routes.Add(route);
      var rows=new List<Offer>();
      foreach(var partRow in recipe.Parts.Where(entry=>!entry.Disabled)){
        string part=partRow.Id;
@@ -184,20 +194,23 @@ public partial class Vision {
        rows.Add(new Offer(pick,partRow.Price,partRow.Icon){Details=partRow.Details});
      }
      var available=new List<Offer>();
-     double net=0;bool pureLoss=false;
+     double net=0;
      foreach(var row in rows){
        var details=row.Details;
-       var loss=details.Select(l=>Drawback.Parse(l.Text)).FirstOrDefault(l=>l!=null);
+       var loss=Drawback.Read(details);
        bool cursed=details.Any(l=>DB.Key(l.Text)=="eldritch");
+       details=details.Where(l=>Drawback.Parse(l.Text)==null).ToList();
        var skill=ShopSkill(r.Hero,details);
        string part=row.Pick.Id;
        string rarity=Rarity(details);
        var upgrade=SouvenirBonus(r,details);
        string generic=GenericAugment(details);
+       // Identify paired rolls before checking whether the benefit is usable.
+       bool curseOnly=cursed||loss!=null&&rarity==null&&skill==null&&upgrade==null&&generic==null;
        bool secondary=plan.Secondary(skill);
        bool decorated=rarity!=null||loss!=null||skill!=null||generic!=null;
        bool forCrit=needs.ActiveGoal(part)==SocketRules.Daedalus||SocketRules.Reserved(part)||SocketRules.Reserved(id);
-       bool reserved=forCrit&&decorated&&(generic!=SocketRules.BaseStats||loss!=null||cursed);
+       bool reserved=forCrit&&decorated&&(generic!=SocketRules.BaseStats||cursed);
        // A whole recipe includes its paid modifiers. Reject it too, while
        // leaving the other clean components available for their own goals.
        bool overpriced=Surcharge(part,row.Cost)&&(secondary||skill!=null&&Coach.AugmentRank(r,skill)==0||
@@ -225,34 +238,33 @@ public partial class Vision {
        row.HasAugment=upgrade!=null||skill!=null;
        row.RoutineBoost=row.HasAugment&&premium==null&&LowRarity(details);
        if(skill!=null&&premium!=null&&upgrade==null)delta+=.10;
-       // The visible penalty is worth showing. Do not double-charge a useful
-       // augment for the red badge and the same stat line.
-       if(loss!=null){
-          delta-=loss.Cost(r);
-          row.Pick.Why=(row.HasAugment?row.Pick.Why:DB.Name(id))+" · "+loss.Label;
-       }else if(cursed&&!row.HasAugment){delta-=.077;row.Pick.Why="Check Eldritch drawback";}
+       // With a positive rarity the red strip is paired, even if we
+       // cannot use that particular bonus. Count a full penalty only once.
+       double penalty=curseOnly?(loss==null?Drawback.FullAverage/100:loss.Cost(r)):0;
+       delta-=penalty;
+       if(loss!=null)row.Pick.Why=(row.HasAugment?row.Pick.Why:DB.Name(id))+" · "+loss.Label;
+       else if(cursed)row.Pick.Why="Check Eldritch drawback";
        int copies=Math.Max(bag.Count(b=>b.Id==row.Pick.Id),r.Owned.Count(k=>k==row.Pick.Id));
-       if(row.Cost<=0||copies>=parts.Count(k=>k==row.Pick.Id)&&!needs.Missing.ContainsKey(row.Pick.Id))continue;
-       bool curseOnly=!row.HasAugment&&(loss!=null||cursed);
-       if(curseOnly)pureLoss=true;
-       if(curseOnly&&loss!=null&&loss.Stat=="All stats"&&loss.Amount>=4&&route.Release==null)
-          route.Release=loss.Label+" on "+DB.Name(row.Pick.Id);
+       if(copies>=parts.Count(k=>k==row.Pick.Id)&&!needs.Missing.ContainsKey(row.Pick.Id))continue;
+       // A readable recipe total includes its curse even when the
+       // component's own price is obscured.
+       if(penalty>0)route.PureLoss=true;
+       if(row.Cost>0||curseOnly)net+=delta;
+       if(row.Cost<=0)continue;
        if(upgrade!=null)route.Bonus=Math.Max(route.Bonus,upgrade.Score+delta);
-       net+=delta;
        if(!full&&!curseOnly&&row.Cost>r.Gold&&(!six||upgrade!=null&&route.Parts>0)){
-         if(premium!=null&&loss==null&&!cursed&&!plan.Excludes(id)&&PinModifier(skill,details))route.Protect(row.Cost,premium);
+         if(premium!=null&&!plan.Excludes(id)&&PinModifier(skill,details))route.Protect(row.Cost,premium);
        }
        if(full||row.Cost>r.Gold)continue;
-       if(curseOnly&&!r.FinalShop)continue;
+       if(penalty>0&&!r.FinalShop)continue;
        row.Souvenir=upgrade!=null;
        row.Modifier=delta;
        available.Add(row);
      }
-     // A drawback on the bottom row can invalidate the whole recipe.
-     // Score standalone augments independently, after reading every row.
+     // Keep clean parts available when the finished recipe can wait.
      route.Value=parent.Score+net+(route.Consolidates?.30:0);
      if(route.Consolidates)route.Base=Math.Max(route.Base,.3);
-     bool improve=outgoing!=null&&!full&&r.Stage>=9&&parent.Goal==id&&route.Value>=.65&&!pureLoss&&
+     bool improve=outgoing!=null&&!full&&r.Stage>=9&&parent.Goal==id&&route.Value>=.65&&!route.PureLoss&&
         cost>DB.Cost(outgoing.Id)*2;
      if(!improve&&six&&route.Parts==0&&route.Release==null&&cost>0&&
           route.Bonus<.47&&PlanEquip(id,equipped,stock)==null&&(!boss.Active||EscapeSwap(id,equipped)==null))
@@ -260,7 +272,12 @@ public partial class Vision {
      if(boss.Active&&!boss.HasEuls&&FinalBoss.IsEscape(id)&&cost>r.Gold&&cost-r.Gold<=900&&
         !r.FinalShop&&r.Lives>=2&&!r.NeedsTeamLife)
         route.Protect(cost,"Need an escape for the final boss");
-     if(route.Pinned&&parent.Goal==id&&cost>r.Gold&&cost-r.Gold<=900)
+     // After buying the clean parts, keeping this roll would also keep
+     // the curse. Leave room for a new offer while there are shops left.
+     if(route.Pinned&&route.PureLoss&&route.Release==null&&route.Parts>0&&rows.Count==1&&rows[0].Cost>0&&
+        r.Stage<=10&&!route.Consolidates&&route.PinPrice==0&&!FinalBoss.IsEscape(id))
+        route.Release="Look for a clean component";
+     if(route.Pinned&&!route.PureLoss&&parent.Goal==id&&cost>r.Gold&&cost-r.Gold<=900)
         route.Protect(cost,"Keep current goal");
      route.Release=ReviewPin(route,r);
      // Preserve an invested pin. In the final shop an immediately usable
@@ -319,14 +336,14 @@ public partial class Vision {
           conditionalSwap=new Mark(swap.Box,"IF AFFORDABLE · "+DB.Name(id),swap.Why){Gear=true};
        }
      }
-     if(cost<=0||pureLoss&&r.Stage<=10&&!route.Consolidates&&swap==null)continue;
+     if(cost<=0||route.PureLoss&&r.Stage<=10&&!route.Consolidates&&swap==null)continue;
      var p=new Pick(id,route.Value+(recommended?.06:0),parent.Why){Goal=parent.Goal};
      // A clean upgrade of the starting boots also completes the components
      // of the planned boots when the other major piece is already owned.
      // Count that progress once, after normal slot, price and conflict checks.
      var boots=planner.Loadout.Boots;
      if(boots!=null&&p.Goal==boots&&id!=boots&&parts.Contains("item_boots")&&held.Contains("item_boots")&&
-        cost<=r.Gold-r.Budget.Life&&cost<=DB.Cost(id)-DB.Cost("item_boots")&&!pureLoss&&net>=0){
+        cost<=r.Gold-r.Budget.Life&&cost<=DB.Cost(id)-DB.Cost("item_boots")&&!route.PureLoss&&net>=0){
         var finalParts=RecipePaths.Best(boots,preview.Owned,preview.Hero,scan).ToList();
         if(finalParts.Remove(id)&&finalParts.Count>0&&finalParts.GroupBy(k=>k).All(g=>inventory.Count(k=>k==g.Key)>=g.Count())){
            p.Score+=.06;
@@ -344,11 +361,14 @@ public partial class Vision {
      Pick item;stock.TryGetValue(id,out item);
      var swap=six&&!full&&boss.Active?EscapeSwap(id,equipped):null;
      var conflict=needs.Conflict(id,inventory);
+     bool duplicate=(held.Contains(id)||used.Contains(id))&&!needs.Missing.ContainsKey(id);
+     string reason=duplicate?VisibleDuplicate(id,bag):null;
+     if(duplicate&&reason==null)continue;
      string skip=plan.Excludes(id)&&item==null?"Keep the spellcasting build":
          conflict!=null?conflict:
          detour(id)?"Outside the current build":
          committed&&Surcharge(id,price)&&!WorthPremium(planner,single.Details,Rarity(single.Details))?"Unverified premium":
-         (held.Contains(id)||used.Contains(id))&&!needs.Missing.ContainsKey(id)?"Already built":
+         duplicate?reason:
          (six||full)&&swap==null&&id!="item_aghanims_shard"?"No open equipment slot":null;
      bool locked=single.Pinned;
      if(locked&&(price>0||skip!=null)){
@@ -365,6 +385,8 @@ public partial class Vision {
    var boost=scan.Augment;
    if(boost!=null&&!boost.Disabled){
      var panel=boost.Details;
+     var loss=Drawback.Read(panel);
+     panel=panel.Where(l=>Drawback.Parse(l.Text)==null).ToList();
      var skill=ShopSkill(r.Hero,panel);
      int price=boost.Price;
      var upgrade=SouvenirBonus(r,panel);
@@ -381,13 +403,12 @@ public partial class Vision {
      if(upgrade==null&&skill!=null)upgrade=SkillOffer(coach,skill,panel,premium);
      else if(upgrade!=null&&premium==null)upgrade.Score*=.65;
      if(upgrade!=null&&price>0){
-       var loss=panel.Select(l=>Drawback.Parse(l.Text)).FirstOrDefault(v=>v!=null);
        if(loss!=null)upgrade.Why+=" · "+loss.Label;
        var pin=new ShopRoute{
           Id=upgrade.Id,Cost=price,Base=upgrade.Score,Value=upgrade.Score,Side=true,
           Pin=boost.Pin,Pinned=boost.Pinned
        };
-       if(price>r.Gold&&loss==null&&Standalone(r,upgrade,panel)&&PinModifier(skill,panel))pin.Protect(price,premium);
+       if(price>r.Gold&&Standalone(r,upgrade,panel)&&PinModifier(skill,panel))pin.Protect(price,premium);
        if(skill!=null&&upgrade.Id==skill&&Coach.AugmentRank(r,skill)==0)pin.Release="Skill rank unconfirmed";
        else pin.Release=ReviewPin(pin,r);
        if(price>r.Gold||pin.Pinned)routes.Add(pin);

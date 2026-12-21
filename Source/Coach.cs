@@ -166,17 +166,21 @@ public class Coach {
      return new Pick(id,0,(id==next?"Next point   ·   ":"")+rank);
    }).ToList();
  }
+ internal Row[] DoorPrizes{get{
+    Row[] rows;
+    return S.dialogs.TryGetValue("DoorPrize",out rows)?rows:new Row[0];
+ }}
  public List<Pick> Relics(){
     var plan=new BuildPlan(R);
     var result=new List<Pick>();
-    var openings=S.dialogs.ContainsKey("DoorPrize")?S.dialogs["DoorPrize"]:new Row[0];
+    var openings=DoorPrizes;
     var extra=openings.Where(o=>o.option!=null&&!S.souvenirs.Any(s=>s.souvenir==o.option)).Select(o=>new Row{souvenir=o.option});
     foreach(var x in S.souvenirs.Concat(extra)){
        string id=x.souvenir;if(R.Relics.Contains(id))continue;
        var op=openings.FirstOrDefault(o=>o.option==id);
        var metric=(R.Stage<=1&&op!=null)?op:x;
        double value=.4+(SouvenirEvidence.Outdated?.35:1)*(Evidence(metric,S.wr)*2+(op==null?Math.Min(.15,x.rate):op.pick_rate*.23));
-       string why=(op!=null&&R.Stage==1)?"Strong opening pick":"Fits this hero’s clear history";
+       string why=(op!=null&&R.Stage<=1&&op.offered>0)?Math.Round(op.pick_rate*100)+"% picked at the door":"Fits this hero’s clear history";
        var fit=new SouvenirEvidence(this,id);
        double affinity=0;
        for(int i=0;i<DB.Skills[R.Hero].Length;i++){

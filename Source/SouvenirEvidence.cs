@@ -64,6 +64,12 @@ internal sealed class SouvenirEvidence {
     if(n==0||!row.wr.HasValue)return "No data";
     return Delta(row.wr.Value,baseline)+(n<100?" · limited":"")+Warning;
  }
+ internal static string Opening(Row row,double baseline){
+    if(row==null||row.picked<=0||!row.wr.HasValue)return "Door · No data";
+    string picked=row.offered>0?" · "+Math.Round(100*row.pick_rate)+"% picked":"";
+    return "Door "+Delta(row.wr.Value,baseline).Replace("%"," pp")+picked+
+        (row.picked<100?" · limited":"")+Warning;
+ }
  internal SouvenirEvidence(Coach coach,string id){
     Id=id;
     var r=coach.R;var stats=coach.S;

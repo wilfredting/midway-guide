@@ -23,7 +23,7 @@ public static partial class Program {
       var chosen=manual.Evaluate(lines,screen,new Run{Hero=ids[1]},profile);
       Check(chosen.Marks.Single().Title=="YOU · Mars"&&chosen.State.Viewing==ids[0]&&
          chosen.State.Team.SequenceEqual(ids.Where(t=>t!=ids[1])),"Separate personal and viewed hero");
-      var noCamera=lines.Where(l=>DB.Key(l.Text)!="playerview").ToList();
+      var noCamera=lines.Where(l=>!Vision.SpectatorControl(screen,l)).ToList();
       var noView=new Vision(true).Evaluate(noCamera,screen,new Run(),profile);
       Check(noView.State.Lineup.Length==4&&noView.State.Mine==null&&noView.State.Viewing==null&&
          noView.Marks.Single().Title=="ALL FOUR PICKED","No guessing based on a saved hero or portrait position");

@@ -84,6 +84,13 @@ public static partial class Program {
      var progress=new Profile{Owned=new List<string>()};
      Check(progress.ApplyProgress(row)&&progress.Owned.Contains("npc_dota_hero_axe")&&
        !progress.Owned.Intersect(new[]{DB.Sniper,mars,lina,muerta}).Any(),"Only bright, unlocked draft cards update ownership");
+     var observer=new Vision{SpectatorData=true};
+     var watching=new Profile();
+     var viewed=observer.Evaluate(new List<Readout>(),new Plane(test),new Run(),watching);
+     observer=observer.ForFrame();observer.SpectatorData=false;
+     var faded=observer.Evaluate(new List<Readout>(),new Plane(test),viewed.State.Clone(),watching);
+     Check(viewed.Facts.Screen=="Draft"&&faded.Facts.Screen=="Draft"&&viewed.Unlocked.Count==0&&faded.Unlocked.Count==0&&
+        !watching.ApplyProgress(viewed)&&!watching.ApplyProgress(faded),"Spectator draft cards stay out of ownership across missing updates");
      var choice=new Vision().Evaluate(new List<Readout>{Line("Choose your hero",810,730),Line("MARS LOCKED IN",860,790)},
         blank,new Run(),progress);
      Check(progress.ApplyProgress(choice)&&progress.Owned.Contains(mars),"Local draft confirmation also grants ownership");

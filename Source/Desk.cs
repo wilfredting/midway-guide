@@ -226,11 +226,14 @@ public partial class Desk {
       });
       Color rim=courier?(clear?gold:line):badge!=null?tone:a?mint:b?gold:line;
       if(hover)rim=white;
-      Box(x,y,89,116,layer,8);ImageAt(id,x+1,y+1,87,85,7,courier?!clear:!owned&&badge==null);
+      Box(x,y,89,116,layer,8);ImageAt(id,x+1,y+1,87,85,7,courier?!clear:!owned);
       if(courier&&clear||a&&b){Box(x+5,y+6,25,22,bg,4);Ink.Crown(g,x+8,y+10,19,gold);}
       else if(!courier&&badge!=null){int bw=badge=="PICKED"?55:44;Box(x+5,y+5,bw,20,tone,4);T(badge,x+6,y+4,bw-2,21,11,dark,true,1);}
       else if(!courier&&!owned){Box(x+5,y+6,41,19,bg,5);T("100",x+5,y+5,41,20,11,gold,true,1);}
       else if(clear){Box(x+5,y+5,21,20,bg,4);T("✓",x+5,y+4,21,20,14,gold,true,1);}
+      if(!courier&&!owned&&(badge!=null||a&&b)){
+         Box(x+43,y+62,41,19,bg,5);T("100",x+43,y+62,41,20,11,gold,true,1);
+      }
       var name=DB.Name(id).Replace("Keeper of the Light","Keeper").Replace("Legion Commander","Legion Cmdr.").Replace("Crystal Maiden","C. Maiden").Replace("Spirit Breaker","S. Breaker").Replace("Troll Warlord","Troll");
       T(name,x+1,y+85,87,28,name.Length>10?11:12,white,true,1);
       Box(x,y,89,116,Color.Transparent,8,rim,rim==line?1:2);

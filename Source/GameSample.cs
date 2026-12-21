@@ -28,16 +28,24 @@ internal sealed class GameSample {
     return DB.Heroes.Contains(id)?id:null;
  }
  internal static GameSample Parse(Fields raw){
+    bool spectator;
+    return Parse(raw,out spectator);
+ }
+ internal static GameSample Parse(Fields raw,out bool spectator){
+    spectator=false;
     if(raw==null)return null;
     var provider=Section(raw,"provider");var map=Section(raw,"map");
     if(Field(provider,"appid")!=null&&Number(provider,"appid")!=570)return null;
     var mode=DB.Key(Text(map,"customgamename"));
     if(mode!=""&&!mode.Contains("darkcarnival")&&!mode.Contains("midway"))return null;
     var player=Section(raw,"player");var hero=Section(raw,"hero");
-    if(player==null||player.Keys.Any(k=>k.StartsWith("team")&&k.Length>4&&char.IsDigit(k[4]))||
-       hero!=null&&hero.Keys.Any(k=>k.StartsWith("team")&&k.Length>4&&char.IsDigit(k[4])))return null;
-    var data=new GameSample{Hero=KnownHero(Text(hero,"name"))};
     var team=Text(player,"team_name").ToLowerInvariant();
+    // Keep the spectator signal even though the team snapshots themselves
+    // cannot supply a local hero. A normal draft also contains team keys.
+    spectator=team=="spectator"||team=="spectators"||object.Equals(Field(map,"is_replay"),true)||
+       new[]{player,hero}.Any(section=>section!=null&&section.Keys.Any(k=>k.StartsWith("team")&&k.Length>4&&char.IsDigit(k[4])));
+    if(player==null||spectator)return null;
+    var data=new GameSample{Hero=KnownHero(Text(hero,"name"))};
     var draft=Section(Section(raw,"draft"),team=="radiant"?"team2":team=="dire"?"team3":"");
     if(draft!=null)for(int i=0;i<5;i++){
        var pick=KnownHero(Text(draft,"pick"+i+"_class"));
@@ -82,7 +90,7 @@ internal sealed class GameSample {
 }
 public partial class Vision {
  internal GameSample LiveData;
- internal bool cameraFrame;
+ internal bool cameraFrame,SpectatorData;
  GameSample Local {get{return replay||cameraFrame?null:LiveData;}}
  bool walletMatched;
  internal string DataUsed="";
@@ -131,6 +139,11 @@ public static partial class Program {
        "'items':{'slot0':{'name':'item_boots'},'slot6':{'name':'item_consecrated_wraps'},'slot8':{'name':'empty'},'stash0':{'name':'item_pipe'}},"+
        "'abilities':{'ability0':{'name':'mars_spear','level':2},'ability1':{'name':'mars_arena_of_blood_dc','level':4}}}";
     var sample=parse(raw);
+    bool watching;
+    Check(GameSample.Parse(json.DeserializeObject(raw.Replace('\'','"')) as Fields,out watching)!=null&&!watching,
+       "Local draft lists are not spectator evidence");
+    Check(GameSample.Parse(json.DeserializeObject("{\"player\":{\"team2\":{}}}") as Fields,out watching)==null&&watching,
+       "Retain spectator evidence without importing other players' data");
     Check(sample.Hero=="npc_dota_hero_mars"&&sample.Gold==187&&sample.Picks.Count==2&&sample.Picks.Last()=="npc_dota_hero_lina","Local GSI identity and draft");
     Check(sample.Slots[0]=="item_boots"&&sample.Slots[6]=="item_consecrated_wraps"&&sample.Slots[8]==""&&!sample.Slots.Contains("item_pipe"),"GSI inventory and backpack only");
     var run=new Run{Hero=sample.Hero};sample.ApplyRanks(run);

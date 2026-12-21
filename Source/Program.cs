@@ -42,6 +42,7 @@ public static partial class Program {
        int regions=Array.IndexOf(args,"--screen-regions");
        if(regions>=0&&!args.Contains("--regression-root")){
           Art.Load(true);
+          CheckWatchedDraft(log);
           CheckCourierTooltip(log);
           CheckVendorDialog(log);CheckVendorChoices(log);
           CheckBarLayouts(log);

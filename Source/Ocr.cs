@@ -25,6 +25,14 @@ public sealed class Reader {
         // Combat captions are only 13 pixels tall at native 1440p. Whole
         // image OCR often returns "TAGE&" or just the clock.
         double s=image.Height/1440.0;
+        // At low resolutions the camera header often splits into two
+        // fragments. Only retry a likely header, and keep camera labels only.
+        if(image.Height<=900&&lines.Any(t=>t.X>image.Width-346*s&&t.Y<200*s&&
+            Regex.IsMatch(DB.Key(t.Text),"^(player|.*view|.*camera)$"))){
+            var camera=new List<Readout>();
+            ReadDetail(image,camera,s,(int)Math.Round(image.Width/2/s)-350,60,318,140,2);
+            lines.AddRange(camera.Where(t=>Vision.CameraLabel(DB.Key(t.Text))));
+        }
         if(Vision.StageSummary(lines,image.Width,image.Height)){
             // The decorative title and tiny difficulty caption frequently
             // disappear at different scales. Read each independently.
@@ -52,9 +60,17 @@ public sealed class Reader {
                Vision.IsRarity(t.Text))){
                 var detail=new List<Readout>();
                 int center=(int)Math.Round((aug.X-image.Width/2)/s)+12;
+                // A purchased card is shaded. Recover its text from the
+                // red channel when the ordinary read lost the rarity.
                 ReadDetail(image,detail,s,center-168,205,335,161,3);
+                if(!detail.Any(t=>Vision.IsRarity(t.Text))){
+                    detail.Clear();
+                    ReadDetail(image,detail,s,center-168,208,322,156,3,true);
+                }
                 foreach(var row in detail.Where(t=>Vision.IsRarity(t.Text)||Drawback.Parse(t.Text)!=null||
+                    t.Y<245*s&&DB.Heroes.Any(hero=>Coach.AugmentSpells(hero).Any(skill=>DB.Key(DB.Name(skill))==DB.Key(t.Text)))||
                     Regex.IsMatch(t.Text,@"^[a-zA-Z][a-zA-Z ]+:\s*[-+−]?\s*\d"))){
+                    row.Text=Regex.Replace(row.Text,@"^DAMACE:","DAMAGE:");
                     lines.RemoveAll(t=>Math.Abs(t.X-row.X)<110*s&&Math.Abs(t.Y-row.Y)<9*s);
                     lines.Add(row);
                 }
@@ -72,6 +88,32 @@ public sealed class Reader {
             if(detail.Any(t=>DB.Key(t.Text)=="clicktosocket")&&detail.Any(t=>Vision.IsRarity(t.Text))){
                 lines.RemoveAll(t=>Math.Abs(t.X-tray.X)<200*s&&t.Y>=y*s&&t.Y<(y+238)*s);
                 lines.AddRange(detail);
+            }
+        }
+        // On a door prize the amount can disappear between LOSE and the
+        // stat. Re-read just that footer and require a complete penalty.
+        foreach(var loss in lines.Where(t=>Math.Abs(t.Y-957*s)<20*s&&DB.Key(t.Text)=="lose")){
+            var row=new List<Readout>();
+            ReadDetail(image,row,s,(int)Math.Round((loss.Box.Left-image.Width/2)/s)-12,
+                (int)Math.Round(loss.Y/s)-16,320,32,2);
+            var full=row.FirstOrDefault(t=>Math.Abs(t.Box.Left-loss.Box.Left)<10*s&&Drawback.Parse(t.Text)!=null);
+            if(full!=null){loss.Text=full.Text;loss.Box=full.Box;}
+        }
+        // OCR can split a negative amount from its label or miss the
+        // percentage after SHOP ITEM COST. Require an exact signed value.
+        foreach(var label in lines.Where(t=>t.Text.EndsWith(":")&&t.Y>200*s).ToList()){
+            var amount=lines.FirstOrDefault(t=>t.Box.Left>=label.Box.Right-2*s&&t.Box.Left<label.Box.Right+18*s&&
+                Math.Abs(t.Y-label.Y)<6*s&&Regex.IsMatch(t.Text,@"^[+−–-]\d{1,3}%?$"));
+            if(amount!=null&&Drawback.Parse(label.Text+" "+amount.Text)!=null){
+                label.Text+=" "+amount.Text;
+                label.Box=Rectangle.Union(label.Box,amount.Box);
+                lines.Remove(amount);
+            }else if(DB.Key(label.Text)=="shopitemcost"){
+                var row=new List<Readout>();
+                ReadDetail(image,row,s,(int)Math.Round((label.Box.Left-image.Width/2)/s)-10,
+                   (int)Math.Round(label.Y/s)-16,248,32,2);
+                var price=row.FirstOrDefault(t=>Regex.IsMatch(t.Text,@"^shop item cost:\s*\+\d{1,2}%$",RegexOptions.IgnoreCase));
+                if(price!=null){label.Text=price.Text;label.Box=price.Box;}
             }
         }
         // A tilted background can make full-frame OCR split or rotate the
@@ -179,13 +221,17 @@ public sealed class Reader {
         }
         return count>=5;
     }
-    void ReadDetail(Bitmap image,List<Readout> lines,double s,int x,int y,int w,int h,int magnify){
+    void ReadDetail(Bitmap image,List<Readout> lines,double s,int x,int y,int w,int h,int magnify,bool faded=false){
         var source=new Rectangle(image.Width/2+(int)(x*s),(int)(y*s),(int)(w*s),(int)(h*s));
         if(source.Left<0||source.Top<0||source.Right>image.Width||source.Bottom>image.Height||source.Width==0||source.Height==0)return;
         using(var detail=new Bitmap(w*magnify,h*magnify)){
             using(var g=Graphics.FromImage(detail)){
                 g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.DrawImage(image,new Rectangle(Point.Empty,detail.Size),source,GraphicsUnit.Pixel);
+                if(faded)using(var color=new ImageAttributes()){
+                    color.SetColorMatrix(new ColorMatrix{Matrix00=4,Matrix01=4,Matrix02=4,Matrix11=0,Matrix22=0,
+                        Matrix40=-.19f,Matrix41=-.19f,Matrix42=-.19f});
+                    g.DrawImage(image,new Rectangle(Point.Empty,detail.Size),source.X,source.Y,source.Width,source.Height,GraphicsUnit.Pixel,color);
+                }else g.DrawImage(image,new Rectangle(Point.Empty,detail.Size),source,GraphicsUnit.Pixel);
             }
             foreach(var part in ScanText(detail)){
                 var b=part.Box;

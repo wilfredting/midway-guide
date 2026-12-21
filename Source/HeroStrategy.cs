@@ -36,18 +36,32 @@ internal sealed class HeroStrategy {
     Early=Items(data[4]);Targets=Items(data[5]);Defer=Items(data[6]);Avoid=Items(data[7]);
     Vendors=new HashSet<string>(data[8].Split(','));
  }
- internal string[] SkillPriority(Run run){
-    if(Alternate==null||run.Relics.Count==0)return Priority;
-    // Only change the ordering when a souvenir favors the other build.
-    // Extra ranks and the order of earlier clicks never select a build.
-    int first=0;
-    while(first<Priority.Length&&Priority[first]==Alternate[first])first++;
-    if(first==Priority.Length)return Priority;
-    var boosted=run.Relics.Where(DB.Links.ContainsKey).SelectMany(id=>DB.Links[id]).ToArray();
-    if(!boosted.Contains(Alternate[first]))return Priority;
-    if(!boosted.Contains(Priority[first]))return Alternate;
+ static bool Prefer(Run run,string[] boosted,string candidate,string current){
+    if(!boosted.Contains(candidate))return false;
+    if(!boosted.Contains(current))return true;
+    if(run.Relics.Count==1)return false;
     var focus=new BuildPlan(run).Links().ToArray();
-    return focus.Contains(Alternate[first])&&!focus.Contains(Priority[first])?Alternate:Priority;
+    return focus.Contains(candidate)&&!focus.Contains(current);
+ }
+ internal string[] SkillPriority(Run run){
+    if(run.Relics.Count==0)return Priority;
+    var boosted=run.Relics.Where(DB.Links.ContainsKey).SelectMany(id=>DB.Links[id]).ToArray();
+    if(boosted.Length==0)return Priority;
+    var order=Priority;
+    if(Alternate!=null){
+       int first=0;
+       while(first<Priority.Length&&Priority[first]==Alternate[first])first++;
+       if(first<Priority.Length&&Prefer(run,boosted,Alternate[first],Priority[first]))order=Alternate;
+    }
+    // Keep the chosen opener and special skills in place. A souvenir can
+    // favor the other follow-up even when there is no alternate opening.
+    var basics=DB.Skills[run.Hero].Take(3);
+    var follow=order.Where(basics.Contains).Skip(1).ToArray();
+    if(!Prefer(run,boosted,follow[1],follow[0]))return order;
+    var adjusted=(string[])order.Clone();
+    adjusted[Array.IndexOf(order,follow[0])]=follow[1];
+    adjusted[Array.IndexOf(order,follow[1])]=follow[0];
+    return adjusted;
  }
  internal bool Discouraged(string item,int stage){
     return Avoid.Contains(item)||stage<=4&&Defer.Contains(item);

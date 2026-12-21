@@ -37,6 +37,7 @@ public sealed class RunPlan {
  internal readonly string FocusId;
  internal readonly string[] AugmentTargets,Wishlist;
  internal readonly string WishlistHeader;
+ internal readonly string ShardGrade;
  internal readonly Dictionary<string,string> WishlistRates=new Dictionary<string,string>();
  internal readonly HashSet<string> KeySouvenirs;
  internal readonly string Hero;
@@ -47,6 +48,8 @@ public sealed class RunPlan {
     var note=r.Note!=null&&r.Note.Key==PlanNote.Context(r)?r.Note:null;
     var live=note!=null&&note.Action!=null;
     Hero=r.Hero;Loadout=c.Loadout;Owned=r.Owned.ToArray();
+    var shard=items.FirstOrDefault(p=>p.Id=="item_aghanims_shard");
+    ShardGrade=shard==null?"?":Vision.ValueGrade(shard.Score);
     CoreParts=RecipePaths.Ingredients(Loadout.CoreItems,Hero);
     GoalParts=RecipePaths.Ingredients(Loadout.ShoppingItems.Concat(Loadout.Alternates).Except(Loadout.CoreItems),Hero);
     var relics=c.Relics();
@@ -93,7 +96,8 @@ public sealed class RunPlan {
     Rolls=b==null||b.Stage!=r.Stage||b.Gold!=r.Gold||!b.Stable?"Recheck offers before rolling":
        b.Used+" / 2 paid rolls used  ·  "+Math.Max(0,r.Gold-price-life).ToString("N0")+" gold above reserves";
     Team=(r.TeamLives<0?"Team lives unknown":r.TeamLives+" team lives")+"  ·  "+
-       (r.NeedsTeamLife?"Aim for "+(r.Stage>=12?5:3)+" before boss":plan.TeamNeed!=null?"Need "+plan.TeamNeed.ToLowerInvariant():r.Team.Count<3?"Waiting for lineup":"Roles covered");
+       (r.NeedsTeamLife?(r.Stage>=12?"Aim for 5 before Encore":"Aim for 3 before boss"):
+        plan.TeamNeed!=null?"Need "+plan.TeamNeed.ToLowerInvariant():r.Team.Count<3?"Waiting for lineup":"Roles covered");
  }
 }
 }

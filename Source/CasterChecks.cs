@@ -20,14 +20,24 @@ public static partial class Program {
           label("Spell amplification: -4%",1960,1392)};
        Func<Reading> read=()=>eye.ForFrame().Evaluate(lines,plane,hero.Clone(),new Profile());
        var hover=read();
-       var card=hover.Display(false,true).SingleOrDefault(m=>m.Grade!=null);
+       var grades=hover.Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Top).ToArray();
+       Check(grades.Length==2&&grades[1].Grade=="≈0"&&!grades[1].Gold&&grades[1].Box.Contains(px(2160),px(1392)),
+          "Show the separate spell amplification penalty on the socket card at "+h);
+       var card=grades[0];
        Check(card!=null&&card.Grade=="S"&&!card.Gold&&card.Box.Contains(px(2208),px(1358))&&
           !hover.Display(true,true).Any(m=>m.Grade!=null)&&hover.Shop==null,
           "Grade Click to Socket without starring Extra Bolts for a damage target at "+h);
        lines[4].Text="Damage: +150";
-       card=read().Display(false,true).Single(m=>m.Grade!=null);
+       card=read().Display(false,true).Single(m=>m.Grade!=null&&m.Gold);
        Check(card.Gold&&card.Box.Width>card.Box.Height*2&&card.Box.Right<=px(2242),
           "Combine the target star and grade inside the rarity strip at "+h);
+       lines[6].Text="All stats: -8";
+       var severe=read().Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Top).ToArray();
+       Check(severe.Length==2&&severe[0].Grade==card.Grade&&severe[0].Gold&&!severe[1].Gold&&severe[1].Grade=="≈0",
+          "Even an all-stats loss paired with a benefit uses the mixed estimate");
+       lines[6].Text="Shop Item Cost:";
+       Check(read().Display(false,true).Any(m=>m.Grade=="?"&&!m.Gold&&m.Box.Contains(px(2160),px(1392))),
+          "An unreadable shop cost has no assumed penalty");
        lines.RemoveAt(2);
        Check(!read().Display(false,true).Any(m=>m.Grade!=null),"A rarity alone cannot open a socket grade");
     }
@@ -108,8 +118,11 @@ public static partial class Program {
        using(var picture=new Bitmap(px(2560),height)){
           var shop=Vision.ScanShop(new Plane(picture),lines,0,z);
           var read=new Reading{State=run,Shop=shop,Backstage=plan,ShoppingBreak=true};
-          var badges=read.Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Left).ToArray();
-          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&"AB".Contains(badges[1].Grade)&&!badges[1].Gold&&
+          var all=read.Display(false,true).Where(m=>m.Grade!=null).ToArray();
+          var loss=all.SingleOrDefault(m=>m.Box.Contains(px(x+90),px(601)));
+          Check(all.Length==5&&loss!=null&&loss.Grade=="≈0"&&!loss.Gold,"Show the attached penalty once on its own row");
+          var badges=all.Except(new[]{loss}).OrderBy(m=>m.Box.Left).ToArray();
+          Check(badges.Length==4&&"SABC".Contains(badges[0].Grade)&&badges[1].Grade=="HIGH"&&!badges[1].Gold&&
              badges[2].Grade=="?"&&badges[3].Grade=="S","Rate each augment independently of price · "+
              height+" · "+wide+" · "+string.Join(",",badges.Select(t=>t.Grade)));
           Check(shop.Cards[0].Lines.Any(t=>t.Text=="AGILITY: -3")&&read.Primary==null,

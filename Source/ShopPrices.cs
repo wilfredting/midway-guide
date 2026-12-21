@@ -41,6 +41,20 @@ public partial class Vision {
  }
 }
 public partial class Plane {
+ // The dark green OWNED caption often disappears in OCR. Require both
+ // the caption and the check at the opposite end of a dimmed row.
+ internal bool OwnedComponent(int cx,int mid,Func<int,int> z){
+   Func<int,int,int,int,int> green=(x1,y1,x2,y2)=>{
+      int count=0;
+      for(int y=Math.Max(0,mid+z(y1));y<Math.Min(H,mid+z(y2));y++)
+      for(int x=Math.Max(0,cx+z(x1));x<Math.Min(W,cx+z(x2));x++){
+         int c=pixels[y*W+x],g=(c>>8)&255;
+         if(g>=20&&g>((c>>16)&255)+14&&g>(c&255)+14)count++;
+      }
+      return count;
+   };
+   return green(-55,1,3,17)>=z(10)*z(8)&&green(99,-11,121,12)>=z(4)*z(4);
+ }
  // Sold rows keep their label and price but the whole strip is dimmed.
  // Sample the printed title only, away from the icon and overlay frame.
  internal bool DimmedOffer(Rectangle title){

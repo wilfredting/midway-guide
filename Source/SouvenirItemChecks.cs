@@ -50,8 +50,8 @@ public static partial class Program {
     var penalty=Drawback.Parse("DAMAGE: -5");
     var damageCost=penalty.Cost(run);
     run.RemoveGear("napalm_array");
-    Check(c.Items().Select(p=>p.Score).SequenceEqual(plain.Select(p=>p.Score))&&penalty.Cost(run)<damageCost,
-       "Removing the souvenir restores priorities and drawbacks");
+    Check(c.Items().Select(p=>p.Score).SequenceEqual(plain.Select(p=>p.Score))&&penalty.Cost(run)==damageCost,
+       "Removing the souvenir restores item priorities and leaves pooled Eldritch estimates unchanged");
     run.AddRelic("shopkeepers_favor");
     Check(c.Items().Select(p=>p.Score).SequenceEqual(plain.Select(p=>p.Score)),"An economy souvenir does not select a damage build");
     run.RemoveGear("shopkeepers_favor");

@@ -16,9 +16,14 @@ public class Drawback {
    {"itemcost","Item cost"},{"shopitemcost","Item cost"},{"itemgoldcost","Item cost"},{"strength","Strength"},
    {"agility","Agility"},{"intelligence","Intelligence"},{"intelucence","Intelligence"},{"intellect","Intelligence"},{"allstats","All stats"}
  };
+ internal static bool PenaltyRow(string line){
+   return Parse(line)!=null||line.TrimEnd().EndsWith(":")&&names.ContainsKey(DB.Key(line));
+ }
  public static Drawback Parse(string line){
    string value=line.Trim().ToLowerInvariant().Replace('−','-').Replace('–','-').TrimEnd('.','!');
    value=Regex.Replace(value,@"^eldritch\s*[:\-]?\s*","");
+   // Windows OCR can read the percent sign on a door prize as 0/0.
+   if(value.StartsWith("lose "))value=Regex.Replace(value,@"(?<=\d)0/0(?=\s)","%");
    var m=Regex.Match(value,@"^lose\s+(?<n>\d{1,3})\s*(?<pct>%?)\s*(?<stat>[a-z ]+)$");
    if(!m.Success)m=Regex.Match(value,@"^(?<stat>[a-z ]+?)\s*:?\s*(?<sign>[-+])\s*(?<n>\d{1,3})\s*(?<pct>%?)$");
    if(!m.Success)m=Regex.Match(value,@"^(?<sign>[-+])\s*(?<n>\d{1,3})\s*(?<pct>%?)\s*(?<stat>[a-z ]+)$");
@@ -32,33 +37,35 @@ public class Drawback {
    if((m.Groups["sign"].Value=="+")!=(stat=="Item cost"))return null;
    return new Drawback{Stat=stat,Amount=int.Parse(m.Groups["n"].Value),Percent=m.Groups["pct"].Value=="%"};
  }
- // These are recommendation weights, not win probabilities. A loss matters more if the
- // current build depends on the affected stat, or if there are many shops left to visit.
- public double Cost(Run r){
-   var plan=new BuildPlan(r);
-   bool attacks=plan.Direction==BuildPlan.Attack||!plan.Casting&&(Coach.Carry(r.Hero)||r.Hero.EndsWith("_kunkka")||r.Hero.EndsWith("_axe"));
-   bool spells=plan.Casting||!attacks||r.Owned.Any(i=>i.Contains("kaya")||i.Contains("octarine"));
-   double weight;
-   switch(Stat){
-     case "Movement speed":weight=Percent?.014:.0028;break;
-     case "Attack speed":weight=(attacks?.014:.005)*(Percent?1:.55);break;
-     case "Attack damage":weight=(attacks?.013:.004)*(Percent?1:.6);break;
-     case "Spell amplification":weight=spells?.016:.005;break;
-     case "Max health":weight=(Percent?.014:.00055)*(r.Lives==0?1.6:1);break;
-     case "Max mana":weight=r.Relics.Contains("berserkers_blood")?0:(Percent?.009:.0004)*(spells?1.35:1);break;
-     case "Item cost":weight=.004+.0011*Math.Max(0,13-r.Stage);break;
-     case "All stats":weight=.028;break;
-     case "Intelligence":weight=spells?.012:.007;break;
-     case "Strength":weight=Coach.Front(r.Hero)||r.Lives==0?.014:.009;break;
-     default:weight=attacks?.012:.006;break;
-   }
-   string affected=Stat=="Max mana"?"mana":Stat=="Max health"?"health":
-      Stat=="Spell amplification"?"spell amp":Stat=="All stats"?"attributes":
-      Stat=="Strength"||Stat=="Intelligence"||Stat=="Agility"?Stat:Stat.ToLowerInvariant();
-   if(SouvenirItems.Values(r,affected))weight*=1.5;
-   return Math.Min(.40,weight*Amount);
+ // thewondercow, https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1318s
+ // Magnitudes in percentage points per item across heroes. The chart
+ // at 22:00 groups by stat, with no multiplier for the printed amount.
+ internal const double FullAverage=.85,PairedEstimate=.01;
+ static readonly Dictionary<string,double> fullPoints=new Dictionary<string,double>{
+    {"All stats",1.86},{"Strength",1.26},{"Spell amplification",1.12},
+    {"Movement speed",1.08},{"Max health",.93},{"Item cost",.86},
+    // Approximate centers of the five unlabeled dots on the same axis.
+    {"Attack speed",.82},{"Agility",.49},{"Intelligence",.43},{"Attack damage",.38},{"Max mana",.19}
+ };
+ internal static Drawback Read(IEnumerable<Readout> lines){
+    var losses=lines.Select(l=>Parse(l.Text)).Where(d=>d!=null)
+       .GroupBy(d=>new{d.Stat,d.Amount,d.Percent}).Take(2).ToArray();
+    return losses.Length==1?losses[0].First():null;
  }
- public static List<Pick> Rank(IEnumerable<Pick> options,Dictionary<string,Readout> slots,List<Readout> labels,Run r,Func<int,int> z,bool door){
+ internal double Points(Run run,bool paired){
+    if(Amount==0||Stat=="Max mana"&&run.Relics.Contains("berserkers_blood"))return 0;
+    if(paired)return PairedEstimate;
+    return fullPoints[Stat];
+ }
+ // These bands only control the badge. Scoring uses the unrounded estimate.
+ internal string Harm(Run run,bool paired){
+    double points=Points(run,paired);
+    return points==0?"NONE":paired?"≈0":points<FullAverage?"LOW":points<1?"MED":points<1.5?"HIGH":"SEVERE";
+ }
+ // The guide treats the paired estimate as negligible, as advised at 21:40.
+ // Only a penalty without a positive augment gets a score deduction.
+ public double Cost(Run run){return Points(run,false)/100;}
+ public static List<Pick> Rank(IEnumerable<Pick> options,Dictionary<string,Readout> slots,List<Readout> labels,Run r,Func<int,int> z,bool door,ICollection<Pick> bonuses=null){
    var penalties=new Dictionary<string,Drawback>();
    var badges=new HashSet<string>();
    foreach(var l in labels){
@@ -75,14 +82,13 @@ public class Drawback {
    var ranked=new List<Pick>();
    foreach(var option in options.Where(p=>slots.ContainsKey(p.Id))){
      var p=new Pick(option.Id,option.Score,option.Why){Goal=option.Goal,Source=option.Source};
-     // In the text-only shop and augment picker an ability or equipped
-     // souvenir upgrade carries a positive effect of its own. Preserve
-     // that rating while still showing the player the drawback.
-     bool mixed=!door&&(Coach.AugmentSkill(p.Id,r.Hero)!=null||
-       r.Relics.Any(s=>p.Id.StartsWith("relic_"+s+"_"))||
-       (p.Id=="item_active_bonus"||p.Id=="item_extra_charge")&&r.Owned.Any(id=>SocketRules.Supports(p.Id,id)));
+     // The picker and text-only shop already identify positive augments,
+     // including innates with no leveled skill or common name prefix.
+     bool mixed=bonuses!=null&&bonuses.Contains(option);
      Drawback loss;
      if(penalties.TryGetValue(p.Id,out loss)){
+       // Door-prize costs use the same stat table as a proxy. The video
+       // does not report separate estimates for those offers.
        if(!mixed)p.Score-=loss.Cost(r);
        string reason=DB.Name(r.Hero);
        if(DB.Links.ContainsKey(p.Id)){
@@ -91,7 +97,7 @@ public class Drawback {
        }
        p.Why=(mixed||p.Id.EndsWith("_souvenir_augment")?p.Why:reason)+" · "+loss.Label;
      }else if(badges.Contains(p.Id)){
-       if(!mixed)p.Score-=.055;
+       if(!mixed)p.Score-=FullAverage/100;
        p.Why="Eldritch · check the drawback";
      }
      ranked.Add(p);

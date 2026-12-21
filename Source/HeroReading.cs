@@ -13,7 +13,7 @@ public partial class Vision {
    ResetShopAdvice();recentRoster=null;walletMatched=false;
    earlier.Clear();priorIcons=null;seenInventory=null;priorRelics.Clear();seenRelics=null;priorAuras=null;
    previousHearts=null;previousCourier=null;observedStage=0;lastSockets=null;wins=0;prevVictory="";
-   lastHero="";seenHero=0;pinned=postPick=false;
+   lastHero="";seenHero=0;pinned=postPick=doorPrizeSeen=false;
  }
  static string HeroName(string value){
    string key=DB.Key(value);

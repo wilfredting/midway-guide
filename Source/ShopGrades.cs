@@ -7,9 +7,27 @@ namespace Midway {
 public partial class Vision {
  internal sealed class AugmentCard {
     internal Rectangle Box;
-    internal bool Standalone;
+    internal bool Standalone,PairedPenalty;
     internal List<Readout> Lines;
     internal string Rarity;
+    // Keep the red strip tied to its benefit when grading it separately.
+    internal IEnumerable<AugmentCard> GradeRows(){
+       if(Rarity=="eldritch"){
+          // A pure penalty has the full end of the rarity strip available.
+          var space=new Rectangle(Box.Right-3*Box.Height,Box.Top,3*Box.Height,Box.Height);
+          yield return new AugmentCard{Box=space,Rarity=Rarity,Standalone=Standalone,Lines=Lines};
+          yield break;
+       }
+       var red=Lines.Where(t=>t.Y>Box.Top+Box.Height/2&&Drawback.PenaltyRow(t.Text)).ToList();
+       if(red.Count==0){yield return this;yield break;}
+       yield return new AugmentCard{Box=Box,Rarity=Rarity,Standalone=Standalone,Lines=Lines.Except(red).ToList()};
+       // Stay to the left of the curse icon and clear of the printed amount.
+       int right=Box.Right-Box.Height*3/2;
+       int left=Math.Max(right-3*Box.Height,red.Max(t=>t.Box.Right)+Box.Height/5);
+       int top=red[0].Y-Box.Height/2;
+       if(top>=Box.Bottom&&right-left>=Box.Height)
+          yield return new AugmentCard{Box=new Rectangle(left,top,right-left,Box.Height),Rarity="eldritch",PairedPenalty=true,Lines=red};
+    }
  }
  static readonly string[] GradesByRarity={"common","uncommon","rare","legendary","eldritch"};
  internal static bool IsRarity(string text){return GradesByRarity.Contains(DB.Key(text));}
@@ -22,7 +40,7 @@ public partial class Vision {
        t.Y<title.Y+z(155)&&IsRarity(t.Text));
     if(band==null)return null;
     var block=lines.Where(t=>Math.Abs(t.X-band.X)<z(146)&&t.Y>title.Y+z(10)&&
-       (t.Y<=band.Y+z(7)||t.Y<=band.Y+z(38)&&Drawback.Parse(t.Text)!=null)).ToList();
+       (t.Y<=band.Y+z(7)||t.Y<=band.Y+z(38)&&Drawback.PenaltyRow(t.Text))).ToList();
     var box=new Rectangle(band.X+z(104),band.Y-z(10),z(29),z(20));
     if(box.Right>w||box.Bottom>h)return null;
     return new AugmentCard{Box=box,Lines=block,Rarity=DB.Key(band.Text)};
@@ -122,8 +140,9 @@ public partial class Vision {
           // A red penalty below a normal rarity modifies the same card.
           // A lone Eldritch strip represents only a penalty.
           if(rarity!="eldritch")block.AddRange(section.Where(l=>l.Y>band.Y+z(7)&&l.Y<=band.Y+z(36)&&
-             Drawback.Parse(l.Text)!=null));
-          top=band.Y+z(10);
+             Drawback.PenaltyRow(l.Text)));
+          // Never borrow a previous card's penalty as the next card's effect.
+          top=block.Where(t=>t.Y>band.Y+z(7)).Select(t=>t.Y+z(7)).DefaultIfEmpty(band.Y+z(10)).Max();
           if(shop.Popup!=null&&shop.Popup.Box.IntersectsWith(box))continue;
           if(shop.Cards.Any(c=>c.Box.IntersectsWith(box)))continue;
           shop.Cards.Add(new AugmentCard{Box=box,Lines=block,Rarity=rarity,Standalone=side});
@@ -131,23 +150,23 @@ public partial class Vision {
     }
  }
  const double UncommonBonus=.04,RareBonus=.08,LegendaryBonus=.14;
+ internal static string ValueGrade(double value){
+    return value>=.52?"S":value>=.34?"A":value>=.24?"B":value>=.14?"C":"D";
+ }
  // Grade the modifier itself. A great roll on an expensive or off-plan
  // host should never override the separate BUY / SAVE / PIN decision.
  internal static string Grade(Coach coach,AugmentCard card){
     var details=card.Lines;
     var r=coach.R;
     if(card.Rarity=="eldritch"){
-       var losses=details.Select(l=>Drawback.Parse(l.Text)).Where(d=>d!=null)
-          .GroupBy(d=>new{d.Stat,d.Amount,d.Percent}).Select(g=>g.First()).ToArray();
-       if(losses.Length!=1)return "?";
-       // Use the same cost as a mixed augment. Measure how much of a
-       // rarity bonus it would erase, with S reserved for no effective loss.
-       double cost=losses[0].Cost(r);
-       return cost==0?"S":cost<UncommonBonus?"A":cost<RareBonus?"B":cost<LegendaryBonus?"C":"D";
+       var loss=Drawback.Read(details);
+       return loss==null?"?":loss.Harm(r,card.PairedPenalty);
     }
+    // A paired penalty must neither lower the benefit grade nor be
+    // mistaken for a positive modifier such as bonus attack damage.
+    details=details.Where(l=>Drawback.Parse(l.Text)==null).ToList();
     var skill=ShopSkill(r.Hero,details);
     var bonus=SouvenirBonus(r,details);
-    var loss=details.Select(l=>Drawback.Parse(l.Text)).FirstOrDefault(t=>t!=null);
     double value;
     if(bonus!=null){
        value=bonus.Score*.65+(new BuildPlan(r).Matches(bonus.Id)?.09:0);
@@ -155,7 +174,7 @@ public partial class Vision {
        int rank=Coach.AugmentRank(r,skill);
        if(rank==0)return r.Spent>0?"C":"?";
        var plan=new BuildPlan(r);
-       if(plan.Secondary(skill))return loss!=null||card.Rarity=="common"?"D":"C";
+       if(plan.Secondary(skill))return card.Rarity=="common"?"D":"C";
        string premium=PremiumBonus(r,skill,null,details);
        var offer=SkillOffer(coach,skill,details,premium);
        value=offer.Score;
@@ -170,8 +189,7 @@ public partial class Vision {
           Math.Min(.28,other.Score):other.Score;
     }
     value+=card.Rarity=="legendary"?LegendaryBonus:card.Rarity=="rare"?RareBonus:card.Rarity=="uncommon"?UncommonBonus:0;
-    if(loss!=null)value-=loss.Cost(r);
-    return value>=.52?"S":value>=.34?"A":value>=.24?"B":value>=.14?"C":"D";
+    return ValueGrade(value);
  }
 }
 }

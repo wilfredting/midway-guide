@@ -11,7 +11,7 @@ public partial class Vision {
    internal string Id,Release,Skipped;
    internal int Cost,Parts;
    internal double Base,Value,Bonus;
-   internal bool Pinned,Side,Consolidates,PartsReady;
+   internal bool Pinned,Side,Consolidates,PartsReady,PureLoss;
    internal Rectangle Pin;
    // A pin preserves one particular offer. The price on that offer can
    // be very different from the total for finishing its recipe.
@@ -97,7 +97,7 @@ public partial class Vision {
    // Rank damage modifiers on the boss skill above generic utility or mana.
    if(skill=="windrunner_focusfire_dc")
       return value+(details.Any(t=>DB.Key(t.Text).StartsWith("damagereduction"))?.265:.115);
-   if(details.Any(t=>DB.Key(t.Text).StartsWith("attackdamage")))return value+.12;
+   if(details.Any(t=>DB.Key(t.Text).StartsWith("attackdamage")&&!Drawback.PenaltyRow(t.Text)))return value+.12;
    return value;
  }
  // Only a matching modifier's purchase history is relevant. A popular

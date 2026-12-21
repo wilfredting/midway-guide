@@ -47,8 +47,38 @@ public static partial class Program {
    }
    log("NPC cards · Keeno video choice, fallback for an absent card, Tubby with a shared gold label");
  }
+ static void CheckSouvenirPriority(string hero,string relic){
+   var run=new Run{Hero=hero,Lives=2};
+   var guide=new Coach(run);
+   var skills=DB.Skills[hero];
+   var original=guide.Strategy.Priority.ToArray();
+   run.AddRelic(relic);
+   var order=guide.Plan().Select(p=>p.Id).ToArray();
+   var basics=order.Where(skills.Take(3).Contains).ToArray();
+   var links=DB.Links[relic];
+   string label=DB.Name(hero)+" / "+DB.Name(relic);
+   Check(order.Length==skills.Length&&!skills.Except(order).Any(),label+" lists every skill once");
+   Check(new[]{original,guide.Strategy.Alternate}.Any(path=>path!=null&&
+      path.First(skills.Take(3).Contains)==basics[0]&&
+      skills.Skip(3).All(id=>Array.IndexOf(path,id)==Array.IndexOf(order,id))),
+      label+" · keep an established opening and special skill order");
+   Check(!links.Contains(basics[2])||links.Contains(basics[1]),
+      label+" should prefer "+DB.Name(basics[2])+" over "+DB.Name(basics[1]));
+   for(int mask=1;mask<1<<skills.Length;mask++){
+      run.LevelButtons=mask;
+      Check(guide.NextSkill()==order.First(s=>(mask&(1<<Array.IndexOf(skills,s)))!=0),
+         label+" · pick the first available skill on the plan for buttons "+mask);
+   }
+   run.LevelButtons=0;
+   if(!DB.Early.Contains(relic)){
+      guide.Advance(basics[0]);
+      Check(guide.NextSkill()==basics[1],label+" · estimated second point matches the plan");
+   }
+   run.RemoveGear(relic);
+   Check(guide.Plan().Select(p=>p.Id).SequenceEqual(original),label+" · restore the default order");
+ }
  static void CheckStrategies(Action<string> log){
-   int starts=0;
+   int starts=0,souvenirs=0;
    foreach(var id in DB.Heroes){
      var run=new Run{Hero=id,Lives=2};var c=new Coach(run);var sheet=c.Strategy;
      var skills=DB.Skills[id];
@@ -63,6 +93,10 @@ public static partial class Program {
      }
      run.LevelButtons=0;
      Check(skills.Take(3).Contains(c.NextSkill()),id+" first point needs no special unlock");
+     foreach(var link in DB.Links.Where(pair=>pair.Value.Any(skills.Contains))){
+        CheckSouvenirPriority(id,link.Key);
+        souvenirs++;
+     }
      foreach(string relic in DB.Early.Where(key=>DB.Links[key].Any(skills.Contains)).Concat(new string[]{null})){
        var trial=new Coach(run.Clone());
        if(relic!=null)trial.R.Relics.Add(relic);
@@ -88,6 +122,25 @@ public static partial class Program {
      }
      Check(vendors.Any(p=>p.Why.StartsWith("Video "))&&list.Any(p=>!p.Why.StartsWith("Video ")),id+" mixed advice");
    }
+   var hood=new Run{Hero="npc_dota_hero_hoodwink"};
+   var hoodGuide=new Coach(hood);
+   hood.AddRelic("bandits_net");
+   Check(hoodGuide.NextSkill()=="hoodwink_acorn_shot","Bandit's Net keeps the Acorn Shot opening");
+   hoodGuide.Advance("hoodwink_acorn_shot");
+   hood.LevelButtons=6; // W and E
+   Check(hoodGuide.NextSkill()=="hoodwink_bushwhack","Bandit's Net puts Bushwhack ahead of Scurry at level two");
+   hood.LevelButtons=4;
+   Check(hoodGuide.NextSkill()=="hoodwink_scurry","A locked Bushwhack leaves Scurry available");
+   hood.LevelButtons=0;
+   Check(hoodGuide.Forecast().NextSkill=="Bushwhack","The estimated level-two plan agrees with the HUD");
+   hood.RemoveGear("bandits_net");
+   Check(hoodGuide.NextSkill()=="hoodwink_scurry","Without Bandit's Net the default order still applies");
+   var lina=new Run{Hero="npc_dota_hero_lina",LevelButtons=6,Relics={"dancing_dragon","smoldering_soul"}};
+   var linaGuide=new Coach(lina);
+   lina.Owned.AddRange(new[]{"item_greater_crit","item_monkey_king_bar"});
+   Check(linaGuide.NextSkill()=="lina_fiery_soul","Two boosted follow-ups favor the invested attack build");
+   lina.Owned=new List<string>{"item_kaya","item_octarine_core"};
+   Check(linaGuide.NextSkill()=="lina_light_strike_array","The same souvenirs favor Light Strike Array for a caster");
    var captain=new Run{Hero="npc_dota_hero_kunkka",Spent=17};
    captain.Ranks[3]=3;captain.Relics.Add("tiny_boat");
    Check(!new Coach(captain).CanLearn(3),"Tiny Boat cannot grant a fourth rank");
@@ -121,6 +174,7 @@ public static partial class Program {
    Check(wind.Items().Single(x=>x.Id=="item_aghanims_shard").Score<.18,"Avoid a poor hero-specific shard");
    var oracle=new Coach(new Run{Hero="npc_dota_hero_oracle"});
    Check(oracle.Items().Single(x=>x.Id=="item_aghanims_shard").Score>.5,"Oracle's opening Shard");
+   log(souvenirs+" souvenir skill orders · every combination of visible buttons and removal across "+DB.Heroes.Count+" heroes");
    log(starts+" openings simulated through 14 points with and without early unlocks");
    log("31 video chapters · skill priorities, visible buttons, hero items, vendors, early unlocks and duplicate auras");
  }

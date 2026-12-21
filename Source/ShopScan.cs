@@ -109,8 +109,10 @@ public partial class Vision {
        var price=ShopPrice(plane,lines.Where(l=>Math.Abs(l.X-cx)<z(102)&&Math.Abs(l.Y-mid-z(9))<=z(8)),gold,part);
        var title=lines.FirstOrDefault(t=>Math.Abs(t.X-cx)<z(124)&&Math.Abs(t.Y-mid+z(10))<z(10)&&DB.Key(t.Text)==DB.Key(DB.Name(part)));
        bool owned=lines.Any(t=>Math.Abs(t.X-cx)<z(120)&&Math.Abs(t.Y-mid-z(9))<=z(10)&&DB.Key(t.Text)=="owned");
+       bool dim=title!=null&&plane.DimmedOffer(title.Box);
+       if(!owned&&dim&&price<0)owned=plane.OwnedComponent(cx,mid,z);
        recipe.Parts.Add(new Shelf(part,price,component,RowArea(component,z)){
-           Owned=owned,Disabled=owned||title!=null&&plane.DimmedOffer(title.Box)
+           Owned=owned,Disabled=owned||dim
        });
      }
      var rows=recipe.Parts;

@@ -78,9 +78,10 @@ public static partial class Program {
      lines[lines.Count-2].Text="ELDRITCH";
      Check(!read().Any(m=>m.Title.StartsWith("BUY")),"A curse alone can wait for a clean roll");
      const string ability="windrunner_windrun_AbilityCooldown";
-     var mixed=Drawback.Rank(new[]{new Pick(ability,.33,"Windrun")},
+     var bonuses=new[]{new Pick(ability,.33,"Windrun")};
+     var mixed=Drawback.Rank(bonuses,
         new Dictionary<string,Readout>{{ability,Line("Windrun",300,400)}},
-        new List<Readout>{Line("ALL STATS: -4",300,501)},run,n=>n,false).Single();
+        new List<Readout>{Line("ALL STATS: -4",300,501)},run,n=>n,false,bonuses).Single();
      Check(mixed.Score==.33&&mixed.Why.Contains("All stats"),"Text-only mixed bonuses disclose the penalty without lowering priority");
      run.Stage=12;
      lines.RemoveRange(3,lines.Count-3);
@@ -112,6 +113,9 @@ public static partial class Program {
      run.Ranks[3]=2;run.Owned.Add("item_greater_crit");
      Check(read().Any(t=>t.Title=="PIN · Focus Fire"&&t.Why.Contains("398")&&t.Box.Contains(2161,173)),
        "Preserve a reachable boss augment before rolling the side panel");
+     lines.Add(Line("ALL STATS: -4",1930,293));
+     Check(read().Any(t=>t.Title=="PIN · Focus Fire"),"A paired drawback cannot veto a valuable pin");
+     lines.RemoveAt(lines.Count-1);
      lines.Last().Text="COMMON";
      Check(!read().Any(m=>m.Title.StartsWith("PIN")),"A routine upgrade does not tie up the side panel");
      lines.Last().Text="RARE";
@@ -129,9 +133,15 @@ public static partial class Program {
      plane=new Plane(image);
      var reject=read();
      Check(reject.Any(t=>t.Title=="UNPIN · Dragon Lance")&&!reject.Any(t=>t.Title.StartsWith("BUY")),
-       "A drawback on a later ingredient invalidates earlier plain components");
+       "A pin without any owned components still needs a reason to keep it");
      gold.Text="1,550";
-     Check(!read().Any(t=>t.Title.StartsWith("BUY")),"Never purchase a recipe being released");
+     var spare=read();
+     Check(spare.Any(t=>t.Title=="BUY · Blade of Alacrity")&&!spare.Any(t=>t.Title.StartsWith("UNPIN")),
+       "Buy the clean Blade and wait for another Belt · "+string.Join(", ",spare.Select(m=>m.Title+" / "+m.Why)));
+     run.Owned.Add("item_blade_of_alacrity");
+     lines[4].Text="TOTAL: 550";lines[6].Text="OWNED";
+     Check(read().Any(t=>t.Title=="UNPIN · Dragon Lance"&&t.Why.Contains("clean")),
+       "After buying the clean piece, release the cursed roll so the remaining part can change");
      log("Shop · pre-boss targets, rare augment pins, mixed benefits and pure Eldritch parts");
      log("Shop · clipped reroll and totals, surcharge, split prices and two separately priced Mithril Hammers");
    }

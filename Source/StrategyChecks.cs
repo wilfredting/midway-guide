@@ -6,6 +6,8 @@ namespace Midway {
 public static partial class Program {
  static void CheckStrategy(Action<string> log){
     CheckLinaPriority(log);
+    CheckShardGrades(log);
+    CheckShopHistory(log);
     var lina=new Run{Hero="npc_dota_hero_lina",Spent=8,Ranks=new[]{3,2,1,2,0,0,0}};
     var guide=new Coach(lina);
     Func<Pick> keeno=()=>guide.Vendors().First(p=>p.Id.StartsWith("tonko."));
@@ -191,6 +193,83 @@ public static partial class Program {
        Check(cards.RewardCards.ContainsKey(missing)&&cards.Display(false,true).Last().Notes.Any(t=>t.EndsWith("No data")),
           "A valid reward without a statistical row remains visible · "+cards.Summary);
     }
+ }
+ static void CheckShardGrades(Action<string> log){
+    var shard=new Vision.Shelf("item_aghanims_shard",-1,new Rectangle(1730,615,67,48),new Rectangle(1708,587,357,151));
+    var store=new Vision.ShopScan{Specials={shard}};
+    foreach(var hero in DB.Heroes){
+       var coach=new Coach(new Run{Hero=hero,Stage=4,Lives=2,Gold=407});
+       var offers=coach.Items(store);
+       var read=new Reading{State=coach.R,Shop=store,Backstage=new RunPlan(coach,offers)};
+       var badge=read.Display(false,true).Single(m=>m.ItemId==shard.Id&&m.Grade!=null);
+       var pick=offers.Single(p=>p.Id==shard.Id);
+       Check(badge.Grade==Vision.ValueGrade(pick.Score),hero+" · Shard badge matches the current shop ranking");
+    }
+    var hood=new Run{Hero="npc_dota_hero_hoodwink",Stage=4};
+    hood.AddRelic("bandits_net");
+    var visit=new Reading{State=hood,Shop=store,Backstage=new Coach(hood).Forecast()};
+    Func<Mark> rank=()=>visit.Display(false,true).SingleOrDefault(m=>m.Grade!=null);
+    var grade=rank();
+    Check(grade!=null&&grade.Grade=="D"&&grade.Box.Left>1998&&shard.Area.Contains(grade.Box)&&visit.Primary==null,
+       "Hoodwink sees a low Shard grade clear of its name even if the price is unreadable");
+    visit.State=new Run{Hero="npc_dota_hero_oracle",Stage=4};
+    visit.Backstage=new Coach(visit.State).Forecast();
+    Check(rank().Grade=="S","Oracle prioritizes the Shard");
+    shard.Disabled=true;
+    Check(rank()==null,"Do not grade a sold Shard");
+    shard.Disabled=false;store.Specials.Clear();store.Singles.Add(shard);
+    Check(rank().Grade=="S"&&!visit.Display(true,true).Any(m=>m.Grade!=null),"Grade a standalone Shard only when badges are visible");
+    log("Shard · "+DB.Heroes.Count+" heroes, standalone and limited offers, unreadable price and sold card");
+ }
+ static void CheckShopHistory(Action<string> log){
+    const string staff="item_force_staff",boots="item_dc_force_boots";
+    var recipe=Quote(staff,1200);
+    recipe.Pinned=true;recipe.Pin=new Rectangle(653,192,37,37);
+    recipe.Parts.Add(new Vision.Shelf("item_staff_of_wizardry",-1,Rectangle.Empty,Rectangle.Empty){Owned=true,Disabled=true});
+    recipe.Parts.Add(Quote("item_fluffy_hat",250));
+    var shop=new Vision.ShopScan{Recipes={recipe}};
+    Func<Run,string,Reading> visit=(state,item)=>{
+       var read=new Reading{State=state.Clone()};
+       var bag=new List<Found>();
+       if(item!=null)bag.Add(new Found(item,new Rectangle(1500,1260,80,60),1));
+       new Vision(true).Grid(read,shop,1440,new Coach(read.State),bag,n=>n);
+       return read;
+    };
+    using(var image=new Bitmap(2560,1440)){
+       var screen=new Plane(image);
+       foreach(var hero in DB.Heroes){
+          var run=new Run{Hero=hero,Stage=8,Gold=407,Lives=1,Owned={boots,"item_octarine_core"}};
+          run.AddRelic("shopkeepers_favor");
+          Check(!visit(run,"item_aether_lens").Marks.Any(m=>m.Title.StartsWith("UNPIN")),
+             hero+" · remembered Force Boots alone cannot unpin Force Staff");
+          Check(visit(run,boots).Marks.Any(m=>m.Title=="UNPIN · Force Staff"&&m.Why.Contains("Force Boots")),
+             hero+" · identify the visible upgrade containing Force Staff");
+          var eye=new Vision();eye.Arm(hero);
+          var intro=new List<Readout>{Line(DB.Name(hero),773,1218),Line("INTRO",1180,0),Line("UP NEXT: STAGE 1-1",1180,84),
+             Line("Claim your door prize",70,220),Line("Choose your free souvenir!",520,450)};
+          var start=eye.Evaluate(intro,screen,run,new Profile()).State;
+          Check(start.Hero==hero&&start.Owned.Count==0&&start.Relics.Count==0&&start.Stage==1,
+             hero+" · a new intro drops the previous build");
+          start.Owned.Add("item_boots");
+          Check(eye.Evaluate(intro,screen,start,new Profile()).State.Owned.Contains("item_boots"),
+             hero+" · repeat intro frames keep the new inventory");
+          var coach=new Coach(start);
+          var op=coach.DoorPrizes.FirstOrDefault(o=>o.picked>0&&o.wr.HasValue&&o.offered>0);
+          if(op==null)continue;
+          var reward=new Reading{State=start,DoorPrize=true,HoverItem=op.option,Backstage=coach.Forecast()};
+          reward.RewardCards.Add(op.option,new Rectangle(730,430,80,80));
+          var notes=reward.Display(false,true).Last().Notes;
+          Check(notes.Any(n=>n.Contains(" · End "))&&notes.Any(n=>n.StartsWith("Door ")&&n.Contains(" pp")&&n.Contains("% picked"))&&
+             notes.Any(n=>n.Contains(" picks in ")),hero+" · distinguish opening results, popularity and final ownership");
+          reward.DoorPrize=false;
+          Check(!reward.Display(false,true).Last().Notes.Any(n=>n.StartsWith("Door ")),hero+" · no opening stats on later choices");
+       }
+    }
+    var hood=new Run{Hero="npc_dota_hero_hoodwink",Stage=8,Gold=407,Lives=1};
+    hood.AddRelic("bandits_net");
+    Check(!visit(hood,"item_aether_lens").Marks.Any(m=>m.Title.StartsWith("UNPIN")),
+       "The shop's owned Staff of Wizardry counts toward the pinned recipe");
+    log("Shop history · "+DB.Heroes.Count+" heroes, opening evidence and Force Staff pin with a visible component or upgrade");
  }
 }
 }
