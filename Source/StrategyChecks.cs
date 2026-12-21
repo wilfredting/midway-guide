@@ -87,9 +87,48 @@ public static partial class Program {
     Check(coach.SouvenirUpgrade(true).Why.Contains("Random"),"A second souvenir makes the target uncertain");
     log("Crumpy · Crystal Maiden's lone Gorgon's Gem, card penalties and repeated captions");
  }
+ static void CheckShopUpgrades(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_void_spirit",Stage=9,Lives=2,Gold=100};
+    var shop=new Vision.ShopScan();
+    var euls=new Vision.Shelf(FinalBoss.Euls,2600,new Rectangle(465,184,79,58),Rectangle.Empty);
+    var wind=new Found(FinalBoss.Wind,new Rectangle(561,198,38,28),1);
+    euls.Revealed=new List<Found>{wind};
+    shop.Recipes.Add(euls);
+    var lace=new Vision.Shelf("item_wind_lace",225,new Rectangle(381,293,63,46),Rectangle.Empty);
+    euls.Parts.Add(lace);
+    var sale=new Vision.Shelf(FinalBoss.Euls,-1,new Rectangle(1297,330,50,36),new Rectangle(1280,317,268,90));
+    shop.Specials.Add(sale);
+    shop.Specials.Add(new Vision.Shelf("item_vladmir",1716,new Rectangle(1297,434,50,36),Rectangle.Empty));
+    var read=new Reading{State=run,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
+    Func<Mark[]> hints=()=>read.Display(false,true).Where(m=>m.Upgrade!=null).ToArray();
+    var shown=hints();
+    var side=shown.Single(m=>m.ItemId==sale.Id&&!m.NativeUpgrade);
+    Check(side.Upgrade==FinalBoss.Wind&&side.Box.Right<sale.Area.Left&&side.Box.Top>=sale.Icon.Top&&
+       side.Box.Bottom<=sale.Icon.Bottom&&side.UpgradeLink.X==sale.Icon.Left&&
+       shown.Single(m=>m.NativeUpgrade).Box==wind.Box&&shown.All(m=>m.ItemId!="item_vladmir"),
+       "Highlight a revealed Wind Waker in place and show it beside a limited Eul's, even without a price");
+    Check(shown.Any(m=>m.ItemId==lace.Id&&m.Upgrade==FinalBoss.Euls&&m.Box.Right<lace.Icon.Left)&&
+       !shown.Any(m=>m.ItemId==lace.Id&&m.Upgrade==FinalBoss.Wind)&&
+       read.Primary==null&&read.Display(true,true).Count==0,
+       "Show the immediate step from Wind Lace, with no purchase prompt or hidden-panel hints");
+    read.Popup=new Vision.ItemPopup{Id=sale.Id,Box=side.Box};
+    Check(!hints().Any(m=>m.Box==side.Box),"Keep previews off the tooltip even when the offer is visible");
+    read.Popup=null;lace.Owned=lace.Disabled=true;
+    Check(hints().Any(m=>m.ItemId==lace.Id&&m.Quiet&&m.Upgrade==FinalBoss.Euls)&&
+       !read.Display(false,true).Any(m=>m.Box==lace.Icon),"Owned parts keep a dim next step without a purchase star");
+    sale.Disabled=true;euls.Conflict=true;
+    Check(hints().Length==0,"Skip a sold offer and a conflicting recipe column");
+    sale.Disabled=false;euls.Conflict=false;
+    run.Stage=8;read.Backstage=new Coach(run).Forecast();
+    Check(!hints().Any(m=>FinalBoss.IsEscape(m.Upgrade)),"Respect the stage gate on the escape recipe");
+    run.Stage=9;run.Owned.Add(FinalBoss.Wind);read.Backstage=new Coach(run).Forecast();
+    Check(!hints().Any(m=>FinalBoss.IsEscape(m.Upgrade)),"A completed target no longer needs upgrade previews");
+    log("Shop upgrades · direct steps, native icons, limited offers, hidden and completed goals");
+ }
  static void CheckStrategy(Action<string> log){
     CheckGemReward(log);
     CheckPanelItems(log);
+    CheckShopUpgrades(log);
     CheckLinaPriority(log);
     CheckShardGrades(log);
     CheckShopHistory(log);

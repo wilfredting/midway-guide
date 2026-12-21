@@ -4,6 +4,41 @@ using System.Collections.Generic;
 using System.Drawing;
 namespace Midway {
 internal static class PlanBadges {
+ static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] next){
+    var icon=offer.Icon;
+    if(offer.Relic||offer.Disabled&&!offer.Owned||icon.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(icon))return;
+    var shop=read.Shop;
+    bool limited=shop.Specials.Contains(offer);
+    float s=icon.Width/(shop.Recipes.Contains(offer)?79f:limited?50f:63f);
+    var link=Point.Empty;
+    Action<string,Rectangle,bool> show=(id,box,native)=>{
+       if(box.Left<0||read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(box,2,2)))return;
+       marks.Add(new Mark(box,"",gold:read.Backstage.CoreParts.Contains(id),quiet:offer.Owned){
+          Badge=true,ItemId=offer.Id,Upgrade=id,NativeUpgrade=native,UpgradeLink=link});
+    };
+    var draw=new List<string>();
+    foreach(string id in next){
+       var seen=offer.Revealed==null?null:offer.Revealed.FirstOrDefault(hit=>hit.Id==id);
+       if(seen!=null)show(id,seen.Box,true);
+       else if(offer.Antique!=null&&offer.Antique.Id==id)show(id,offer.Antique.Box,false);
+       else draw.Add(id);
+    }
+    if(draw.Count==0)return;
+    // Use the gutter left of the artwork, clear of the star, name, price
+    // and any augment below it. Keep the whole group within one row.
+    int cols=draw.Count>3?2:1,rows=(draw.Count+cols-1)/cols;
+    float gap=5*s,height=Math.Min((cols==1?22:10)*s,(54*s-(rows-1)*gap)/rows);
+    float width=height*1.35f;
+    float right=icon.Left-(limited?20:12)*s,top=icon.Top+(icon.Height-rows*height-(rows-1)*gap)/2;
+    link=new Point(icon.Left,icon.Top+icon.Height/2);
+    if(read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.FromLTRB(
+       (int)(right-cols*(width+gap)),(int)top,icon.Left,(int)(top+rows*(height+gap)))))return;
+    for(int i=0;i<draw.Count;i++){
+       float x=right-width-(i%cols)*(width+gap),y=top+(i/cols)*(height+gap);
+       show(draw[i],Rectangle.Round(new RectangleF(x,y,width,height)),false);
+       link=Point.Empty;
+    }
+ }
  static void Inventory(Reading read,List<Mark> marks){
     if(read.Facts.Screen!="HUD"&&read.Facts.Screen!="Shop"&&read.Facts.Screen!="Backstage")return;
     var hovered=read.HoverGear;
@@ -59,8 +94,6 @@ internal static class PlanBadges {
     };
     if(read.SocketHover!=null)foreach(var row in read.SocketHover.GradeRows())gradeCard(row);
     if(shop==null)return notes;
-    foreach(var hint in shop.Antiques)
-       marks.Add(new Mark(hint.Box,""){Badge=true,Antique=true,ItemId=hint.Id});
     if(read.SocketNote!=null)notes.Add(read.SocketNote);
     var rows=shop.Cards.SelectMany(card=>card.GradeRows()).ToArray();
     var penalties=rows.Where(c=>c.Rarity=="eldritch").ToArray();
@@ -84,12 +117,17 @@ internal static class PlanBadges {
     }
     var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop);
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))
-       .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict&&!s.Owned).ToArray();
+       .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict);
     foreach(var group in all.GroupBy(s=>s.Id)){
+       // Filter by the next product so alternate ingredients still qualify.
+       // A limited Wraith Band can make a planned Vambrace too.
+       var next=RecipePaths.Parents(group.Key,panel.Hero).Where(needs.Missing.ContainsKey)
+          .OrderByDescending(panel.CoreParts.Contains).ToArray();
+       if(next.Length>0)foreach(var offer in group)AddUpgrades(read,marks,offer,next);
        List<string> goals;
        if(!needs.Missing.TryGetValue(group.Key,out goals))continue;
        int n=0;
-       foreach(var offer in group.OrderBy(t=>t.Disabled).ThenBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count)){
+       foreach(var offer in group.Where(t=>!t.Owned).OrderBy(t=>t.Disabled).ThenBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count)){
           badge(offer.Id,offer.Icon,panel.Loadout.CoreItems.Contains(goals[n++]));
        }
     }

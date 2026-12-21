@@ -11,7 +11,9 @@ public class Mark {
  internal PanelItems Items;
  internal RecipePreview Parts;
  internal RecipeDiagram Diagram;
- internal bool Badge,HideSide,HideFocus,Antique,CourierClear;
+ internal bool Badge,HideSide,HideFocus,NativeUpgrade,CourierClear;
+ internal string Upgrade;
+ internal Point UpgradeLink;
  internal Mark Alternative;
  internal int? RollQuote;
  internal string Grade;
@@ -430,7 +432,7 @@ public partial class Vision {
       if(identified&&ShopCursor.HasValue&&!eventCard&&a.SocketHover==null)a.HoverGear=InventoryHover(bag,ShopCursor.Value);
       if(scan!=null){
          a.Popup=scan.Popup;
-         ReadAntiques(screen,scan,r.Hero,z);
+         ReadRecipeUpgrades(screen,scan,r.Hero,z);
       }
       else if(a.HoverGear!=null||a.ShoppingBreak)
          a.Popup=ItemPopup.Find(screen,lines,EquipmentNames(EquipmentArt()),z);

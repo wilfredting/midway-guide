@@ -15,6 +15,9 @@ public partial class Vision {
     internal bool Disabled,HasIcon,Pinned,Relic,Owned,Conflict;
     internal List<Readout> Details=new List<Readout>();
     internal List<Shelf> Parts=new List<Shelf>();
+    // The game's thumbnails beside a recipe are never offers.
+    internal List<Found> Revealed;
+    internal Found Antique;
     internal Shelf(string id,int price,Rectangle icon,Rectangle area){
        Id=id;Price=price;Icon=icon;Area=area;
     }
@@ -23,8 +26,6 @@ public partial class Vision {
     internal List<Shelf> Recipes=new List<Shelf>(),Singles=new List<Shelf>(),Specials=new List<Shelf>();
     // Visible artwork whose column price is covered. Never purchase evidence.
     internal readonly List<Shelf> InspectOnly=new List<Shelf>();
-    // Visual hints only. A hidden upgrade is neither an offer nor owned gear.
-    internal readonly List<Found> Antiques=new List<Found>();
     internal readonly List<AugmentCard> Cards=new List<AugmentCard>();
     internal ItemPopup Popup;
     internal Shelf Augment,Life;

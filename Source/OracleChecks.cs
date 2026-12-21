@@ -7,10 +7,17 @@ namespace Midway {
 public static partial class Program {
  static void CheckAntiqueHint(Reading result,int h){
     var marks=result.Display(false,true);
-    var hint=marks.Single(m=>m.Antique);
-    Check(hint.Badge&&hint.ItemId=="item_dc_khanda"&&hint.Box.Left>=1200*h/1440&&hint.Box.Right<=1255*h/1440&&
-       hint.Box.Top<282*h/1440&&hint.Box.Bottom>282*h/1440&&result.Display(true,true).Count==0,
-       h+"p · show Khanda right of the hidden Crystalys upgrade and leave the revealed armor alone");
+    var hint=result.Shop.Recipes.Single(r=>r.Antique!=null).Antique;
+    Check(hint.Id=="item_dc_khanda"&&hint.Box.Left>=1200*h/1440&&hint.Box.Right<=1255*h/1440&&
+       hint.Box.Top<282*h/1440&&hint.Box.Bottom>282*h/1440&&
+       result.Shop.Recipes.Any(r=>r.Revealed!=null&&r.Revealed.Any(f=>f.Id=="item_dc_arcanists_armor")),
+       h+"p · distinguish the hidden Khanda from the revealed armor");
+    var orb=result.Shop.Recipes.SelectMany(r=>r.Parts).Single(t=>t.Id=="item_ultimate_orb");
+    var upgrade=marks.Single(m=>m.ItemId==orb.Id&&m.Upgrade!=null);
+    Check(upgrade.Upgrade=="item_dc_spell_prism"&&upgrade.Box.Right<orb.Icon.Left&&
+       upgrade.Box.Top>=orb.Icon.Top&&upgrade.Box.Bottom<=orb.Icon.Bottom&&
+       !marks.Any(m=>m.Upgrade==hint.Id)&&result.Display(true,true).Count==0,
+       h+"p · show the planned Spell Prism next to Ultimate Orb and keep the off-plan Khanda hidden");
  }
  static void CheckShopSouvenirs(Reading result,int h,bool sold){
     var shown=result.Display(false,true);

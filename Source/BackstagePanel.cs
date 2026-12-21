@@ -173,8 +173,11 @@ public static partial class Ink {
  static void DrawBackstage(Graphics g,Mark mark,Size view,float s){
     var p=mark.Panel;var recipe=mark.Parts;
     bool narrow=recipe!=null&&recipe.Narrow;
-    float x=10*s,w=Math.Min((narrow?202:282)*s,view.Width*.15f);
-    float left=x+10*s,inside=w-20*s;
+    float inset=(narrow?6:10)*s,x=inset,w=Math.Min((narrow?202:282)*s,view.Width*.15f);
+    // In a four-column shop the first component starts 729 units left
+    // of center. Leave the gutter beside it clear for its upgrade icons.
+    if(narrow)w=Math.Min(w,Math.Max(160*s,view.Width/2f-780*view.Height/1080f-x));
+    float left=x+inset,inside=w-2*inset;
     var rows=new List<Tuple<string,Color,bool>>();
     Action<string,Color,bool> line=(t,c,b)=>{
        var font=Face((narrow?10.5f:11.5f)*s,b);
@@ -219,7 +222,7 @@ public static partial class Ink {
     float height=fixedHeight+lineH*rows.Count+extra;
     Box(g,x,y,w,height,Bg,8*s,Line,1.2f*s);
     Text(g,p.Boss.ToUpperInvariant(),left,y+6*s,inside-64*s,16*s,10*s,Mint,true);
-    Text(g,mark.Title,left,y+6*s,inside,16*s,9*s,Faint,true,2);
+    Text(g,narrow?mark.Title.Replace(" + ","+"):mark.Title,left,y+6*s,inside,16*s,9*s,Faint,true,2);
     Text(g,p.Direction,left,y+24*s,inside,22*s,16*s,Paper,true);
     Text(g,p.Reason,left,y+46*s,inside,17*s,10.5f*s,Dim);
     if(!mark.HideFocus){

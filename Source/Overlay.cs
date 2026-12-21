@@ -53,11 +53,20 @@ public static partial class Ink {
       }
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
-         if(m.Antique){
-            Bitmap icon;
-            if(Art.Icons.TryGetValue(m.ItemId,out icon)){
-               Box(g,badge.X-1,badge.Y-1,badge.Width+2,badge.Height+2,Bg,2*s,C("A68ACD"),s);
-               g.DrawImage(icon,badge);
+         if(m.Upgrade!=null){
+            var edge=m.Gold?Gold:C("68B7FF");
+            Box(g,badge.X-s,badge.Y-s,badge.Width+2*s,badge.Height+2*s,
+               m.NativeUpgrade?Color.Transparent:Bg,2*s,edge,1.3f*s);
+            if(!m.NativeUpgrade)RecipeIcon(g,m.Upgrade,0,badge.X,badge.Y,badge.Width,badge.Height/23f);
+            if(m.Quiet)Box(g,badge.X-s,badge.Y-s,badge.Width+2*s,badge.Height+2*s,Color.FromArgb(110,Bg),2*s);
+            if(!m.UpgradeLink.IsEmpty){
+               float x=badge.Right+3*s,y=m.UpgradeLink.Y+dy,end=m.UpgradeLink.X+dx-2*s;
+               using(var shadow=new Pen(Bg,4*s))using(var pen=new Pen(m.Quiet?Faint:Paper,1.4f*s)){
+                  foreach(var stroke in new[]{shadow,pen}){
+                     g.DrawLine(stroke,x,y,end,y);
+                     g.DrawLines(stroke,new[]{new PointF(x+3*s,y-3*s),new PointF(x,y),new PointF(x+3*s,y+3*s)});
+                  }
+               }
             }
             continue;
          }

@@ -60,10 +60,25 @@ public static partial class Program {
           data.Hero=DB.Sniper;
           Check(live.Evaluate(lines,screen,run.Clone(),profile).Marks.Count==0&&live.DataUsed=="","Skip another selected hero");
        }
-       if(i==2)Check(action.Why.Contains("Vladmir"),"Keep the existing pin, no 148-gold Shard");
+       if(i==2){
+          Check(action.Why.Contains("Vladmir"),"Keep the existing pin, no 148-gold Shard");
+          var band=result.Shop.Specials.Single(t=>t.Id=="item_wraith_band");
+          Check(!result.Display(false,true).Any(m=>m.Upgrade!=null&&(m.ItemId==band.Id||m.ItemId=="item_vladmir")),
+             "Skip off-plan Vambrace and Ristul's Devotion on the Sabatons path");
+          var treads=run.Clone();
+          treads.Owned.Remove("item_phase_boots");treads.Owned.Add("item_power_treads");
+          var other=new Reading{State=treads,Shop=result.Shop,Backstage=new Coach(treads).Forecast()};
+          Check(other.Display(false,true).Any(m=>m.ItemId==band.Id&&m.Upgrade=="item_dc_vambrace"&&m.Box.Right<band.Area.Left),
+             "The same limited Wraith Band can make Vambrace for Treads of Ermacor");
+       }
        if(i==3||i==4)Check(action.Box.Contains(2184,995),"Second Phase Boots socket");
        if(i==5||i==7)Check(action.Box.Contains(1821,994),"Scepter socket after occupied slots");
-       if(i==6)Check(action.Why.Contains("Wraps"),"Reserve the six slots and keep the Wraps pin");
+       if(i==6){
+          Check(action.Why.Contains("Wraps"),"Reserve the six slots and keep the Wraps pin");
+          var hidden=result.Shop.Recipes.Single(t=>t.Id==wraps).Antique;
+          Check(hidden!=null&&result.Display(false,true).Any(m=>m.Upgrade=="item_dc_arcanists_armor"&&m.Box==hidden.Box),
+             "Reveal the planned armor beside the tent on Consecrated Wraps");
+       }
        if(i==8){
           Check(run.Owned.Contains(wraps)&&!run.Owned.Contains("item_shawl"),"Charge disk on equipped Wraps");
           // The old guide frame crosses the digits on this capture. Verify the
