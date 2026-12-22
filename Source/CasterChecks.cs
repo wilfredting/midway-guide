@@ -102,7 +102,60 @@ public static partial class Program {
        log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent star and mouse-out");
     }
  }
+ static void CheckTallAugments(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_bex",Stage=10,Lives=2,Spent=15,Ranks=new[]{4,4,4,3,0,0,0}};
+    run.AddRelic("bloated_bilesac");
+    var eye=new Vision(true);eye.Arm(run.Hero,true);
+    foreach(int h in new[]{1440,1080,720})using(var frame=new Bitmap(h*16/9,h)){
+       Func<int,int> px=n=>(int)Math.Round(n*h/1440.0);
+       var lines=new List<Readout>();
+       Action<string,int,int> add=(s,x,y)=>lines.Add(new Readout(s,new Rectangle(px(x-46),px(y-8),px(92),px(16))));
+       Action<int,int> dual=(x,y)=>{
+          add("THE HOWLING MASS",x-70,y);add("COOLDOWN:",x-95,y+32);add("MANA COST:",x-95,y+52);
+          add("ENGORGE",x-110,y+83);add("COOLDOWN:",x-95,y+115);add("MANA COST:",x-95,y+135);
+          add("COMMON",x,y+166);
+       };
+       add("Bex & Bogg",863,1232);add("Backstage",1280,44);
+       add("TOTAL: 2,155",673,347);add("TOTAL: 2,295",1075,347);
+       add("AUGMENTS",1876,173);dual(1887,226);add("500",1887,431);add("LIMITED TIME OFFER",1887,482);
+       add("ELDRITCH",1075,560);add("COSMIC HORRORS",1001,696);add("HORROR HEALTH: +80",1014,786);
+       add("COMMON",1075,858);
+       var shop=Vision.ScanShop(new Plane(frame),lines,1114,n=>(int)Math.Round(n*h/1080.0));
+       var read=new Reading{State=run,Shop=shop,Backstage=new Coach(run).Forecast(),ShoppingBreak=true};
+       var grades=read.Display(false,true).Where(m=>m.Grade!=null).ToArray();
+       var side=grades.SingleOrDefault(m=>m.Box.Contains(px(2014),px(392)));
+       Check(side!=null&&"SABCD".Contains(side.Grade)&&grades.Any(m=>m.Box.Contains(px(1200),px(858))&&m.Grade!="?"),
+          "Read the title above both effects and the full height of a long component augment at "+h);
+       lines.RemoveRange(2,lines.Count-2);
+       using(var g=Graphics.FromImage(frame)){
+          g.Clear(Color.FromArgb(32,22,35));
+          g.FillRectangle(Brushes.Black,px(1199),px(227),px(811),px(980));
+          g.FillRectangle(Brushes.DarkSlateGray,px(1202),px(230),px(805),px(974));
+          g.DrawImage(Art.Icons["item_dc_trickster_cloak"],px(1219),px(241),px(88),px(64));
+       }
+       add("TRICKSTER CLOAK",1366,265);add("AUGMENTS",1725,338);
+       dual(1835,372);add("THE HOWLING MASS",1775,576);add("DURATION: +1",1746,608);add("COMMON",1835,661);
+       add("ELDRITCH GRASP",1759,699);add("DAMAGE ON PULL: +150",1784,751);add("UNCOMMON",1835,784);
+       add("EMPTY",1835,848);add("RARE",1370,900);
+       var hover=eye.ForFrame().Evaluate(lines,new Plane(frame),run.Clone(),new Profile());
+       var ranks=hover.Display(false,true).Where(m=>m.Grade!=null).OrderBy(m=>m.Box.Top).ToArray();
+       Check(hover.Popup!=null&&ranks.Length==3&&ranks[0].Grade==side.Grade&&
+          ranks.All(m=>hover.Popup.Box.Contains(m.Box)&&"SABCD".Contains(m.Grade))&&
+          ranks.Select((m,i)=>m.Box.Contains(px(1960),px(538+123*i))).All(b=>b)&&
+          !hover.Display(true,true).Any(m=>m.Grade!=null)&&hover.Mode!="Augment"&&hover.Shop==null,
+          "Grade each occupied tooltip socket once, separate from offers and empty slots at "+h);
+       add("TOTAL: 2,155",673,347);add("TOTAL: 2,295",1075,347);
+       add("COSMIC HORRORS",593,477);add("DAMAGE: +125",593,507);add("COMMON",673,560);
+       var behind=Vision.ScanShop(new Plane(frame),lines,1114,n=>(int)Math.Round(n*h/1080.0));
+       read.Shop=behind;read.Popup=behind.Popup;
+       Check(behind.Cards.Count==1&&behind.Cards[0].Lines.Any(t=>t.Text=="COSMIC HORRORS")&&
+          read.Display(false,true).Count(m=>m.Grade!=null)==4,
+          "Keep socket ranks out of shop offers and grade the unobscured shop card at "+h);
+    }
+    log("Bex & Bogg · tall shop cards and three Trickster Cloak augments at three resolutions");
+ }
  static void CheckShopGrades(Action<string> log){
+    CheckTallAugments(log);
     var run=new Run{Hero="npc_dota_hero_snapfire",Stage=7,Lives=2,Spent=8,Ranks=new[]{4,1,1,2,0,0,0}};
     run.AddRelic("dragon_shells");
     var plan=new Coach(run).Forecast();
@@ -150,8 +203,9 @@ public static partial class Program {
        Func<Reading> read=()=>eye.Evaluate(lines,plane,run.Clone(),new Profile());
        eye.ShopCursor=new Point(548,421);
        var blade=read();
-       Check(blade.HoverItem=="item_blade_of_alacrity"&&blade.Display(false,true).Any(m=>m.Badge&&m.ItemId==blade.HoverItem),
-          "A tooltip covering two totals must leave the visible Blade of Alacrity outlined and inspectable");
+       Check(blade.HoverItem=="item_blade_of_alacrity"&&blade.HoverSlot!=null&&
+          !blade.Display(false,true).Any(m=>m.Badge&&m.ItemId==blade.HoverItem),
+          "Keep an off-plan Blade of Alacrity inspectable without highlighting it when two totals are covered");
        eye.ShopCursor=new Point(548,645);
        var belt=read();
        Check(belt.HoverItem=="item_belt_of_strength"&&belt.Display(false,true).Any(m=>m.Badge&&m.ItemId==belt.HoverItem),
@@ -213,13 +267,14 @@ public static partial class Program {
        Check(panel.Diagram.Paths.Any(p=>p.Last().Output=="item_ultimate_scepter"),
           "Scepter is the last step on that Midway route");
        var aghs=panel.Diagram.Rows.First(step=>step.Output=="item_ultimate_scepter");
-       Check(aghs.Inputs.All(panel.Diagram.Blue)&&panel.Diagram.Blue(aghs.Output)&&
+       Check(!panel.Diagram.Blue(aghs.Output)&&aghs.Inputs.Where(panel.Diagram.Blue).OrderBy(k=>k)
+             .SequenceEqual(new[]{"item_ogre_axe","item_staff_of_wizardry"})&&
           aghs.Inputs.Where(panel.Diagram.CoreParts.Contains).OrderBy(k=>k)
              .SequenceEqual(new[]{"item_point_booster","item_staff_of_wizardry"}),
-          "Blue on all four Scepter parts, plus gold stars on the two shared core components");
-       Check(panel.Diagram.Goals.Contains("item_ultimate_scepter")&&panel.Diagram.Core.Contains("item_dc_spell_prism")&&
+          "Highlight only shared Scepter parts needed for the current six");
+       Check(panel.Diagram.Goals.SetEquals(panel.Panel.Loadout.ShoppingItems)&&panel.Diagram.Core.Contains("item_dc_spell_prism")&&
           !popup.Display(true,true).Any(m=>m.Diagram!=null),
-          "The icon chart preserves planned alternatives and stars without the hover text list");
+          "The full chart only highlights active goals");
        var ring=new RecipeDiagram("item_ring_of_health",panel.Panel,popup.Shop.Popup.Box);
        Check(ring.CoreParts.Contains("item_ring_of_health")&&ring.Rows.Any(row=>row.Output=="item_dc_spell_prism"),
           "Trace stars through multiple intermediate upgrades");

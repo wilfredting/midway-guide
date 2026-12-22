@@ -32,7 +32,7 @@ internal sealed class RecipeDiagram {
     Offers=shop==null?new RectangleF[0]:shop.Slots.Concat(shop.InspectOnly)
        .Where(row=>!row.Area.IsEmpty).Select(row=>(RectangleF)row.Area).ToArray();
     Core=new HashSet<string>(plan.Loadout.CoreItems);
-    Goals=new HashSet<string>(plan.Loadout.ShoppingItems.Concat(plan.Loadout.Alternates));
+    Goals=new HashSet<string>(plan.Loadout.ShoppingItems);
     CoreParts=plan.CoreParts;
     GoalParts=plan.GoalParts;
     if(!DB.Data.Guides.Obtainable(id,hero))return;

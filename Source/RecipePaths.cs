@@ -142,12 +142,13 @@ internal sealed class Requirements {
     }
     return bag;
  }
- internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null){
+ internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null,bool includeAlternates=true){
     this.plan=plan;shop=scan;owner=run.Hero;bag=Inventory(run,scan);
     priority=plan.CoreItems.OrderByDescending(k=>k==FinalBoss.Wind).ToList();
     var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
-    var original=bag.ToArray();
+    var original=includeAlternates?bag.ToArray():null;
     foreach(string goal in goals)Visit(goal,goal,new HashSet<string>());
+    if(!includeAlternates)return;
     foreach(string alt in plan.Alternates){
        bag.Clear();bag.AddRange(original);
        Visit(alt,alt,new HashSet<string>());

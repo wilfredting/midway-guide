@@ -78,8 +78,8 @@ internal static class PlanBadges {
     };
     foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,null);
     Inventory(read,marks);
-    if(shop==null&&read.SocketHover==null)return notes;
-    Action<Vision.AugmentCard> gradeCard=card=>{
+    if(shop==null&&read.SocketHover==null&&read.Popup==null)return notes;
+    Action<Vision.AugmentCard,bool> gradeCard=(card,tooltip)=>{
        var grade=Vision.Grade(coach,card);
        if(card.Standalone&&card.Rarity!="eldritch"&&read.SocketNote!=null&&grade!="?")grade+="?";
        bool target=Vision.IsAugmentTarget(card,panel);
@@ -89,10 +89,11 @@ internal static class PlanBadges {
           box=Rectangle.FromLTRB(Math.Max(box.Left,box.Right-width),box.Top,box.Right,box.Bottom);
        }
        if(target)box=Rectangle.FromLTRB(box.Left-box.Height,box.Top,box.Right,box.Bottom);
-       if(read.Popup==null||!read.Popup.Box.IntersectsWith(box))
+       if(read.Popup==null||(tooltip?read.Popup.Box.Contains(box):!read.Popup.Box.IntersectsWith(box)))
           marks.Add(new Mark(box,"",gold:target){Badge=true,Grade=grade});
     };
-    if(read.SocketHover!=null)foreach(var row in read.SocketHover.GradeRows())gradeCard(row);
+    if(read.Popup!=null)foreach(var row in read.Popup.Cards.SelectMany(c=>c.GradeRows()))gradeCard(row,true);
+    if(read.SocketHover!=null)foreach(var row in read.SocketHover.GradeRows())gradeCard(row,false);
     if(shop==null)return notes;
     if(read.SocketNote!=null)notes.Add(read.SocketNote);
     var rows=shop.Cards.SelectMany(card=>card.GradeRows()).ToArray();
@@ -107,7 +108,7 @@ internal static class PlanBadges {
        string note=label+" · "+sign+points.ToString("0.00")+" pp";
        if(!notes.Contains(note))notes.Add(note);
     }
-    foreach(var row in rows)gradeCard(row);
+    foreach(var row in rows)gradeCard(row,false);
     foreach(var shard in shop.Specials.Concat(shop.Singles).Where(t=>t.Id=="item_aghanims_shard"&&
        !t.Conflict&&!t.Disabled&&!t.Owned&&!t.Area.IsEmpty)){
        int h=shard.Area.Width*3/40;
@@ -115,7 +116,7 @@ internal static class PlanBadges {
        if(h>0&&shard.Area.Contains(tag)&&(read.Popup==null||!read.Popup.Box.IntersectsWith(tag)))
           marks.Add(new Mark(tag,""){Badge=true,Grade=panel.ShardGrade,ItemId=shard.Id});
     }
-    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop);
+    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false);
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))
        .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict);
     foreach(var group in all.GroupBy(s=>s.Id)){

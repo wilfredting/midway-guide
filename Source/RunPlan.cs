@@ -49,7 +49,7 @@ public sealed class RunPlan {
     var shard=items.FirstOrDefault(p=>p.Id=="item_aghanims_shard");
     ShardGrade=shard==null?"?":Vision.ValueGrade(shard.Score);
     CoreParts=RecipePaths.Ingredients(Loadout.CoreItems,Hero);
-    GoalParts=RecipePaths.Ingredients(Loadout.ShoppingItems.Concat(Loadout.Alternates).Except(Loadout.CoreItems),Hero);
+    GoalParts=RecipePaths.Ingredients(Loadout.ShoppingItems.Except(Loadout.CoreItems),Hero);
     var relics=c.Relics();
     Wishlist=relics.Take(3).Select(p=>p.Id).ToArray();
     KeySouvenirs=new HashSet<string>();
@@ -62,7 +62,8 @@ public sealed class RunPlan {
     NextSkill=DB.Name(c.NextSkill());
     var goals=items.Where(p=>p.Score>=.23&&p.Id==p.Goal&&!FinalBoss.IsEscape(p.Id)&&!r.AvoidDuplicate(p.Id)).ToList();
     BuildGoals=new[]{note==null?null:note.BuildId,escape.Active?escape.Target:null}
-       .Concat(goals.Select(p=>p.Id)).Concat(Loadout.ShoppingItems).Concat(Loadout.Alternates)
+       .Concat(goals.Select(p=>p.Id)).Concat(Loadout.ShoppingItems)
+       .Where(id=>CoreParts.Contains(id)||GoalParts.Contains(id))
        .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&!plan.Excludes(id))
        .Distinct().ToArray();
     var next=new List<string>();

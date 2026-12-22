@@ -123,29 +123,41 @@ public partial class Vision {
     }
     return candidates.OrderByDescending(p=>p.Value).ThenByDescending(p=>DB.Cost(p.Key)).Select(p=>p.Key).FirstOrDefault();
  }
- // A rarity strip stays in the same column even when a tooltip hides
- // the parent item's total. Read each strip independently of the wallet.
+ // A long modifier or two linked abilities can put the title 125 logical
+ // pixels above its rarity strip. Stop at the preceding card in a stack.
+ static IEnumerable<AugmentCard> GradeColumn(List<Readout> lines,int x,int top,int bottom,Func<int,int> z,bool tooltip=false){
+    var section=lines.Where(l=>Math.Abs(l.X-x)<z(tooltip?117:128)&&l.Y>=top&&l.Y<=bottom+z(36)).ToList();
+    var strips=section.Where(t=>Math.Abs(t.X-x)<=z(tooltip?20:35)&&IsRarity(t.Text)).OrderBy(t=>t.Y);
+    foreach(var band in strips){
+       if(band.Y<=top||band.Y>=bottom)continue;
+       string rarity=DB.Key(band.Text);
+       var box=new Rectangle(x+z(83),band.Y-z(10),z(29),z(20));
+       var block=section.Where(l=>l.Y>=Math.Max(top,band.Y-z(138))&&l.Y<=band.Y+z(7)).ToList();
+       // A red penalty below a normal rarity modifies the same card.
+       if(rarity!="eldritch")block.AddRange(section.Where(l=>l.Y>band.Y+z(7)&&l.Y<=band.Y+z(36)&&
+          Drawback.PenaltyRow(l.Text)));
+       top=block.Where(t=>t.Y>band.Y+z(7)).Select(t=>t.Y+z(7)).DefaultIfEmpty(band.Y+z(10)).Max();
+       yield return new AugmentCard{Box=box,Lines=block,Rarity=rarity};
+    }
+ }
  static void ReadAugments(ShopScan shop,List<Readout> lines,int width,Func<int,int> z){
     int count=shop.WideGrid?4:3;
-    var strips=lines.Where(t=>GradesByRarity.Contains(DB.Key(t.Text))).OrderBy(t=>t.Y).ToArray();
     for(int col=0;col<=count;col++){
        bool side=col==count;
        int x=width/2+z((shop.WideGrid?-606:-455)+302*col);
-       int top=side?z(150):z(335),bottom=side?z(278):z(846);
-       var section=lines.Where(l=>Math.Abs(l.X-x)<z(128)&&l.Y>=top&&l.Y<=bottom+z(39)).ToList();
-       foreach(var band in strips.Where(t=>Math.Abs(t.X-x)<=z(35)&&t.Y>top&&t.Y<bottom)){
-          string rarity=DB.Key(band.Text);
-          var box=new Rectangle(x+z(83),band.Y-z(10),z(29),z(20));
-          var block=section.Where(l=>l.Y>=Math.Max(top,band.Y-z(99))&&l.Y<=band.Y+z(7)).ToList();
-          // A red penalty below a normal rarity modifies the same card.
-          // A lone Eldritch strip represents only a penalty.
-          if(rarity!="eldritch")block.AddRange(section.Where(l=>l.Y>band.Y+z(7)&&l.Y<=band.Y+z(36)&&
-             Drawback.PenaltyRow(l.Text)));
-          // Never borrow a previous card's penalty as the next card's effect.
-          top=block.Where(t=>t.Y>band.Y+z(7)).Select(t=>t.Y+z(7)).DefaultIfEmpty(band.Y+z(10)).Max();
-          if(shop.Popup!=null&&shop.Popup.Box.IntersectsWith(box))continue;
-          if(shop.Cards.Any(c=>c.Box.IntersectsWith(box)))continue;
-          shop.Cards.Add(new AugmentCard{Box=box,Lines=block,Rarity=rarity,Standalone=side});
+       int top=side?z(150):z(335),bottom=side?z(336):z(846);
+       foreach(var card in GradeColumn(lines,x,top,bottom,z)){
+          if(shop.Popup!=null&&shop.Popup.Box.IntersectsWith(card.Box))continue;
+          if(shop.Cards.Any(c=>c.Box.IntersectsWith(card.Box)))continue;
+          // On short cards the longer search also reaches the merchandise.
+          // Keep its name and price out of the exact augment target match.
+          if(!side){
+             int edge=shop.Recipes.SelectMany(r=>r.Parts).Where(p=>p.Icon.Left<x&&p.Icon.Right>x-z(132)&&
+                p.Icon.Bottom<card.Box.Top).Select(p=>p.Icon.Bottom).DefaultIfEmpty(0).Max();
+             card.Lines.RemoveAll(t=>t.Y<=edge);
+          }
+          card.Standalone=side;
+          shop.Cards.Add(card);
        }
     }
  }

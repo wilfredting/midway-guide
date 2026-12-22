@@ -76,8 +76,14 @@ public static partial class Program {
        if(i==6){
           Check(action.Why.Contains("Wraps"),"Reserve the six slots and keep the Wraps pin");
           var hidden=result.Shop.Recipes.Single(t=>t.Id==wraps).Antique;
-          Check(hidden!=null&&result.Display(false,true).Any(m=>m.Upgrade=="item_dc_arcanists_armor"&&m.Box==hidden.Box),
-             "Reveal the planned armor beside the tent on Consecrated Wraps");
+          Check(hidden!=null&&hidden.Id=="item_dc_arcanists_armor"&&result.Backstage.Loadout.Alternates.Contains(hidden.Id)&&
+             !result.Display(false,true).Any(m=>m.Upgrade==hidden.Id),
+             "Recognize Arcanist's Armor behind the tent without highlighting a backup");
+          var invested=run.Clone();invested.Owned.Add(wraps);
+          var updated=new Reading{State=invested,Shop=result.Shop,Backstage=new Coach(invested).Forecast()};
+          Check(updated.Backstage.Loadout.EndgameItems.Contains(hidden.Id)&&
+             updated.Display(false,true).Any(m=>m.Upgrade==hidden.Id&&m.Box==hidden.Box),
+             "Reveal the armor beside the tent when owning Wraps moves it into the six");
        }
        if(i==8){
           Check(run.Owned.Contains(wraps)&&!run.Owned.Contains("item_shawl"),"Charge disk on equipped Wraps");

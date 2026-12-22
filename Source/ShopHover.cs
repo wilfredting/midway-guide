@@ -8,6 +8,7 @@ public partial class Vision {
  internal sealed class ItemPopup {
     internal string Id;
     internal Rectangle Box;
+    internal readonly List<AugmentCard> Cards=new List<AugmentCard>();
     internal List<Readout> Outside(List<Readout> lines){
        return lines.Where(line=>!Box.Contains(line.X,line.Y)).ToList();
     }
@@ -72,7 +73,14 @@ public partial class Vision {
           int bottom=y+z(70);
           while(bottom<image.H&&image.Mean(start,bottom,span,1)>=4)bottom++;
           if(bottom==image.H)continue;
-          return new ItemPopup{Id=EquipmentId(icon.Id),Box=new Rectangle(left,y,width,bottom-y+z(2))};
+          var popup=new ItemPopup{Id=EquipmentId(icon.Id),Box=new Rectangle(left,y,width,bottom-y+z(2))};
+          if(width==wide){
+             // Keep equipped augments local to the verified socket column.
+             // Neither the item description nor the shop behind it is a roll.
+             var sockets=lines.Where(t=>popup.Box.Contains(t.X,t.Y)).ToList();
+             popup.Cards.AddRange(GradeColumn(sockets,popup.Box.Right-z(131),y+z(92),bottom-z(10),z,true));
+          }
+          return popup;
        }
        return null;
     }

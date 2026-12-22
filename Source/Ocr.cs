@@ -52,20 +52,25 @@ public sealed class Reader {
                 lines.AddRange(panel);
             }
         }
-        // At small scales OCR can read the spell and price but lose the
-        // rarity strip. Recheck only the standalone card under AUGMENTS.
-        if(image.Height<=900){
+        // Small print can lose the rarity or merge letters in a tall
+        // standalone card's title. Retry the card without its price.
+        if(image.Height<=1080){
+            ReadTooltipAugments(image,lines,s);
             var aug=lines.FirstOrDefault(t=>t.X>image.Width*.72&&Math.Abs(t.Y-173*s)<20*s&&DB.Key(t.Text)=="augments");
-            if(aug!=null&&!lines.Any(t=>Math.Abs(t.X-aug.X)<60*s&&t.Y>200*s&&t.Y<360*s&&
-               Vision.IsRarity(t.Text))){
+            var band=aug==null?null:lines.FirstOrDefault(t=>Math.Abs(t.X-aug.X)<60*s&&t.Y>200*s&&t.Y<448*s&&
+               Vision.IsRarity(t.Text));
+            bool tall=band!=null?band.Y>360*s:aug!=null&&lines.Any(t=>Math.Abs(t.X-aug.X)<60*s&&
+                t.Y>450*s&&t.Y<540*s&&DB.Key(t.Text)=="limitedtimeoffer");
+            if(aug!=null&&(tall||band==null)){
                 var detail=new List<Readout>();
                 int center=(int)Math.Round((aug.X-image.Width/2)/s)+12;
                 // A purchased card is shaded. Recover its text from the
                 // red channel when the ordinary read lost the rarity.
-                ReadDetail(image,detail,s,center-168,205,335,161,3);
+                if(tall)ReadDetail(image,detail,s,center-170,207,332,211,2);
+                else ReadDetail(image,detail,s,center-168,205,335,161,3);
                 if(!detail.Any(t=>Vision.IsRarity(t.Text))){
                     detail.Clear();
-                    ReadDetail(image,detail,s,center-168,208,322,156,3,true);
+                    ReadDetail(image,detail,s,center-168,208,322,tall?210:156,3,true);
                 }
                 foreach(var row in detail.Where(t=>Vision.IsRarity(t.Text)||Drawback.Parse(t.Text)!=null||
                     t.Y<245*s&&DB.Heroes.Any(hero=>Coach.AugmentSpells(hero).Any(skill=>DB.Key(DB.Name(skill))==DB.Key(t.Text)))||
@@ -167,6 +172,28 @@ public sealed class Reader {
            ReadDetail(image,lines,s,260,1194,187,43,image.Height<=720?4:3);
         }
         return lines;
+    }
+    // Inventory tooltips move with the item. The AUGMENTS heading sits
+    // below and to the right of the title, unlike the shop's centered label.
+    void ReadTooltipAugments(Bitmap image,List<Readout> lines,double s){
+        var header=lines.FirstOrDefault(t=>t.Y<image.Height-100*s&&Regex.IsMatch(DB.Key(t.Text),"^au[a-z]{2,5}nts$")&&
+            lines.Any(l=>Math.Abs(l.Box.Left-t.X+405*s)<22*s&&Math.Abs(l.Y-t.Y+72*s)<16*s));
+        if(header==null)return;
+        int x=(int)Math.Round((header.X-image.Width/2)/s),y=(int)Math.Round(header.Y/s);
+        var detail=new List<Readout>();
+        ReadDetail(image,detail,s,x-55,y+12,330,Math.Min(1020,1440-y-12),2);
+        var bands=detail.Where(t=>Math.Abs(t.X-header.X-110*s)<25*s&&Vision.IsRarity(t.Text)).ToList();
+        if(bands.Count==0)return;
+        // Leave the HUD and any visible shop rows below the item alone.
+        int last=bands.Max(t=>t.Y);
+        detail.RemoveAll(t=>t.Y>last+8*s&&!(t.Y<last+48*s&&Drawback.PenaltyRow(t.Text)));
+        if(image.Height<=900)ReadDetail(image,detail,s,x-430,y-100,375,60,3);
+        foreach(var row in detail){
+            // Windows OCR can join the adjacent LI glyphs on the small card.
+            if(DB.Key(row.Text)=="thehowungmass")row.Text="THE HOWLING MASS";
+            lines.RemoveAll(t=>Math.Abs(t.X-row.X)<80*s&&Math.Abs(t.Y-row.Y)<9*s);
+            lines.Add(row);
+        }
     }
     // At 720p these beige glyphs are about five pixels high. Use the
     // brightest channel and enlarge the caption independently of the HUD.

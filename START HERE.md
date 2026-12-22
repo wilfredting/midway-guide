@@ -1,6 +1,6 @@
-# Midway Guide 4.7.2
+# Midway Guide 4.8.0
 
-Open **Midway Guide 4.7.2.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.8.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -16,7 +16,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Read the shop** — The side panel shows six final items, including one boots upgrade and Wind Waker. Each icon shows the last upgrade your hero can craft on that path. If you’re building Hydra’s Breath, click it to find Specialist’s Array in the recipe. See **Run guide → Plan → Options** for alternatives.
 
-**Gold stars** — The guide stars three core items. It weighs the video’s hero priorities alongside the current build, souvenirs, owned parts and pinned recipes. Those stars can move as your run changes. A star tells you which build a purchase advances. Check its price and any penalties before buying. Missing components inherit their goal’s star. Blue outlines mark other goals, alternatives and their parts. Wind Waker stays in the final six throughout the run. At Stage 3-1 the shop begins marking its path through Eul’s and Wind Waker gains a fourth star.
+**Gold stars** — The guide stars three core items. It weighs the video’s hero priorities alongside the current build, souvenirs, owned parts and pinned recipes. Those stars can move as your run changes. A star tells you which build a purchase advances. Check its price and any penalties before buying. Missing components inherit their goal’s star. Blue outlines mark the other active items in your six and their parts. Wind Waker stays in the final six throughout the run. At Stage 3-1 the shop begins marking its path through Eul’s and Wind Waker gains a fourth star.
 
 **Early purchases** — On Muerta, **Enchanted Quiver → Ballista** means you’re saving for Quiver on the way to Ballista. The price and shortfall apply to Quiver. Ballista gets the star in your final build even before you choose your first souvenir.
 
@@ -24,7 +24,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. When Kunkka is building Sabatons of Mordiggian, the guide can recommend finishing Phase Boots even on a spellcasting build. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
 
-**Shop upgrades** — Small arrows beside components and Limited Time Offers point to the next items you can make toward active goals and alternatives. Gold borders mark core paths and blue borders mark the others. Owned components get dimmer icons. For example, if you’re targeting Octarine Core, Energy Booster shows Soul Booster. Once you have Soul Booster, that path no longer needs Energy Booster.
+**Shop upgrades** — Small arrows beside components and Limited Time Offers show the next step toward your current six. An alternative starts getting highlights only when it moves into those six. Gold borders mark core paths and blue borders mark the others. Owned components get dimmer icons. For example, if you’re targeting Octarine Core, Energy Booster shows Soul Booster. Once you have Soul Booster, that path no longer needs Energy Booster.
 
 **Recipe columns** — When Dota already shows an upgrade beside a recipe, the guide outlines it in place if it fits your plan. If the guide identifies a planned antique behind a purple tent, it shows the icon just to the right of the tent.
 
@@ -32,7 +32,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Browse goals** — **Ctrl + Alt + F5** cycles through goals in the shop. A red warning identifies a part reserved for another goal. You can also open **Run guide → Items → Find recipe**. The recipe audit file (`Guide data/Recipe audit.csv` in the Windows package) lists each hero’s crafting options, including alternate ingredients. The guide combines Dota build 7045’s regular and Antique pools with shared recipes and starter availability from Tier 4+ shops. An item sold whole as a limited offer may have no crafting path for your hero. Shop changes after this snapshot can affect availability.
 
-**Augment grades** — In the shop and on **Click to Socket** cards, the rarity strip grades the benefit from **S** (best) to **D** (worst). A gold star means the exact effect matches one of your Augment Targets. The red row shows estimated Eldritch harm across heroes. **≈0** means the penalty comes with a positive augment. **?** means the guide couldn't read enough to judge. The purchase recommendation also checks price, equipment goals and reserves.
+**Augment grades** — Hover over an inventory item to see a grade on each readable augment in its tooltip. The shop and **Click to Socket** cards use the same scale, from **S** (best) to **D** (worst). A card with two linked effects gets one grade on its rarity strip. A gold star means the exact effect matches one of your Augment Targets. The red row shows estimated Eldritch harm across heroes. **≈0** means the penalty comes with a positive augment. **?** means the guide couldn't read enough to judge. The purchase recommendation also checks price, equipment goals and reserves.
 
 **Aghanim’s Shard** — The letter beside the Shard shows its current priority for your hero, from **S** to **D**. You can see the grade even when the price is unreadable or you’re short on gold. Check the price against your balance before spending.
 
@@ -197,7 +197,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.7.2.exe** after the tests pass. The release report in `Guide data/4.7.2-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.8.0.exe** after the tests pass. The release report in `Guide data/4.8.0-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

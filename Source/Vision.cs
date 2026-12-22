@@ -183,7 +183,7 @@ public partial class Vision {
       bool planScreen=read.Facts.Screen=="Shop"||read.Facts.Screen=="Vendor"||read.Mode=="Shifty"||read.Facts.Screen=="Smitty"||read.Facts.Screen=="Backstage"||read.Facts.Screen=="Reward"||
           read.Facts.Screen=="Sockets"||read.Facts.Screen=="Augment Upgrader";
       if(planScreen)read.State.Note=new PlanNote(read);
-      bool hudPlan=read.HoverGear!=null||read.SocketHover!=null||read.Facts.Screen=="HUD"&&read.Inventory.Count>0;
+      bool hudPlan=read.HoverGear!=null||read.SocketHover!=null||read.Popup!=null||read.Facts.Screen=="HUD"&&read.Inventory.Count>0;
       if((planScreen||hudPlan)&&DB.Heroes.Contains(read.State.Hero)){
          var guide=new Coach(read.State);
          read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
@@ -556,7 +556,7 @@ public partial class Vision {
      a.Marks.Add(new Mark(box,good.Label,good.Why){ItemId=good.Id});a.Mode="Souvenir";return a;
    }
    if(!shop&&VendorAdvice(a,screen,labels,coach2,gold,z))return a;
-   if(shop||has("augment|socket")){
+   if(shop||a.Popup==null&&has("augment|socket")){
      var augment=coach2.Augments();
      var match=Locate(augment,labels,p=>Coach.AugName(p.Id,r.Hero));
      foreach(var aug in augment.Where(x=>!match.ContainsKey(x.Id))){

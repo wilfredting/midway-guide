@@ -153,7 +153,21 @@ public static partial class Program {
     Check(!hints().Any(m=>FinalBoss.IsEscape(m.Upgrade)),"Respect the stage gate on the escape recipe");
     run.Stage=9;run.Owned.Add(FinalBoss.Wind);read.Backstage=new Coach(run).Forecast();
     Check(!hints().Any(m=>FinalBoss.IsEscape(m.Upgrade)),"A completed target no longer needs upgrade previews");
-    log("Shop upgrades · direct steps, native icons, limited offers, hidden and completed goals");
+    var bex=new Run{Hero="npc_dota_hero_bex",Stage=10,Gold=1114,Lives=2,Relics={"bloated_bilesac"},
+       Ranks=new[]{4,4,4,3,0,0,0},Spent=15,Owned={"item_octarine_core","item_dc_quickening_charm"}};
+    var staff=new Vision.Shelf("item_staff_of_wizardry",1020,new Rectangle(911,390,84,61),Rectangle.Empty);
+    var axe=new Vision.Shelf("item_ogre_axe",800,new Rectangle(911,620,84,61),Rectangle.Empty);
+    var aghs=new Vision.Shelf("item_ultimate_scepter",3444,new Rectangle(1730,520,67,48),Rectangle.Empty);
+    var store=new Vision.ShopScan{Singles={staff,axe},Specials={aghs}};
+    var visit=new Reading{State=bex,Shop=store,ShoppingBreak=true,Backstage=new Coach(bex).Forecast()};
+    var plan=visit.Backstage;
+    Check(plan.Loadout.Alternates.Contains(aghs.Id),"Bex · Scepter is a backup for this build · "+plan.FinalBuild);
+    var badges=visit.Display(false,true);
+    Check(!badges.Any(m=>m.ItemId==aghs.Id||m.Upgrade==aghs.Id||m.ItemId==axe.Id)&&
+       badges.Any(m=>m.ItemId==staff.Id&&m.Upgrade==FinalBoss.Euls&&m.Gold)&&
+       !plan.GoalParts.Contains(aghs.Id)&&!plan.BuildGoals.Contains(aghs.Id),
+       "Bex · keep Staff into Eul's without outlining a backup Scepter or its Ogre Axe");
+    log("Shop upgrades · direct steps, native icons, limited offers, hidden, backup and completed goals");
  }
  static void CheckMuertaBallista(Action<string> log){
     const string quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
