@@ -4,6 +4,33 @@ using System.Drawing;
 using System.Collections.Generic;
 namespace Midway {
 public static partial class Program {
+ static void CheckSnapfireEndgame(Action<string> log){
+    const string hydra="item_hydras_breath",array="item_specialists_array";
+    var run=new Run{Hero="npc_dota_hero_snapfire",Relics={"spread_shooter"},Owned={"item_broadsword"}};
+    foreach(int stage in new[]{8,1}){
+       run.Stage=stage;
+       var plan=new Coach(run).Forecast();
+       var read=new Reading{State=run,ShoppingBreak=true,Backstage=plan};
+       var row=PanelItems.Visible(read.Display(false,true));
+       Check(row.Ids.Length==6&&row.Ids.SequenceEqual(plan.Loadout.EndgameItems)&&!plan.Loadout.Ranked.Contains(array),
+          "Snapfire · keep Specialist's Array out of endgame slots · "+string.Join(", ",row.Ids.Select(DB.Name)));
+       Check(plan.Loadout.EndgameItems.Concat(plan.Loadout.Alternates).Contains(hydra)&&
+          new Requirements(plan.Loadout,run).Missing[array].Contains(hydra),
+          "Snapfire · Specialist's Array still advances Hydra's Breath");
+    }
+    run.Stage=8;
+    run.Owned.Clear();
+    run.Owned.Add(array);
+    var upgraded=new Coach(run).Forecast();
+    Check(upgraded.Loadout.CoreItems.Contains(hydra)&&!upgraded.Loadout.EndgameItems.Contains(array)&&
+       !new Requirements(upgraded.Loadout,run).Missing.ContainsKey(array),
+       "Owning Specialist's Array can move Hydra's Breath into the core without asking for a second Array");
+    var caster=new Run{Hero=run.Hero,Stage=8,Relics={"dragon_shells"},Owned={"item_kaya","item_octarine_core"}};
+    var spells=new Coach(caster).Forecast().Loadout;
+    Check(spells.CoreItems.Contains("item_dc_spell_prism")&&!spells.EndgameItems.Contains(hydra),
+       "Snapfire · switch final items and stars with the build");
+    log("Snapfire · six final items and adaptive stars with Spread Shooter, Specialist's Array and Dragon Shells");
+ }
  static void CheckPanelItems(Action<string> log){
     var run=new Run{Hero="npc_dota_hero_lina",Stage=9,Owned={FinalBoss.Euls}};
     var read=new Reading{State=run,ShoppingBreak=true,Backstage=new Coach(run).Forecast(),Shop=new Vision.ShopScan()};
@@ -16,7 +43,9 @@ public static partial class Program {
           Desk.Stamp(image,marks,18,12);
           var tiles=items.Tiles.ToArray();
           int wind=Array.IndexOf(items.Ids,FinalBoss.Wind);
-          Check(tiles.Length>6&&wind>=0&&tiles.All(t=>t.Width>0&&t.Height>0),"Visible gear and alternatives have click targets");
+          Check(tiles.Length==6&&wind==5&&items.Ids.SequenceEqual(read.Backstage.Loadout.EndgameItems)&&
+             items.Ids.Count(EndgamePlan.IsFootwear)==1&&tiles.All(t=>t.Width>0&&t.Height>0),
+             "Only six final items have click targets, including one boots upgrade and Wind Waker");
           Check(!items.Click(new Point(tiles[0].Right,tiles[0].Top))&&!items.Click(Point.Empty),"Pass through gaps and the rest of the panel");
           Check(items.Click(tiles[wind].Location)&&items.Selected==FinalBoss.Wind,"Inspect Wind Waker");
           var steps=items.Recipe.Steps;
@@ -32,8 +61,9 @@ public static partial class Program {
           fresh.Restore(items);
           Check(fresh.Selected==FinalBoss.Wind&&fresh.Recipe.Steps.Last().Have.All(t=>t),"Keep the choice and refresh ownership");
           run.Owned.Remove("item_mystic_staff");
-          Check(items.Click(tiles.Last().Location)&&items.Selected==items.Ids.Last(),"Switch to an alternative");
-          Check(items.Click(tiles.Last().Location)&&items.Recipe==null,"Click again to close the recipe");
+          for(int i=0;i<wind;i++)
+             Check(items.Click(tiles[i].Location)&&items.Selected==items.Ids[i],"Switch to "+DB.Name(items.Ids[i]));
+          Check(items.Click(tiles[wind-1].Location)&&items.Recipe==null,"Click again to close the recipe");
        }
     }
     Check(run.Owned.SequenceEqual(new[]{FinalBoss.Euls})&&read.HoverItem==null,"Inspecting items leaves the run and hover unchanged");
@@ -147,6 +177,7 @@ public static partial class Program {
     log("Muerta · Enchanted Quiver into Ballista before and after Slyrak's Heart");
  }
  static void CheckStrategy(Action<string> log){
+    CheckSnapfireEndgame(log);
     CheckMuertaBallista(log);
     CheckGemReward(log);
     CheckPanelItems(log);
@@ -189,11 +220,21 @@ public static partial class Program {
        }
        Check(plan.Loadout.Alternates.Length<=2&&plan.Loadout.EndgameItems.All(k=>DB.Names.ContainsKey(k)),hero+" · valid goals");
        Check(plan.FinalItems.Distinct().Count()==6&&plan.FinalItems.Contains("Wind Waker"),hero+" · six slots from the first shop · "+plan.FinalBuild);
+       foreach(var relic in new[]{"dragon_shells","eldwurms_heart"}){
+          var pivot=new Run{Hero=hero,Stage=8,Relics={relic}};
+          var loadout=new Coach(pivot).Forecast().Loadout;
+          Check(loadout.EndgameItems.Distinct().Count()==6&&loadout.EndgameItems.Last()==FinalBoss.Wind&&
+             loadout.EndgameItems.Count(EndgamePlan.IsFootwear)==1&&
+             !loadout.EndgameItems.Any(id=>RecipePaths.Parents(id,hero).Any()),
+             hero+" · six finished items after "+relic+" · "+string.Join(",",loadout.EndgameItems));
+       }
        for(int stage=1;stage<=13;stage++){
           var model=new Coach(new Run{Hero=hero,Stage=stage,Gold=2000,Lives=2});
           var stock=model.Items();
           var goals=model.Loadout;
           var needs=new Requirements(goals,model.R);
+          Check(!goals.EndgameItems.Concat(goals.Alternates).Any(id=>RecipePaths.Parents(id,hero).Any()),
+             hero+" · use finished items in final slots and alternatives · round "+stage);
           Check(goals.CoreItems.Contains(FinalBoss.Wind)==(stage>=9)&&
              needs.Missing.ContainsKey(FinalBoss.Wind)==(stage>=9)&&
              needs.Missing.ContainsKey(FinalBoss.Euls)==(stage>=9)&&

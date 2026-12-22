@@ -35,8 +35,8 @@ internal sealed class PanelRecipe {
  }
 }
 
-// The icon row includes owned gear and alternatives that may be absent
-// from the hotkey's list of uncompleted goals.
+// The final six stay clickable even after purchase. The recipe hotkey
+// cycles through unfinished goals separately.
 internal sealed class PanelItems {
  internal readonly string Hero;
  internal readonly string[] Ids;
@@ -49,9 +49,8 @@ internal sealed class PanelItems {
     return marks.Where(m=>!m.HideSide&&m.Panel!=null).Select(m=>m.Items).FirstOrDefault();
  }
  internal PanelItems(Reading read){
-    var plan=read.Backstage.Loadout;
     Hero=read.Backstage.Hero;
-    Ids=plan.EndgameItems.Concat(plan.Alternates).ToArray();
+    Ids=read.Backstage.Loadout.EndgameItems;
     Tiles=new Rectangle[Ids.Length];
     shop=read.OriginalShop??read.Shop;
     inventory=Requirements.Inventory(read.State,shop);
@@ -211,12 +210,15 @@ public static partial class Ink {
     // Keep the hit targets anchored. Long recipes use some of the spacing
     // between the notes below them, leaving the minimap clear.
     var build=items==null?null:items.Recipe;
+    var gear=items==null?p.Loadout.EndgameItems:items.Ids;
+    float gap=(narrow?3:8)*s,step=(inside+gap)/gear.Length;
+    float tile=step-gap,gearHeight=tile*.72f;
     float reserve=items==null?0:(58+2*PanelStepHeight)*s;
     float extra=build==null?0:(58+Math.Max(0,build.Steps.Count-1)*PanelStepHeight)*s;
     float focusHeight=mark.HideFocus?0:40*s;
-    float room=view.Height*.778f-158*s-focusHeight-reserve;
+    float fixedHeight=127*s+gearHeight+focusHeight;
+    float room=view.Height*.778f-fixedHeight-10*s-reserve;
     float lineH=Math.Min(19*s,Math.Min(605*s,room)/Math.Max(1,rows.Count));
-    float fixedHeight=148*s+focusHeight;
     float y=Math.Min(view.Height*.426f,view.Height*.778f-fixedHeight-lineH*rows.Count-reserve);
     lineH=Math.Min(lineH,(view.Height*.778f-y-fixedHeight-extra)/Math.Max(1,rows.Count));
     float height=fixedHeight+lineH*rows.Count+extra;
@@ -230,26 +232,26 @@ public static partial class Ink {
        Text(g,p.Budget,left,y+85*s,inside,17*s,11*s,Gold);
     }
     float gearY=y+70*s+focusHeight;
-    float step=inside/8.3f;int i=0;
-    foreach(var id in items==null?p.Loadout.EndgameItems.Concat(p.Loadout.Alternates):items.Ids){
-       float at=left+(i+(i>=6?.3f:0))*step;
+    for(int i=0;i<gear.Length;i++){
+       var id=gear[i];
+       float at=left+i*step;
        bool key=p.Loadout.CoreItems.Contains(id);
        bool selected=items!=null&&items.Selected==id;
-       if(items!=null)items.Tiles[i]=Rectangle.Round(new RectangleF(at,gearY,step-2*s,21*s));
-       Box(g,at,gearY,step-2*s,21*s,Layer,3*s,selected?Paper:p.Owned.Contains(id)?Mint:key?Gold:Line,selected?2*s:s);
+       if(items!=null)items.Tiles[i]=Rectangle.Round(new RectangleF(at,gearY,tile,gearHeight));
+       Box(g,at,gearY,tile,gearHeight,Layer,3*s,selected?Paper:p.Owned.Contains(id)?Mint:key?Gold:Line,selected?2*s:s);
        Bitmap img;
-       if(Art.Icons.TryGetValue(id,out img))g.DrawImage(img,at+s,gearY+s,step-4*s,19*s);
-       else Text(g,DB.Name(id).Substring(0,2),at,gearY,step-2*s,21*s,10*s,Dim,true,1);
+       if(Art.Icons.TryGetValue(id,out img))g.DrawImage(img,at+s,gearY+s,tile-2*s,gearHeight-2*s);
+       else Text(g,DB.Name(id).Substring(0,2),at,gearY,tile,gearHeight,10*s,Dim,true,1);
        if(key)Text(g,"★",at-3*s,gearY-9*s,15*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
-       if(selected)Box(g,at+2*s,gearY+22*s,step-6*s,2*s,Mint,s);
-       i++;
+       if(selected)Box(g,at+2*s,gearY+gearHeight+s,tile-4*s,2*s,Mint,s);
     }
+    gearY+=gearHeight;
     if(build!=null){
-       DrawPanelRecipe(g,build,left,gearY+27*s,inside,extra,s);
+       DrawPanelRecipe(g,build,left,gearY+6*s,inside,extra,s);
        gearY+=extra;
     }
-    Text(g,p.Escape,left,gearY+24*s,inside,18*s,(narrow?10:11)*s,Dim);
-    y=gearY+46*s;
+    Text(g,p.Escape,left,gearY+3*s,inside,18*s,(narrow?10:11)*s,Dim);
+    y=gearY+25*s;
     foreach(var row in rows){
        float size=Math.Min((narrow?10.5f:11.5f)*s,lineH*.8f);
        if(g.MeasureString(row.Item1,Face(size,row.Item3)).Width>inside)size*=.87f;

@@ -30,20 +30,30 @@ internal sealed class EndgamePlan {
     var strategy=HeroStrategy.For(r.Hero);
     var pool=Pool(plan.Direction);
     var consumed=Coach.BuiltInto(r.Owned.Concat(new[]{FinalBoss.Wind}));
-    var upgrades=RecipePaths.Personal(r.Hero).Where(id=>IsFootwear(id)&&RecipePaths.Craftable(id,r.Hero)&&
-       !RecipePaths.Parents(id,r.Hero).Any(IsFootwear)).ToArray();
-    var eligible=pool.Concat(r.Owned).Concat(strategy.Targets)
-       .Concat(stock.Values.Where(p=>p.Source!=null||p.Goal==p.Id).Select(p=>p.Id)).Distinct()
-       .Where(id=>!IsFootwear(id)&&DB.Names.ContainsKey(id)&&DB.Cost(id)>=2500&&DB.Data.Guides.Products.Contains(id)&&!FinalBoss.IsEscape(id)&&
-          RecipePaths.Craftable(id,r.Hero)&&
+    // Shop priorities also include intermediate purchases. Only the last
+    // upgrade available to this hero can occupy a final slot or an option.
+    var finished=RecipePaths.Personal(r.Hero).Where(id=>RecipePaths.Craftable(id,r.Hero)&&
+       !RecipePaths.Parents(id,r.Hero).Any()).ToArray();
+    var upgrades=finished.Where(IsFootwear).ToArray();
+    var eligible=finished.Where(id=>!IsFootwear(id)&&DB.Names.ContainsKey(id)&&DB.Cost(id)>=2500&&!FinalBoss.IsEscape(id)&&
           !plan.Excludes(id)&&!consumed.Contains(id)&&!r.AvoidDuplicate(id)&&
           (!strategy.Discouraged(id,r.Stage)||r.Owned.Contains(id))).Concat(upgrades).ToArray();
     var paths=eligible.ToDictionary(id=>id,id=>Coach.BuiltInto(new[]{id}));
+    // A chapter can name an intermediate purchase such as Enchanted
+    // Quiver. Carry its priority to a unique finish, without stacking
+    // bonuses or crediting every branch of a shared ingredient.
+    var targets=new HashSet<string>(strategy.Targets);
+    foreach(string part in strategy.Targets.Where(id=>!plan.Excludes(id))){
+       var finals=eligible.Where(id=>paths[id].Contains(part)).Take(2).ToArray();
+       if(finals.Length==1)targets.Add(finals[0]);
+    }
+    var preferred=new HashSet<string>(pool.Concat(r.Owned).Concat(targets).Concat(upgrades)
+       .Concat(stock.Values.Where(p=>p.Source!=null||p.Goal==p.Id).Select(p=>p.Id)));
     Func<string,double> rate=id=>{
        Pick p;stock.TryGetValue(id,out p);
        int position=Array.IndexOf(pool,id);
        double score=position<0?0:Math.Max(.08,.51-position*.055);
-       if(strategy.Targets.Contains(id))score+=.43;
+       if(targets.Contains(id))score+=.43;
        if(p!=null&&p.Score>=.35&&shop!=null&&shop.Recipes.Any(s=>s.Pinned&&!s.Conflict&&s.Id==id)&&
           r.Owned.Any(paths[id].Contains))score+=.74;
        if(p!=null){
@@ -64,37 +74,29 @@ internal sealed class EndgamePlan {
        .ThenBy(id=>plan.Excludes(id)||strategy.Discouraged(id,r.Stage)||r.AvoidDuplicate(id))
        .ThenByDescending(pool.Contains).ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).FirstOrDefault();
     bootPath=Boots==null?new HashSet<string>():paths[Boots];
-    // An early purchase can outrank its upgrade in the shop. When the
-    // strategy calls for both, only the eligible upgrade takes a final slot.
-    var earlyParts=new HashSet<string>(eligible.Where(strategy.Targets.Contains)
-       .SelectMany(id=>paths[id]).Where(strategy.Early.Contains));
-    var ranked=eligible.Where(id=>!OtherBoots(id)&&!earlyParts.Contains(id))
-       .OrderByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
-    Ranked=ranked;
-    Func<string,string,bool> incompatible=(a,b)=>paths[a].Contains(b)||paths[b].Contains(a)||
-       paths[a].Contains("item_boots")&&paths[b].Contains("item_boots")||
-       DB.Parts[a].Intersect(DB.Parts[b]).Any(t=>DB.Cost(t)>=1800);
+    // A change in direction or an ally's aura can leave too few goals.
+    // Use other compatible finishes only to fill otherwise empty slots.
+    var candidates=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(preferred.Contains)
+       .ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
+    Func<string,string,bool> incompatible=(a,b)=>DB.Parts[a].Intersect(DB.Parts[b]).Any(t=>DB.Cost(t)>=1800);
     var chosen=new List<string>();
     if(Boots!=null)chosen.Add(Boots);
-    foreach(string id in ranked){
-       // A component and its parent, two upgrades of the same pair, or
-       // two competing boots cannot fill independent equipment slots.
+    foreach(string id in candidates){
        if(id==Boots||chosen.Any(k=>incompatible(k,id)))continue;
        chosen.Add(id);
        if(chosen.Count==5)break;
     }
-    chosen=ranked.Where(chosen.Contains).ToList();
+    Ranked=candidates.Where(id=>preferred.Contains(id)||chosen.Contains(id)).ToArray();
+    chosen=Ranked.Where(chosen.Contains).ToList();
     EndgameItems=chosen.Concat(new[]{FinalBoss.Wind}).ToArray();
-    Alternates=ranked.Except(chosen).Where(id=>!chosen.Any(k=>paths[k].Contains(id)||paths[id].Contains(k)))
-       .Take(2).ToArray();
+    Alternates=Ranked.Except(chosen).Take(2).ToArray();
     var review=r.Review;
     if(review!=null&&review.Stamp==StrategyReview.Stamp(r)){
        var main=review.core.Take(5).ToArray();
        var ids=main.Concat(review.alternatives).ToArray();
-       bool usable=ids.Distinct().Count()==ids.Length&&ids.All(ranked.Contains)&&(Boots==null||main.Contains(Boots))&&
+       bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&(Boots==null||main.Contains(Boots))&&
           chosen.Where(r.Owned.Contains).All(main.Contains)&&
-          !main.Any(k=>main.Any(id=>id!=k&&incompatible(k,id)))&&
-          !review.alternatives.Any(id=>main.Any(k=>paths[k].Contains(id)||paths[id].Contains(k)));
+          !main.Any(k=>main.Any(id=>id!=k&&incompatible(k,id)));
        if(usable&&(!main.SequenceEqual(chosen)||!review.alternatives.SequenceEqual(Alternates))){
           var old=chosen.Concat(Alternates).ToArray();
           var up=ids.Where((k,i)=>Array.IndexOf(old,k)<0||Array.IndexOf(old,k)>i).FirstOrDefault();
