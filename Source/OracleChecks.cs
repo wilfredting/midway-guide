@@ -43,11 +43,11 @@ public static partial class Program {
    var actions=new[]{
       "Level Fate's Edict","Cooldown Reduction Augment","Level Fate's Edict","BUY · Aghanim's Shard",
       "Duplicate Augment","BUY · Ultimate Orb","BUY · Ultimate Orb","BUY · Extra Life",
-      "BUY · Extra Life","BUY · Extra Life","BUY · Extra Life","SLOT NOW · Vambrace","Take the Gold","BUY · Apex"
+      "BUY · Voodoo Mask","BUY · Voodoo Mask","BUY · Extra Life","SLOT NOW · Vambrace","Take the Gold","BUY · Apex"
    };
-   var prices=new[]{0,0,0,1400,0,2640,2640,800,800,800,800,0,0,5858};
-   var xs=new[]{1142,1152,1142,1357,1322,551,551,1953,1953,1953,1953,1428,1836,1075};
-   var ys=new[]{1226,525,1226,421,525,421,421,1046,1046,1046,1046,1080,525,281};
+   var prices=new[]{0,0,0,1400,0,2640,2640,800,900,900,800,0,0,5858};
+   var xs=new[]{1142,1152,1142,1357,1322,551,551,1953,1357,1357,1953,1428,1836,1075};
+   var ys=new[]{1226,525,1226,421,525,421,421,1046,421,421,1046,1080,525,281};
    for(int i=0;i<files.Length;i++)
    using(var shot=new Bitmap(files[i])){
       var lines=reader.Scan(shot);var screen=new Plane(shot);
@@ -65,6 +65,10 @@ public static partial class Program {
         if(prices[i]>0)Check(mark.Why.StartsWith(prices[i].ToString("N0")+" gold"),at+"exact price");
         if(i==1||i==3||i==4||i==5||i==6||i==12)Check(mark.Why.Contains("Video 6:28"),at+"Oracle strategy");
         if(i==5||i==6)Check(mark.Why.Contains("Spell Prism"),at+"Orb serves the active recipe");
+        if(i==8||i==9)Check(mark.BuildId=="item_ristuls_devotion"&&run.Lives==1&&
+           run.Gold-mark.PurchasePrice>=run.Budget.Life+result.Backstage.Loadout.Escape.Estimate&&
+           result.Display(false,true).Any(m=>m.ItemId=="item_voodoo_mask"&&m.Upgrade==mark.BuildId),
+           at+"Voodoo Mask from Veil builds Ristul's with gold for a life and Eul's");
         if(i==11)Check(mark.Why.Contains("Rare"),at+"beneficial augment on Vambrace");
         if(i==13)Check(mark.Why.Contains("Vambrace"),at+"complete the equipped component");
         if(pass==1&&i==6)CheckAntiqueHint(result,shot.Height);

@@ -18,11 +18,13 @@ internal sealed class ItemPins {
     var copy=slots.ToArray();copy[slot]=id;
     return copy.Any(x=>x!=null)?new ItemPins(copy):Empty;
  }
- internal string[] Arrange(string[] defaults,IEnumerable<string> ranked){
+ internal string[] Arrange(string[] defaults,IEnumerable<string> ranked,string required){
     var result=slots.ToArray();
     Func<string,bool> fits=id=>!result.Take(EscapeSlot).Any(other=>other!=null&&EndgamePlan.Conflict(id,other));
     result[EscapeSlot]=Escape;
     if(result[BootsSlot]==null)result[BootsSlot]=new[]{defaults[BootsSlot]}.Concat(ranked.Where(EndgamePlan.IsFootwear)).First(fits);
+    int open=Array.IndexOf(result,null);
+    if(open>=0&&required!=null&&fits(required))result[open]=required;
     for(int i=1;i<EscapeSlot;i++)
        if(result[i]==null&&fits(defaults[i]))result[i]=defaults[i];
     for(int i=1;i<EscapeSlot;i++)

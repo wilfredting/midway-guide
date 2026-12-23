@@ -340,7 +340,51 @@ public static partial class Program {
     }
     log("Muerta · Enchanted Quiver into Ballista before and after Slyrak's Heart");
  }
+ static void CheckRistulsDevotion(Action<string> log){
+    const string aura="item_ristuls_devotion",vlads="item_vladmir";
+    var run=new Run{Hero="npc_dota_hero_largo",Stage=5,Gold=4000,Lives=2,Relics={"oyo_malt_draught"}};
+    Func<RunPlan> plan=()=>new Coach(run).Forecast();
+    var guard=plan();
+    Check(guard.Direction==BuildPlan.Guard&&guard.Loadout.CoreItems.Contains(aura)&&guard.BuildGoals.Contains(aura),
+       "Frontline Largo plans Ristul's Devotion · "+guard.FinalBuild);
+    var shop=new Vision.ShopScan{Recipes={Quote(vlads,2200)}};
+    var read=new Reading{State=run,Shop=shop,Backstage=guard};
+    read.Facts.Screen="Shop";
+    Check(read.Display(false,true).Any(m=>m.ItemId==vlads&&m.Upgrade==aura&&!m.Gear),
+       "Vladmir's Offering points to Ristul's Devotion");
+    run.Owned.Add(vlads);
+    read.Inventory.Add(new Found(vlads,new Rectangle(1477,1257,81,60),1));
+    read.RefreshPlan();
+    Check(read.Display(false,true).Single(m=>m.ItemId==vlads&&m.Upgrade==aura).Gear,
+       "Keep the owned Vladmir's and skip the spare shop copy");
+    run.Owned.AddRange(new[]{"item_splintmail","item_voodoo_mask"});
+    Check(Decide(run,new Vision.ShopScan{Recipes={Quote(aura,500)}}).ItemId==aura,"Finish the affordable team aura");
+    run.Owned.Clear();run.Owned.Add(aura);
+    Check(plan().Loadout.EndgameItems.Contains(aura)&&!plan().BuildGoals.Contains(aura)&&
+       !new Coach(run).Items().Any(p=>p.Id==aura||p.Id==vlads),"Keep the completed aura without rebuilding it");
+    run.Owned.Clear();run.Relics.Clear();
+    Check(plan().Direction==BuildPlan.Aid&&plan().Loadout.CoreItems.Contains(aura),"Team sustain also plans Ristul's");
+    run.AllyAuras.Add(aura);
+    var covered=plan();
+    Check(!covered.Loadout.EndgameItems.Contains(aura)&&!covered.BuildGoals.Contains(aura),"One Ristul's per team");
+    run.IgnoredAuras.Add(aura);
+    var original=plan().Loadout;
+    Check(original.CoreItems.Contains(aura),"Restore the aura after correcting the scoreboard");
+    run.Review=new StrategyReview.Decision{Stamp=StrategyReview.Stamp(run),core=covered.Loadout.EndgameItems,
+       alternatives=new string[0],reason="fit"};
+    Check(plan().Loadout.CoreItems.Contains(aura),"A review cannot remove the team's aura");
+    run.Review=null;
+    int slot=Array.IndexOf(original.EndgameItems,aura);
+    string replacement=original.Options(slot,"").First(o=>o.Enabled).Id;
+    Check(original.Choose(run,slot,replacement)&&plan().Loadout.EndgameItems[slot]==replacement&&
+       plan().Loadout.CoreItems.Contains(aura),"Keep the manual choice and use another open slot for Ristul's");
+    for(int i=1;i<ItemPins.EscapeSlot;i++)run.SetEndgamePins(run.EndgamePins.With(i,covered.Loadout.EndgameItems[i]));
+    Check(plan().Loadout.EndgameItems.SequenceEqual(covered.Loadout.EndgameItems)&&!plan().BuildGoals.Contains(aura),
+       "Four explicit item choices take priority over the automatic aura");
+    log("Ristul's Devotion · frontline and sustain, owned components, team coverage and manual choices");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckRistulsDevotion(log);
     CheckItemChoices(log);
     CheckSnapfireEndgame(log);
     CheckMuertaBallista(log);
@@ -400,6 +444,9 @@ public static partial class Program {
           var model=new Coach(new Run{Hero=hero,Stage=stage,Gold=2000,Lives=2});
           var stock=model.Items();
           var goals=model.Loadout;
+          var direction=new BuildPlan(model.R).Direction;
+          if(direction==BuildPlan.Guard||direction==BuildPlan.Aid)
+             Check(goals.CoreItems.Contains("item_ristuls_devotion"),hero+" · team aura at round "+stage);
           var needs=new Requirements(goals,model.R);
           Check(!goals.EndgameItems.Concat(goals.Alternates).Any(id=>RecipePaths.Parents(id,hero).Any()),
              hero+" · use finished items in final slots and alternatives · round "+stage);

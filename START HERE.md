@@ -154,6 +154,8 @@ With Napalm Array, Gyrocopter favors attack damage because the fire trail scales
 
 **Team auras** — Keep the in-game scoreboard open for two scans. The guide checks all six slots on each hero row, even when sockets cover an icon. A mint outline marks each recognized aura item. **Run guide → Allied auras** lists owners and lets you toggle coverage. Your own row is excluded. With no confirmed player in a replay, the guide outlines team items and waits to assign ownership. Two complete readings without a previously detected item remove it. A personal benefit like Bloodstone’s spell sustain can still be useful when another player has the aura.
 
+**Ristul’s Devotion** — Frontline and Team sustain builds reserve a slot for this aura unless a teammate already has it or you’ve pinned all four middle slots. Look for its icon on Vladmir’s Offering, Splintmail and Voodoo Mask. The guide counts components you already own.
+
 The reader tracks Arcanist’s Armor, Assault Cuirass, Bloodstone, Boots of Bearing, Crella’s Crozier, Crimson Guard, Guardian Greaves, Mekansm, Ofrenda, Pipe of Insight, Radiance, Ristul’s Devotion, Shiva’s Guard, Telescope, Vermillion Robe and Vladmir’s Offering. Items with shared legacy artwork are interpreted as their Midway versions.
 
 **Eldritch penalties** — A red row marked **≈0** still takes away the printed stat. The [video finds a negligible average win-rate change](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1283s) when a positive augment comes with a drawback (−0.01 pp). The guide grades the benefit on its own and applies no extra deduction.

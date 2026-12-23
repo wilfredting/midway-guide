@@ -6,6 +6,7 @@ namespace Midway {
 // Pick actual end slots before giving credit to any shop ingredients.
 // A second route can be worth noticing without being a seventh active item.
 internal sealed class EndgamePlan {
+ const string Ristuls="item_ristuls_devotion";
  internal readonly string[] EndgameItems,ShoppingItems,Alternates;
  internal readonly string[] CoreItems,Ranked,GuideOrder;
  internal readonly string Change,Reason,Lower;
@@ -97,9 +98,11 @@ internal sealed class EndgamePlan {
        .ThenBy(id=>plan.Excludes(id)||strategy.Discouraged(id,r.Stage)||r.AvoidDuplicate(id))
        .ThenByDescending(pool.Contains).ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).FirstOrDefault();
     bootPath=Boots==null?new HashSet<string>():paths[Boots];
-    // A change in direction or an ally's aura can leave too few goals.
+    // Reserve one of the four flexible slots for the team's aura. Use
+    // the current build, since a hero can pivot into or out of this role.
+    string aura=(plan.Direction==BuildPlan.Guard||plan.Direction==BuildPlan.Aid)&&eligible.Contains(Ristuls)?Ristuls:null;
     // Use other compatible finishes only to fill otherwise empty slots.
-    var candidates=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(preferred.Contains)
+    var candidates=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(id=>id==aura).ThenByDescending(preferred.Contains)
        .ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
     var chosen=new List<string>();
     if(Boots!=null)chosen.Add(Boots);
@@ -116,7 +119,7 @@ internal sealed class EndgamePlan {
     EndgameItems=priority.OrderByDescending(id=>id==Boots).ToArray();
     if(Pins.Any){
        var ranked=Ranked.Concat(ItemOptions.Fallback(stats,finished)).Distinct().ToArray();
-       EndgameItems=Pins.Arrange(EndgameItems,ranked);
+       EndgameItems=Pins.Arrange(EndgameItems,ranked,aura);
        Boots=EndgameItems[ItemPins.BootsSlot];bootPath=paths[Boots];
        priority=priority.Concat(ranked).Concat(EndgameItems).Distinct().Where(EndgameItems.Contains).ToArray();
        Ranked=Ranked.Where(id=>!OtherBoots(id)).Concat(EndgameItems.Take(ItemPins.EscapeSlot)).Distinct().ToArray();
@@ -127,6 +130,7 @@ internal sealed class EndgamePlan {
        var main=review.core.Take(ItemPins.EscapeSlot).ToArray();
        var ids=main.Concat(review.alternatives).ToArray();
        bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&main.First()==Boots&&
+          (aura==null||main.Contains(aura)||!EndgameItems.Contains(aura))&&
           !review.core.Where((id,i)=>Pins[i]!=null&&Pins[i]!=id).Any()&&review.core.Last()==Pins.Escape&&
           EndgameItems.Take(ItemPins.EscapeSlot).Where(r.Owned.Contains).All(main.Contains)&&
           !main.Any(k=>main.Any(id=>id!=k&&Conflict(k,id)));
@@ -139,7 +143,7 @@ internal sealed class EndgamePlan {
           Lower=string.Join(", ",lower.Select(DB.Name));
           EndgameItems=review.core;Alternates=review.alternatives;
           GuideOrder=Alternates.Concat(GuideOrder).Distinct().ToArray();
-          priority=EndgameItems;
+          priority=EndgameItems.OrderByDescending(id=>id==aura).ToArray();
        }
     }
     if(Pins.Any){

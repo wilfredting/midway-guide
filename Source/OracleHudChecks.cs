@@ -38,8 +38,11 @@ public static partial class Program {
            run=step.State;
            if(pass==1&&i==6)CheckAntiqueHint(step,h);
            if(pass==1&&(i==8||i==9))CheckShopSouvenirs(step,h,i==9);
-           if(pass==1)Check(run.Hero==hero&&run.Stage==stage[i]&&run.Gold==wallet[i]&&step.Marks.Count>0&&step.Marks[0].Title==actions[i],
-             at+"expected "+actions[i]+" at round "+stage[i]+" · saw round "+run.Stage+" · "+step.Summary);
+           // The smaller captures lose the Mask price (900p) or its
+           // healing bonus (720p). The verified spare life still wins there.
+           string expected=(i==8||i==9)&&h<1080?"BUY · Extra Life":actions[i];
+           if(pass==1)Check(run.Hero==hero&&run.Stage==stage[i]&&run.Gold==wallet[i]&&step.Marks.Count>0&&step.Marks[0].Title==expected,
+             at+"expected "+expected+" at round "+stage[i]+" · saw round "+run.Stage+" · "+step.Summary);
          }
        }
        if(frame==null)continue;
