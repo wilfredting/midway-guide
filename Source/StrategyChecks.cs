@@ -307,6 +307,20 @@ public static partial class Program {
  }
  static void CheckMuertaBallista(Action<string> log){
     const string quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
+    const string band="item_wraith_band",treads="item_treads_of_ermacor";
+    var boots=new Run{Hero="npc_dota_hero_muerta",Stage=5,Lives=2,Owned={"item_power_treads",band},
+       EndgamePins=ItemPins.Empty.With(0,treads)};
+    var read=new Reading{State=boots,Backstage=new Coach(boots).Forecast()};
+    read.Facts.Screen="HUD";
+    read.Inventory.Add(new Found(band,new Rectangle(1565,1257,81,60),1));
+    Func<int> bands=()=>read.Display(false,true).Count(m=>m.Gear&&m.ItemId==band&&m.Upgrade==treads);
+    Check(bands()==1,"Muerta's first Wraith Band can still build Treads through a matching pair");
+    read.Inventory.Add(new Found(band,new Rectangle(1565,1321,81,60),1));
+    read.Inventory.Add(new Found(band,new Rectangle(1565,1390,77,53),1));
+    Check(bands()==2,"Two Bands cover Vambrace and leave the spare bare");
+    read.Inventory.Add(new Found("item_dc_vambrace",new Rectangle(1477,1257,81,60),1));
+    Check(bands()==0&&read.Display(false,true).Any(m=>m.ItemId=="item_dc_vambrace"&&m.Upgrade==treads),
+       "Finish Vambrace to clear both Band icons");
     var run=new Run{Hero="npc_dota_hero_muerta",Gold=50,Lives=2,Owned={"item_boots"}};
     foreach(bool heart in new[]{false,true}){
        var opening=run.Clone();

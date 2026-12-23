@@ -107,28 +107,36 @@ public partial class Vision {
     }
     return match;
  }
- // Backpack artwork is clipped and desaturated. Compare local edges in
- // the visible middle two thirds so the slot's glow and socket decorations
- // cannot dominate a whole-icon brightness comparison.
- static float[] PackEdges(Plane p,int cx,int cy,int w,int h){
-    const int cols=20,rows=12;
-    if(w<cols||h<18||cx-(w+1)/2<0||cx+(w+1)/2>p.W||cy-(h+2)/3<0||cy+(h+2)/3>p.H)return null;
+ // Compare local edges when the usual brightness match fails. For the
+ // backpack only the middle two thirds of the icon are visible.
+ enum EdgeDetail { Backpack,PackCharges,Equipped,Cooldown }
+ static float[] ItemEdges(Plane p,int cx,int cy,int w,int h,EdgeDetail detail){
+    bool equipped=detail==EdgeDetail.Equipped||detail==EdgeDetail.Cooldown;
+    const int cols=20;
+    int rows=equipped?16:12;
+    if(w<cols||h<18)return null;
+    int left=equipped?cx-w/2:cx,top=equipped?cy-h/2:cy;
+    int xOffset=equipped?0:cols/2,yOffset=equipped?0:rows/2;
+    var xs=new int[cols+1];var ys=new int[rows+1];
+    for(int i=0;i<=cols;i++)xs[i]=left+(int)Math.Round(w*(i-xOffset)/(double)cols);
+    for(int i=0;i<=rows;i++)ys[i]=top+(int)Math.Round(h*(i-yOffset)/(equipped?16.0:18.0));
+    if(xs[0]<0||ys[0]<0||xs[cols]>p.W||ys[rows]>p.H)return null;
     var cells=new int[cols*rows];
-    for(int row=0;row<rows;row++){
-       int y1=cy+(int)Math.Round(h*(row-6)/18.0),y2=cy+(int)Math.Round(h*(row-5)/18.0);
-       for(int col=0;col<cols;col++){
-          int x1=cx+(int)Math.Round(w*(col-10)/20.0),x2=cx+(int)Math.Round(w*(col-9)/20.0);
-          cells[row*cols+col]=p.Mean(x1,y1,x2-x1,y2-y1);
-       }
-    }
+    for(int row=0;row<rows;row++)for(int col=0;col<cols;col++)
+       cells[row*cols+col]=p.Mean(xs[col],ys[row],xs[col+1]-xs[col],ys[row+1]-ys[row]);
     var pattern=new float[(cols-2)*(rows-2)];
     double squares=0;int n=0;
     for(int row=1;row<rows-1;row++)for(int col=1;col<cols-1;col++){
+       // The hotkey and sockets cover the left edge, mana covers the
+       // bottom right and the countdown can hide the middle as well.
+       if(equipped&&(col<=6||col>=12&&row>=11))continue;
+       if(detail==EdgeDetail.Cooldown&&col<=12&&row>=4&&row<=11)continue;
        int i=row*cols+col;
        float edge=cells[i]-.25f*(cells[i-1]+cells[i+1]+cells[i-cols]+cells[i+cols]);
        squares+=edge*edge;pattern[n++]=edge;
     }
-    if(squares<pattern.Length*4)return null;
+    if(squares<n*4)return null;
+    Array.Resize(ref pattern,n);
     float scale=1f/(float)Math.Sqrt(squares);
     for(int i=0;i<n;i++)pattern[i]*=scale;
     return pattern;
@@ -150,30 +158,49 @@ public partial class Vision {
     for(int i=0;i<n;i++)result[i]=(float)((result[i]-avg)/spread);
     return result;
  }
- GearIcon[] PackTemplates(){
-    var result=new List<GearIcon>();
+ class EdgeIcon {
+    internal string Id;
+    internal float[] Pack,Charges,Equipped,Cooldown;
+    internal float[] For(EdgeDetail detail){
+       switch(detail){
+          case EdgeDetail.Equipped:return Equipped;
+          case EdgeDetail.Cooldown:return Cooldown;
+          case EdgeDetail.PackCharges:return Charges;
+          default:return Pack;
+       }
+    }
+ }
+ EdgeIcon[] EdgeTemplates(){
+    var result=new List<EdgeIcon>();
     foreach(var icon in equipment){
        Bitmap bitmap;if(!Art.Icons.TryGetValue(icon.Id,out bitmap))continue;
        // The UI can draw the public image while scanning. Lock only a copy.
        using(var copy=(Bitmap)bitmap.Clone()){
-          var shape=PackEdges(new Plane(copy),copy.Width/2,copy.Height/2,copy.Width,copy.Height);
+          var image=new Plane(copy);
+          Func<EdgeDetail,float[]> sample=detail=>ItemEdges(image,copy.Width/2,copy.Height/2,copy.Width,copy.Height,detail);
+          var shape=sample(EdgeDetail.Backpack);
           // Reused artwork is one candidate. Keep the first, mode-specific
           // ID so an identical alias cannot erase its confidence margin.
-          if(shape!=null&&!result.Any(v=>v.Shape[0]==shape[0]&&v.Shape.SequenceEqual(shape)))
-             result.Add(new GearIcon{Id=EquipmentId(icon.Id),Shape=shape,Masked=PackDetail(shape)});
+          if(shape!=null&&!result.Any(v=>v.Pack[0]==shape[0]&&v.Pack.SequenceEqual(shape)))
+             result.Add(new EdgeIcon{Id=EquipmentId(icon.Id),Pack=shape,Charges=PackDetail(shape),
+                Equipped=sample(EdgeDetail.Equipped),Cooldown=sample(EdgeDetail.Cooldown)});
        }
     }
     return result.ToArray();
  }
- Found PackedItem(Plane p,int cx,int cy,Rectangle box,bool masked=false){
-    if(packTemplates==null)packTemplates=PackTemplates();
-    int w=(int)Math.Round(p.H*70/1440.0),h=(int)Math.Round(p.H*50/1440.0);
+ Found EdgeMatch(Plane p,Rectangle box,EdgeDetail mode){
+    int cx=box.Left+box.Width/2,cy=box.Top+box.Height/2;
+    bool equipped=mode==EdgeDetail.Equipped||mode==EdgeDetail.Cooldown;
+    if(edgeTemplates==null)edgeTemplates=EdgeTemplates();
+    // Sample inside the equipped slot's one-pixel frame on each side.
+    int w=(int)Math.Round(equipped?p.H*60/1080.0:p.H*70/1440.0);
+    int h=(int)Math.Round(equipped?p.H*44/1080.0:p.H*50/1440.0);
     Found best=null;double second=0;
     for(int y=cy-2;y<=cy+2;y++)for(int x=cx-3;x<=cx+3;x++){
-       var observed=PackEdges(p,x,y,w,h);if(observed==null)continue;
-       if(masked){observed=PackDetail(observed);if(observed==null)continue;}
-       foreach(var icon in packTemplates){
-          var expected=masked?icon.Masked:icon.Shape;
+       var observed=ItemEdges(p,x,y,w,h,mode);if(observed==null)continue;
+       if(mode==EdgeDetail.PackCharges){observed=PackDetail(observed);if(observed==null)continue;}
+       foreach(var icon in edgeTemplates){
+          var expected=icon.For(mode);
           if(expected==null)continue;float fit=0;
           for(int i=0;i<observed.Length;i++)fit+=observed[i]*expected[i];
           if(best==null||fit>best.Fit){
@@ -182,10 +209,13 @@ public partial class Vision {
           }else if(icon.Id!=best.Id&&fit>second)second=fit;
        }
     }
-    if(masked)return best!=null&&best.Fit>=.78&&best.Fit-second>=.18?best:null;
+    // A lock can leave enough detail for a weak whole-icon match. Accept
+    // a lower fit only when the exposed edges survive the timer mask.
+    if(equipped)return best!=null&&best.Fit>=(mode==EdgeDetail.Cooldown?.55:.65)&&best.Fit-second>=.14?best:null;
+    if(mode==EdgeDetail.PackCharges)return best!=null&&best.Fit>=.78&&best.Fit-second>=.18?best:null;
     if(best==null||best.Fit<.32)return null;
     if(best.Fit>=.55&&best.Fit-second>=.10)return best;
-    var detail=PackedItem(p,cx,cy,box,true);
+    var detail=EdgeMatch(p,box,EdgeDetail.PackCharges);
     return detail!=null&&detail.Id==best.Id?detail:null;
  }
  // The short third row holds desaturated backpack items. The dark empty
@@ -202,7 +232,7 @@ public partial class Vision {
           bright=Math.Max(bright,p.Mean(cx+z(10*i)-z(3),cy+z(9*j)-z(3),z(6),z(6)));
        if(bright<34)continue;
        occupied[index]=box;
-       var item=PackedItem(p,cx,cy,box);
+       var item=EdgeMatch(p,box,EdgeDetail.Backpack);
        if(item==null)continue;
        bag.Add(item);
     }
@@ -254,7 +284,8 @@ public partial class Vision {
     return bag.FirstOrDefault(t=>t.Box.Contains(cursor));
  }
  Pattern[] equipment;
- GearIcon[] gearTemplates,packTemplates;
+ GearIcon[] gearTemplates;
+ EdgeIcon[] edgeTemplates;
  internal List<Found> ReadInventory(Run r,Plane screen,Func<int,int> z){
     int dx;bool framed=FindInventory(screen,z,out dx);
     var bag=new List<Found>();
@@ -284,7 +315,14 @@ public partial class Vision {
           var visible=GearMatch(screen,rect,gearTemplates,z,0,GearDetail.Charges);
           if(visible!=null&&visible.Id==hit.Id&&visible.Fit>=.94)hit=visible;
        }
-       if(hit!=null&&hit.Fit>=.91)bag.Add(hit);
+       // A cooldown can make the low-resolution match barely pass for
+       // the wrong item (e.g. Quiver as Javelin). Only a strong edge
+       // match can override an otherwise accepted reading.
+       if(hit!=null&&hit.Fit<.94){
+          var edges=EdgeMatch(screen,rect,EdgeDetail.Equipped)??EdgeMatch(screen,rect,EdgeDetail.Cooldown);
+          if(hit.Fit<.91||edges!=null&&edges.Fit>=.65)hit=edges;
+       }
+       if(hit!=null)bag.Add(hit);
       }
       Backpack(screen,dx,z,bag,occupied);
       SupplementGear(r,bag,occupied);
@@ -338,8 +376,43 @@ public partial class Vision {
  }
 }
 public static partial class Program {
+ static void CheckCooldownGear(Action<string> log){
+    const string hammer="item_mjollnir",boots="item_treads_of_ermacor",quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
+    foreach(string bow in new[]{quiver,ballista}){
+       var run=new Run{Hero="npc_dota_hero_muerta",Stage=8,Lives=2,
+          EndgamePins=ItemPins.Empty.With(0,boots).With(2,hammer).With(3,ballista)};
+       var read=new Reading{State=run,Backstage=new Coach(run).Forecast()};
+       read.Facts.Screen="HUD";
+       using(var frame=new Bitmap(2560,1440)){
+          using(var g=Graphics.FromImage(frame))using(var dim=new SolidBrush(Color.FromArgb(135,Color.Black))){
+             g.FillRectangle(Brushes.Gray,1471,1248,1,135);
+             g.FillRectangle(Brushes.Gray,1736,1248,1,135);
+             string[] ids={hammer,null,boots,null,bow,null};
+             for(int i=0;i<ids.Length;i++){
+                int x=1477+i%3*88,y=1257+i/3*64;
+                if(ids[i]!=null)g.DrawImage(Art.Icons[ids[i]],x,y,81,60);
+                if(ids[i]!=quiver)g.FillRectangle(Brushes.Black,x,y,18,21);
+                if(ids[i]==boots){g.FillEllipse(Brushes.Orange,x+3,y+45,12,12);continue;}
+                g.SetClip(new Rectangle(x,y,81,60));
+                g.FillPie(dim,x-20,y-30,120,120,-90,i==0?320:ids[i]==quiver?90:160);
+                g.FillEllipse(Brushes.Orange,x+3,y+45,12,12);
+                Ink.Text(g,i==0?"27":ids[i]==quiver?"4":"2",x+20,y+16,40,28,18,Color.White,true,1);
+                if(i==0)Ink.Text(g,"50",x+54,y+37,26,22,16,Color.DeepSkyBlue,true,1);
+                g.ResetClip();
+             }
+          }
+          read.Inventory=new Vision().ReadInventory(run,new Plane(frame),n=>(int)Math.Round(n*4.0/3));
+          var marks=read.Display(false,true).Where(m=>m.Gear).ToArray();
+          Check(read.Inventory.Count==3&&marks.Length==3&&marks.Any(m=>m.ItemId==hammer&&m.Gold)&&
+             marks.Any(m=>m.ItemId==boots&&m.Gold)&&marks.Any(m=>m.ItemId==bow&&(bow==ballista?m.Gold:m.Upgrade==ballista)),
+             "Keep cooldown and socket badges without identifying bare timers · "+bow+" · "+string.Join(", ",read.Inventory.Select(t=>t.Id)));
+       }
+    }
+    log("Muerta · cooldown digits, mana cost, socketed boots and blank slots");
+ }
  static void CheckInventory(Action<string> log){
     if(!new[]{"item_boots","item_belt_of_strength","item_point_booster","item_power_treads"}.All(Art.Items.ContainsKey))return;
+    CheckCooldownGear(log);
     using(var frame=new Bitmap(2560,1440))
     using(var cloth=new SolidBrush(Color.FromArgb(89,77,74))){
        Func<int,int> z=n=>(int)Math.Round(n*4.0/3);

@@ -154,6 +154,18 @@ internal sealed class Requirements {
     var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
     original=bag.ToArray();
     foreach(string goal in goals)Visit(goal,goal,new HashSet<string>());
+    // A lone limited starter can still form a matching pair. Show its
+    // destination without assuming a second copy will appear in the shop.
+    List<string> vambraces;
+    if(visible!=null&&Missing.TryGetValue("item_dc_vambrace",out vambraces)){
+       foreach(string goal in vambraces){
+          if(Assigned.Any(p=>Coach.Starter(p.Key)&&p.Value.Contains(goal)))continue;
+          string starter=bag.FirstOrDefault(id=>Coach.Starter(id)&&visible.Contains(id));
+          if(starter==null)break;
+          Add(Assigned,starter,goal);
+          bag.Remove(starter);
+       }
+    }
     if(!includeAlternates)return;
     foreach(string alt in plan.Alternates){
        bag.Clear();bag.AddRange(original);
