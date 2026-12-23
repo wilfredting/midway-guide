@@ -164,6 +164,12 @@ public partial class Vision {
  public Reading Evaluate(List<Readout> lines,Plane screen,Run state,Profile profile){
    DataUsed="";
    state.LevelButtons=0;
+   // Saved screenshots include the guide. Its wishlist and augment targets
+   // can look like a reward picker and suppress the actual level buttons.
+   // Filter only the left panel, preserving real cards with the same names.
+   Func<Readout,bool> inPlan=t=>t.X<screen.W*.17&&t.Y>screen.H*.10&&t.Y<screen.H*.78;
+   if(lines.Any(t=>inPlan(t)&&DB.Key(t.Text)=="augmenttargets"))
+      lines=lines.Where(t=>!inPlan(t)).ToList();
    // Replay controls can fade or disappear during a seek. Remember the
    // session across copies of this reader, hero changes and new draft frames.
    bool controls=SpectatorData||lines.Any(l=>SpectatorControl(screen,l));

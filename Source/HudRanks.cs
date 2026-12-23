@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace Midway {
 public partial class Vision {
+ const string Largo="npc_dota_hero_largo";
  // Coordinates are relative to the middle of a 1440-high HUD. Extra
  // commands can appear before R during a run, independent of the hero.
  sealed class BarLayout {
@@ -13,10 +14,17 @@ public partial class Vision {
    internal readonly int Y,PipY,Size,Slop;
    internal readonly double Scale;
    internal static IEnumerable<BarLayout> For(Plane screen,string hero){
-     for(int slots=4;slots<=6;slots++)yield return new BarLayout(screen,hero,slots);
+     // Largo's standard bar skips Bullbelly Blitz. His song controls
+     // have a different layout and must be read from their own icons.
+     var ids=DB.Skills[hero];
+     if(hero==Largo){
+       yield return new BarLayout(screen,new[]{ids[0],ids[1],ids[2],ids[4]},4);
+       yield break;
+     }
+     for(int slots=4;slots<=6;slots++)yield return new BarLayout(screen,ids,slots);
    }
-   BarLayout(Plane screen,string hero,int slots){
-     Ids=DB.Skills[hero];
+   BarLayout(Plane screen,string[] ids,int slots){
+     Ids=ids;
      Scale=screen.H/1440.0;
      Func<int,int> px=v=>(int)Math.Round(v*Scale);
      bool extra=slots>4;
@@ -64,7 +72,8 @@ public partial class Vision {
  // rank pips and level buttons still occupy their normal positions.
  internal static int[] ReadRanks(Plane screen,Run run,List<Found> skills,bool identified){
    var ids=DB.Skills[run.Hero];
-   if(ids.Length==4&&identified){
+   bool largo=run.Hero==Largo&&!skills.Any(s=>s.Id==ids[3]);
+   if(identified&&(ids.Length==4||largo)){
      var layouts=BarLayout.For(screen,run.Hero).ToArray();
      var aligned=skills.Where(s=>layouts.Any(b=>Math.Abs(s.Box.Top+s.Box.Height/2-b.Y)<=b.Slop)).ToList();
      // Some HUDs move the entire row. If the icons are clearly outside
@@ -88,7 +97,7 @@ public partial class Vision {
         var filled=candidates.Where(b=>b.Ranks(screen).Any(n=>n>0)).ToArray();
         if(filled.Length==1)candidates=filled;
      }
-     if(candidates.Length!=1)return null;
+     if(candidates.Length!=1)return largo?ReadIconRanks(screen,run,skills):null;
      var bar=candidates[0];
      // Several cooldown digits at once can obscure every high-scoring
      // icon. Two distinct matching positions also establish this layout.
@@ -103,14 +112,16 @@ public partial class Vision {
        // just because a panel covers the entire row of level indicators.
        bool offered=buttons||Enumerable.Range(0,4).Any(i=>!screen.Plus(bar.Slot(i)).IsEmpty);
        if(!ranks.Any(n=>n>0)&&!offered)return null;
-       run.ObserveRanks(ranks);
+       // Keep the hidden song unknown. A game sample may still report it.
+       var observed=largo?new[]{ranks[0],ranks[1],ranks[2],-1,ranks[3]}:ranks;
+       run.ObserveRanks(observed);
        // A bonus can change the pip spacing. A confirmed layout still
        // locates the buttons even when a rank or icon is unreadable.
        if(ranks.All(n=>n>=0)||offered){
          skills.Clear();
-         for(int i=0;i<4;i++)skills.Add(new Found(ids[i],bar.Slot(i),0));
+         for(int i=0;i<4;i++)skills.Add(new Found(bar.Ids[i],bar.Slot(i),0));
        }
-       return ranks;
+       return observed;
      }
      // Do not count gold in cooldown artwork or button outlines when
      // an otherwise standard bar could not be aligned reliably.

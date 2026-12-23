@@ -6,6 +6,7 @@ using System.Linq;
 namespace Midway {
 public static partial class Program {
  static void CheckBarLayouts(Action<string> log){
+    CheckLargoBackstage(log);
     using(var bmp=new Bitmap(2560,1440)){
        foreach(int width in new[]{4,5,6}){
           int[] xs=width==4?new[]{1089,1176,1263,1350}:width==5?new[]{1065,1142,1219,1372}:new[]{1027,1103,1180,1411};
@@ -37,6 +38,53 @@ public static partial class Program {
        }
     }
     log("Ability HUD · four to six slots, obscured icons and nonstandard kits across the roster");
+ }
+ static void CheckLargoBackstage(Action<string> log){
+    const string hero="npc_dota_hero_largo",target="Croak of Genius · Damage Portion Pct";
+    var spells=DB.Skills[hero];
+    int[] slots={0,1,2,4},ranks={1,2,2,1};
+    if(!slots.All(i=>Art.Icons.ContainsKey(spells[i])))return;
+    using(var bmp=new Bitmap(2560,1440)){
+       using(var g=Graphics.FromImage(bmp)){
+          g.Clear(Ink.Bg);
+          for(int i=0;i<4;i++){
+             int x=1089+87*i;
+             g.DrawImage(Art.Icons[spells[slots[i]]],x-36,1262,72,72);
+             if(i<3)g.FillRectangle(Brushes.Gold,x-39,1204,78,42);
+             for(int j=0;j<ranks[i];j++)g.FillRectangle(Brushes.Wheat,x-(i==3?22:31)+j*17,1343,11,5);
+          }
+       }
+       var lines=new List<Readout>{Line("Largo",773,1218),Line("Backstage",1180,30),Line("UP NEXT: SIDESHOW 1",1180,85)};
+       var eye=new Vision();eye.Arm(hero);
+       Func<Reading> scan=()=>eye.Evaluate(lines,new Plane(bmp),new Run{Hero=hero,Relics={"oyo_malt_draught"}},new Profile());
+       Func<Reading,bool> level=read=>read.State.LevelButtons==7&&read.Display(false,true).Any(m=>
+          m.Quiet&&m.Title=="Level Frogstomp"&&m.Box.Contains(1176,1226));
+       Check(level(scan()),"Largo · level W with Q, W and E available");
+       int hudLines=lines.Count;
+       lines.Add(Line("AUGMENT TARGETS",36,546));
+       lines.Add(Line(target,62,580));
+       var captured=scan();
+       Check(level(captured),"Largo · ignore the guide's own augment list while leveling · "+captured.Summary);
+       lines.Add(Line("Choose an augment",1180,280));
+       lines.Add(Line(target,1180,580));
+       var offer=scan();
+       Check(offer.Mode=="Augment"&&offer.Marks.Single().Box.Contains(1280,596),
+          "A real augment picker takes priority and targets the game card");
+       lines.RemoveRange(hudLines,lines.Count-hudLines);
+       using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Black,1135,1257,81,81);
+       var hidden=scan();
+       Check(level(hidden)&&hidden.State.Ranks.Take(5).SequenceEqual(new[]{1,2,2,0,1}),
+          "Largo · a covered Frogstomp icon still has pips and a level button · "+hidden.Summary);
+       using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Black,1048,1257,351,81);
+       Check(level(scan()),"Largo · recover the four visible abilities from the nameplate, buttons and pips");
+       using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Gold,1311,1204,78,42);
+       var ultimate=scan();
+       Check(ultimate.State.LevelButtons==23&&ultimate.Marks.Single().Title=="Level Amphibian Rhapsody"&&
+          ultimate.Marks[0].Box.Contains(1350,1226),"Largo · the fourth button levels the ultimate, leaving the hidden song alone");
+       using(var g=Graphics.FromImage(bmp))g.FillRectangle(Brushes.Black,1048,1195,351,58);
+       Check(!scan().Marks.Any(m=>m.Quiet),"Largo · clear the level prompt as soon as the buttons disappear");
+       log("Largo · Backstage level button, captured plan, real augment picker and obscured spells");
+    }
  }
  static void CheckLinaPriority(Action<string> log){
    const string hero="npc_dota_hero_lina";
