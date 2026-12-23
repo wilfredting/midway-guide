@@ -6,9 +6,10 @@ namespace Midway {
 // Pick actual end slots before giving credit to any shop ingredients.
 // A second route can be worth noticing without being a seventh active item.
 internal sealed class EndgamePlan {
- const string Ristuls="item_ristuls_devotion";
+ const string Ristuls="item_ristuls_devotion",Scepter="item_ultimate_scepter";
  internal readonly string[] EndgameItems,ShoppingItems,Alternates;
  internal readonly string[] CoreItems,Ranked,GuideOrder;
+ internal readonly string[] Required;
  internal readonly string Change,Reason,Lower;
  internal readonly string Boots;
  internal readonly string Hero;
@@ -73,6 +74,14 @@ internal sealed class EndgamePlan {
     }
     var preferred=new HashSet<string>(pool.Concat(r.Owned).Concat(targets).Concat(upgrades)
        .Concat(stock.Values.Where(p=>p.Source!=null||p.Goal==p.Id).Select(p=>p.Id)));
+    // Today's budget and timing can depress the shop score of a common
+    // finish. Use the hero's Tier 4+ win share separately, outside the role
+    // pool. Leave boots, team auras and competing chapter routes alone.
+    var frequent=new HashSet<string>(stats.build_path.Where(row=>stats.wins>=150&&row.share>.5)
+       .Select(row=>row.item).Where(id=>id!=Ristuls&&eligible.Contains(id)&&!IsFootwear(id)&&
+          (plan.Direction==BuildPlan.Attack||!Coach.DamageItem(id))&&
+          !targets.Any(t=>t!=id&&eligible.Contains(t)&&Conflict(t,id))));
+    preferred.UnionWith(frequent);
     Func<string,double> rate=id=>{
        Pick p;stock.TryGetValue(id,out p);
        int position=Array.IndexOf(pool,id);
@@ -85,7 +94,9 @@ internal sealed class EndgamePlan {
           if(p.Source!=null&&plan.Matches(p.Source))score+=.32;
           if(p.Goal==id)score+=.13;
        }
-       if(r.Owned.Contains(id))score+=1.05+.05*r.SocketWeight(id);
+       // Give a majority finish the same weight as a completed target once.
+       if(r.Owned.Contains(id)||frequent.Contains(id))score+=1.05;
+       if(r.Owned.Contains(id))score+=.05*r.SocketWeight(id);
        foreach(string part in r.Owned.Where(paths[id].Contains))
           score+=Math.Min(.38,DB.Cost(part)/6000.0)+.03*r.SocketWeight(part);
        if(id=="item_dc_apex"&&r.Owned.Contains("item_dc_vambrace"))score+=.45;
@@ -98,12 +109,12 @@ internal sealed class EndgamePlan {
        .ThenBy(id=>plan.Excludes(id)||strategy.Discouraged(id,r.Stage)||r.AvoidDuplicate(id))
        .ThenByDescending(pool.Contains).ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).FirstOrDefault();
     bootPath=Boots==null?new HashSet<string>():paths[Boots];
-    // Reserve one of the four flexible slots for the team's aura. Use
-    // the current build, since a hero can pivot into or out of this role.
-    string aura=(plan.Direction==BuildPlan.Guard||plan.Direction==BuildPlan.Aid)&&eligible.Contains(Ristuls)?Ristuls:null;
-    // Use other compatible finishes only to fill otherwise empty slots.
-    var candidates=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(id=>id==aura).ThenByDescending(preferred.Contains)
-       .ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
+    // The aura follows the current role. Largo keeps Scepter across pivots.
+    var required=new List<string>();
+    if((plan.Direction==BuildPlan.Guard||plan.Direction==BuildPlan.Aid)&&eligible.Contains(Ristuls))required.Add(Ristuls);
+    if(Hero=="npc_dota_hero_largo"&&eligible.Contains(Scepter))required.Add(Scepter);
+    var candidates=required.Concat(eligible.Where(id=>!OtherBoots(id)).Except(required).OrderByDescending(preferred.Contains)
+       .ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal)).ToArray();
     var chosen=new List<string>();
     if(Boots!=null)chosen.Add(Boots);
     foreach(string id in candidates){
@@ -119,18 +130,19 @@ internal sealed class EndgamePlan {
     EndgameItems=priority.OrderByDescending(id=>id==Boots).ToArray();
     if(Pins.Any){
        var ranked=Ranked.Concat(ItemOptions.Fallback(stats,finished)).Distinct().ToArray();
-       EndgameItems=Pins.Arrange(EndgameItems,ranked,aura);
+       EndgameItems=Pins.Arrange(EndgameItems,ranked,required);
        Boots=EndgameItems[ItemPins.BootsSlot];bootPath=paths[Boots];
        priority=priority.Concat(ranked).Concat(EndgameItems).Distinct().Where(EndgameItems.Contains).ToArray();
        Ranked=Ranked.Where(id=>!OtherBoots(id)).Concat(EndgameItems.Take(ItemPins.EscapeSlot)).Distinct().ToArray();
     }
+    Required=required.Where(EndgameItems.Contains).ToArray();
     Alternates=Ranked.Except(EndgameItems).Take(2).ToArray();
     var review=r.Review;
     if(review!=null&&review.Stamp==StrategyReview.Stamp(r)){
        var main=review.core.Take(ItemPins.EscapeSlot).ToArray();
        var ids=main.Concat(review.alternatives).ToArray();
        bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&main.First()==Boots&&
-          (aura==null||main.Contains(aura)||!EndgameItems.Contains(aura))&&
+          Required.All(main.Contains)&&
           !review.core.Where((id,i)=>Pins[i]!=null&&Pins[i]!=id).Any()&&review.core.Last()==Pins.Escape&&
           EndgameItems.Take(ItemPins.EscapeSlot).Where(r.Owned.Contains).All(main.Contains)&&
           !main.Any(k=>main.Any(id=>id!=k&&Conflict(k,id)));
@@ -143,7 +155,7 @@ internal sealed class EndgamePlan {
           Lower=string.Join(", ",lower.Select(DB.Name));
           EndgameItems=review.core;Alternates=review.alternatives;
           GuideOrder=Alternates.Concat(GuideOrder).Distinct().ToArray();
-          priority=EndgameItems.OrderByDescending(id=>id==aura).ToArray();
+          priority=Required.Concat(EndgameItems.Except(Required)).ToArray();
        }
     }
     if(Pins.Any){

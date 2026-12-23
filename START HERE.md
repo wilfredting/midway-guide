@@ -156,6 +156,10 @@ With Napalm Array, Gyrocopter favors attack damage because the fire trail scales
 
 **Ristul’s Devotion** — Frontline and Team sustain builds reserve a slot for this aura unless a teammate already has it or you’ve pinned all four middle slots. Look for its icon on Vladmir’s Offering, Splintmail and Voodoo Mask. The guide counts components you already own.
 
+**Largo** — The guide reserves the next open slot for Aghanim’s Scepter. If a teammate covers Ristul’s Devotion, Scepter moves to the top of Largo’s core priorities. Your pinned choices take precedence.
+
+**Hero item rankings** — With at least 150 recorded Tier 4+ wins for a hero, the guide gives extra weight to finished items that appear in more than half of that hero’s reported winning builds. Boots, Ristul’s Devotion and the escape slot follow their own rules. The guide still checks build fit, available recipes and items you already have. A popular finish can still lose out when a chapter target needs the same expensive component.
+
 The reader tracks Arcanist’s Armor, Assault Cuirass, Bloodstone, Boots of Bearing, Crella’s Crozier, Crimson Guard, Guardian Greaves, Mekansm, Ofrenda, Pipe of Insight, Radiance, Ristul’s Devotion, Shiva’s Guard, Telescope, Vermillion Robe and Vladmir’s Offering. Items with shared legacy artwork are interpreted as their Midway versions.
 
 **Eldritch penalties** — A red row marked **≈0** still takes away the printed stat. The [video finds a negligible average win-rate change](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1283s) when a positive augment comes with a drawback (−0.01 pp). The guide grades the benefit on its own and applies no extra deduction.

@@ -62,7 +62,8 @@ internal sealed class StrategyReview {
        equipment=r.Owned.Where(id=>DB.Names.ContainsKey(id)).ToArray(),
        souvenirs=relics.Select(id=>new {id,scaling=SouvenirItems.Primary(id)}).ToArray(),
        core=plan.Loadout.EndgameItems,alternatives=plan.Loadout.Alternates,
-       required=r.EndgamePins.Escape,boots=plan.Loadout.Boots,locked=Enumerable.Range(0,ItemPins.Count).Select(i=>r.EndgamePins[i]).ToArray(),
+       required=r.EndgamePins.Escape,boots=plan.Loadout.Boots,keep=plan.Loadout.Required,
+       locked=Enumerable.Range(0,ItemPins.Count).Select(i=>r.EndgamePins[i]).ToArray(),
        candidates=candidates.Select(id=>new {id,parts=RecipePaths.Best(id,r.Owned,r.Hero)}).ToArray()
     };
     var format=new {type="array",items=new {type="string",@enum=candidates}};
@@ -71,7 +72,7 @@ internal sealed class StrategyReview {
     var json=new JavaScriptSerializer();
     var payload=new {
        model="gpt-6-luna",reasoning=new {effort="none"},store=false,max_output_tokens=400,
-       instructions="Review this Midway of Madness equipment plan. Use the supplied mechanics and locally ranked candidates only. Choose six distinct items with boots first and required last. Keep each non-null locked entry in its exact position. Rank unlocked items in priority order. Return zero to two distinct additional alternatives. Keep completed goals and respect invested components. No overlapping boot upgrades or parent with ingredient. Keep the original when uncertain. Give the main verified reason for any change, fit for build scaling, investment for equipment progress or stage for boss preparation.",
+       instructions="Review this Midway of Madness equipment plan. Use the supplied mechanics and locally ranked candidates only. Choose six distinct items with boots first and required last. Include every item in keep among the six. Keep each non-null locked entry in its exact position. Rank unlocked items in priority order. Return zero to two distinct additional alternatives. Keep completed goals and respect invested components. No overlapping boot upgrades or parent with ingredient. Keep the original when uncertain. Give the main verified reason for any change, fit for build scaling, investment for equipment progress or stage for boss preparation.",
        input=json.Serialize(facts),text=new {format=new {type="json_schema",name="build_review",strict=true,schema}}
     };
     return latest=new Ticket{Body=json.Serialize(payload),Stamp=Stamp(r),Event=change};

@@ -383,7 +383,58 @@ public static partial class Program {
        "Four explicit item choices take priority over the automatic aura");
     log("Ristul's Devotion · frontline and sustain, owned components, team coverage and manual choices");
  }
+ static void CheckHeroCore(Action<string> log){
+    const string scepter="item_ultimate_scepter",aura="item_ristuls_devotion",booster="item_point_booster";
+    var run=new Run{Hero="npc_dota_hero_largo",Stage=5,Gold=2273,Lives=0,Relics={"oyo_malt_draught"},
+       Owned={"item_wizard_hat","item_fluffy_hat","item_boots","item_ring_of_protection","item_wind_lace"}};
+    Func<RunPlan> plan=()=>new Coach(run).Forecast();
+    var guard=plan();
+    Check(guard.Direction==BuildPlan.Guard&&guard.Loadout.CoreItems.Take(2).SequenceEqual(new[]{aura,scepter})&&
+       guard.BuildGoals.Contains(scepter)&&guard.CoreParts.Contains(booster),
+       "Largo · keep Ristul's and Scepter core with Oyo Malt Draught · "+guard.FinalBuild);
+    var read=new Reading{State=run,Backstage=guard,Shop=new Vision.ShopScan{Singles={Quote(booster,1200)}}};
+    read.Facts.Screen="Shop";
+    Check(read.Display(false,true).Any(m=>m.ItemId==booster&&m.Upgrade==scepter),"Point Booster leads to Largo's Scepter");
+    run.Owned.Clear();run.Owned.Add(scepter);
+    var done=plan();
+    Check(done.Loadout.CoreItems.Contains(scepter)&&!done.BuildGoals.Contains(scepter)&&
+       !done.Loadout.Needs.Missing.ContainsKey(scepter),"Keep a completed Scepter without buying it twice");
+    run.Owned.Clear();run.Relics.Clear();
+    var sustain=plan().Loadout;
+    int slot=Array.IndexOf(sustain.EndgameItems,scepter);
+    Check(slot>0&&sustain.CoreItems.Contains(scepter),"Team sustain Largo also builds Scepter");
+    var swap=sustain.Alternates.First(id=>sustain.Options(slot,"").Any(o=>o.Id==id&&o.Enabled));
+    var drop=sustain.EndgameItems.ToArray();drop[slot]=swap;
+    run.Review=new StrategyReview.Decision{Stamp=StrategyReview.Stamp(run),core=drop,alternatives=new string[0],reason="fit"};
+    Check(plan().Loadout.CoreItems.Contains(scepter),"A review cannot drop Largo's Scepter");
+    var order=sustain.EndgameItems.ToArray();
+    order[slot]=order[4];order[4]=scepter;
+    run.Review.core=order;
+    var reordered=plan().Loadout;
+    Check(reordered.EndgameItems.SequenceEqual(order)&&reordered.CoreItems.Take(2).SequenceEqual(new[]{aura,scepter}),
+       "Reordering the row keeps Largo's core priorities");
+    run.Review=null;
+    Check(sustain.Choose(run,slot,swap)&&plan().Loadout.EndgameItems[slot]==swap&&
+       plan().Loadout.CoreItems.Contains(scepter)&&plan().Loadout.CoreItems.Contains(aura),
+       "Move Scepter to an open slot around a manual choice");
+    for(int i=1;i<ItemPins.EscapeSlot;i++)run.SetEndgamePins(run.EndgamePins.With(i,drop[i]));
+    Check(plan().Loadout.EndgameItems.SequenceEqual(drop)&&!plan().BuildGoals.Contains(scepter),
+       "Four explicit choices override the Scepter default");
+    run.ResetItems();run.AllyAuras.Add(aura);
+    Check(plan().Loadout.CoreItems.First()==scepter&&!plan().Loadout.EndgameItems.Contains(aura),
+       "Ally coverage frees the aura slot without dropping Scepter");
+    log("Largo · Scepter with and without the team aura, completed gear, review and manual choices");
+    var attack=new Run{Hero="npc_dota_hero_muerta",Stage=5,Lives=2};
+    var damage=new Coach(attack).Forecast().Loadout;
+    Check(damage.CoreItems.Contains("item_mjollnir")&&damage.CoreItems.Contains("item_dc_ballista")&&
+       !damage.EndgameItems.Contains("item_hydras_breath"),"Muerta · promote Mjollnir without taking Dragon Lance away from Ballista");
+    attack.Hero="npc_dota_hero_hoodwink";
+    Check(!new Coach(attack).Forecast().Loadout.EndgameItems.Contains("item_mjollnir"),
+       "Hoodwink · respect the chapter exclusion for a frequent finish");
+    log("Hero rankings · majority finishes outside the role pool, competing recipes and chapter exclusions");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckHeroCore(log);
     CheckRistulsDevotion(log);
     CheckItemChoices(log);
     CheckSnapfireEndgame(log);
@@ -447,6 +498,8 @@ public static partial class Program {
           var direction=new BuildPlan(model.R).Direction;
           if(direction==BuildPlan.Guard||direction==BuildPlan.Aid)
              Check(goals.CoreItems.Contains("item_ristuls_devotion"),hero+" · team aura at round "+stage);
+          if(model.S.wins>=150&&model.S.build_path.Any(x=>x.item=="item_ultimate_scepter"&&x.share>.5))
+             Check(goals.CoreItems.Contains("item_ultimate_scepter"),hero+" · Scepter in most winning builds at round "+stage);
           var needs=new Requirements(goals,model.R);
           Check(!goals.EndgameItems.Concat(goals.Alternates).Any(id=>RecipePaths.Parents(id,hero).Any()),
              hero+" · use finished items in final slots and alternatives · round "+stage);
