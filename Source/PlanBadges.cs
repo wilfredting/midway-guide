@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Drawing;
 namespace Midway {
 internal static class PlanBadges {
- static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] next){
+ static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] next,Requirements needs){
     var icon=offer.Icon;
     if(offer.Relic||offer.Disabled&&!offer.Owned||icon.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(icon))return;
     var shop=read.Shop;
@@ -17,11 +17,16 @@ internal static class PlanBadges {
           Badge=true,ItemId=offer.Id,Upgrade=id,NativeUpgrade=native,UpgradeLink=link});
     };
     var draw=new List<string>();
+    var column=shop.Recipes.FirstOrDefault(recipe=>recipe.Parts.Contains(offer));
+    string header=column==null?offer.InspectHeader:column.Id;
     foreach(string id in next){
+       if(id==header)continue;
+       // The game's upgrade strip identifies a planned outcome even when
+       // we already have the input. Only draw arrows for missing copies.
        var seen=offer.Revealed==null?null:offer.Revealed.FirstOrDefault(hit=>hit.Id==id);
        if(seen!=null)show(id,seen.Box,true);
        else if(offer.Antique!=null&&offer.Antique.Id==id)show(id,offer.Antique.Box,false);
-       else draw.Add(id);
+       else if(needs.NeedsIngredient(offer.Id,id))draw.Add(id);
     }
     if(draw.Count==0)return;
     // Use the gutter left of the artwork, clear of the name, price
@@ -115,15 +120,16 @@ internal static class PlanBadges {
        if(h>0&&shard.Area.Contains(tag)&&(read.Popup==null||!read.Popup.Box.IntersectsWith(tag)))
           marks.Add(new Mark(tag,""){Badge=true,Grade=panel.ShardGrade,ItemId=shard.Id});
     }
-    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false);
+    // Visible gear can suppress a redundant hint before the second scan
+    // confirms it for the run. Leave the saved inventory untouched.
+    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false,
+       visible:read.Inventory.Select(item=>item.Id));
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))
        .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict);
     foreach(var group in all.GroupBy(s=>s.Id)){
-       // Filter by the next product so alternate ingredients still qualify.
-       // A limited Wraith Band can make a planned Vambrace too.
        var next=RecipePaths.Parents(group.Key,panel.Hero).Where(needs.Missing.ContainsKey)
           .OrderByDescending(panel.CoreParts.Contains).ToArray();
-       if(next.Length>0)foreach(var offer in group)AddUpgrades(read,marks,offer,next);
+       if(next.Length>0)foreach(var offer in group)AddUpgrades(read,marks,offer,next,needs);
        List<string> goals;
        if(!needs.Missing.TryGetValue(group.Key,out goals))continue;
        foreach(var offer in group.Where(t=>!t.Owned).OrderBy(t=>t.Disabled).ThenBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count)){

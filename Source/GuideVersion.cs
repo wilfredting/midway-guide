@@ -9,7 +9,7 @@ using System.Reflection;
 
 namespace Midway {
  internal static class GuideVersion {
-    public const string Number = "4.9.0";
+    public const string Number = "4.9.1";
     public const string Label = "Midway Guide " + Number;
  }
 }

@@ -51,7 +51,12 @@ public partial class Vision {
           if(y>=4)continue;
        }else if(detail==GearDetail.Clipped){
           if(y<3||x>=4&&y>=6)continue;
-       }else if(x<2&&(y<2||y>=4)||x>=4&&y>=7||detail==GearDetail.Charges&&x>=3&&y>=4)continue;
+       }else{
+          if(x<2&&(y<2||y>=4)||x>=4&&y>=7)continue;
+          // The Alt label reaches one row below the key. Mask it on the
+          // second pass along with the larger mana or charge counter.
+          if(detail==GearDetail.Charges&&(x<2&&y==2||x>=3&&y>=4))continue;
+       }
        float value=input[i];result[n++]=value;sum+=value;squares+=value*value;
     }
     float avg=sum/n;
@@ -443,6 +448,20 @@ public static partial class Program {
        Check(run.Owned.Count(item=>item=="item_mithril_hammer")==2,"Wait for a repeated quantity change");
        reader.ReadInventory(run,one,z);
        Check(run.Owned.Count(item=>item=="item_mithril_hammer")==1,"One copy remains after a sale");
+       if(Art.Items.ContainsKey("item_force_staff")){
+          paint("item_boots","item_force_staff");
+          using(var g=Graphics.FromImage(frame)){
+             // The second hotkey line (Alt) and mana cost cover opposite corners.
+             g.FillRectangle(Brushes.Black,1477,1257,16,23);
+             g.FillRectangle(Brushes.Gray,1477,1257,13,22);
+             g.FillRectangle(Brushes.Black,1524,1300,34,17);
+             g.FillRectangle(Brushes.DeepSkyBlue,1531,1305,24,6);
+          }
+          var staff=new Plane(frame);
+          reader.ReadInventory(run,staff,z);
+          reader.ReadInventory(run,staff,z);
+          Check(run.Owned.Contains("item_force_staff"),"Recognize Force Staff under a two-line hotkey and mana cost");
+       }
        paint("item_power_treads",null);
        var aliases=new[]{"item_dc_ofrenda","item_dc_trident","item_dc_fairy_trinket","item_necronomicon_4"};
        if(aliases.All(Art.Items.ContainsKey)){

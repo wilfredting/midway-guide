@@ -117,7 +117,64 @@ public static partial class Program {
     Check(coach.SouvenirUpgrade(true).Why.Contains("Random"),"A second souvenir makes the target uncertain");
     log("Crumpy · Crystal Maiden's lone Gorgon's Gem, card penalties and repeated captions");
  }
+ static void CheckOwnedUpgrades(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_dark_seer",Stage=6,Lives=2,
+       EndgamePins=ItemPins.Empty.With(0,"item_dc_force_boots").With(3,"item_dc_spell_prism"),
+       Owned={"item_boots","item_force_staff","item_void_stone"}};
+    var hat=new Vision.Shelf("item_fluffy_hat",250,new Rectangle(510,490,84,61),Rectangle.Empty);
+    var boots=new Vision.Shelf("item_boots",500,new Rectangle(910,390,84,61),Rectangle.Empty);
+    var stone=new Vision.Shelf("item_void_stone",700,new Rectangle(1310,490,84,61),Rectangle.Empty);
+    var shop=new Vision.ShopScan{Singles={hat,boots,stone}};
+    var read=new Reading{State=run,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
+    read.Inventory.Add(new Found(stone.Id,new Rectangle(1581,1257,81,60),1));
+    var marks=read.Display(false,true);
+    Check(!marks.Any(m=>m.ItemId==hat.Id||m.ItemId==boots.Id),"Owned Force Staff covers Fluffy Hat and owned boots need no arrow");
+    Check(marks.Count(m=>m.ItemId==stone.Id&&m.Upgrade!=null)==1&&marks.Any(m=>m.Box==stone.Icon&&m.ItemId==stone.Id),
+       "One Void Stone still leaves a second needed for Force Boots and Spell Prism");
+    run.Owned.Add(stone.Id);
+    run.Owned.Remove("item_force_staff");
+    read.RefreshPlan();
+    marks=read.Display(false,true);
+    Check(!marks.Any(m=>m.ItemId==stone.Id)&&marks.Any(m=>m.ItemId==hat.Id&&m.Upgrade=="item_force_staff"),
+       "Two Void Stones cover both goals and a missing Force Staff restores the hat arrow");
+    read.Inventory.Add(new Found("item_force_staff",new Rectangle(1493,1321,81,60),1));
+    Check(!read.Display(false,true).Any(m=>m.ItemId==hat.Id)&&!run.Owned.Contains("item_force_staff"),
+       "A visible Force Staff hides the hat hint immediately without committing the first scan");
+    var snap=new Run{Hero="npc_dota_hero_snapfire",Stage=4,Lives=2,Relics={"eldwurms_heart"},
+       Owned={"item_power_treads","item_bracer"}};
+    var bracer=Quote("item_bracer",727);
+    var pair=new Reading{State=snap,Shop=new Vision.ShopScan{Singles={bracer}},Backstage=new Coach(snap).Forecast()};
+    Check(pair.Display(false,true).Any(m=>m.ItemId==bracer.Id&&m.Upgrade=="item_dc_vambrace"),
+       "Vambrace still needs the second Bracer");
+    snap.Owned.Add(bracer.Id);
+    pair.RefreshPlan();
+    Check(!pair.Display(false,true).Any(m=>m.ItemId==bracer.Id),"Two Bracers cover Vambrace");
+    log("Shop upgrades · owned parts, completed intermediate items and shared copies");
+ }
+ static void CheckColumnUpgrades(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_dark_seer",Stage=7,Lives=2,
+       EndgamePins=ItemPins.Empty.With(1,"item_black_king_bar").With(4,"item_kaya_and_sange")};
+    var sange=Quote("item_sange",2000);
+    var axe=new Vision.Shelf("item_ogre_axe",1000,new Rectangle(510,390,84,61),Rectangle.Empty);
+    var belt=new Vision.Shelf("item_belt_of_strength",450,new Rectangle(510,490,84,61),Rectangle.Empty);
+    sange.Parts.AddRange(new[]{axe,belt});
+    var shop=new Vision.ShopScan{Recipes={sange}};
+    var read=new Reading{State=run,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
+    var marks=read.Display(false,true);
+    Check(!marks.Any(m=>m.Upgrade==sange.Id)&&new[]{sange,axe,belt}.All(row=>marks.Any(m=>m.Badge&&m.Box==row.Icon))&&
+       marks.Any(m=>m.ItemId==axe.Id&&m.Upgrade=="item_black_king_bar")&&
+       marks.Any(m=>m.ItemId==sange.Id&&m.Upgrade=="item_kaya_and_sange"),
+       "Skip Sange under its own header while keeping component outlines and other upgrades");
+    shop.Specials.Add(new Vision.Shelf(axe.Id,800,new Rectangle(1700,490,67,48),Rectangle.Empty));
+    Check(read.Display(false,true).Count(m=>m.Upgrade==sange.Id)==1,"Show Sange beside a separate limited Ogre Axe");
+    shop.Recipes.Clear();
+    shop.InspectOnly.Add(new Vision.Shelf(axe.Id,-1,axe.Icon,axe.Area){InspectHeader=sange.Id});
+    Check(read.Display(false,true).Count(m=>m.Upgrade==sange.Id)==1,"Keep using the column heading when its total is obscured");
+    log("Shop upgrades · skip the recipe above each component");
+ }
  static void CheckShopUpgrades(Action<string> log){
+    CheckOwnedUpgrades(log);
+    CheckColumnUpgrades(log);
     var run=new Run{Hero="npc_dota_hero_void_spirit",Stage=9,Lives=2,Gold=100};
     var shop=new Vision.ShopScan();
     var euls=new Vision.Shelf(FinalBoss.Euls,2600,new Rectangle(465,184,79,58),Rectangle.Empty);
@@ -125,7 +182,9 @@ public static partial class Program {
     euls.Revealed=new List<Found>{wind};
     shop.Recipes.Add(euls);
     var lace=new Vision.Shelf("item_wind_lace",225,new Rectangle(381,293,63,46),Rectangle.Empty);
-    euls.Parts.Add(lace);
+    var drum=Quote("item_ancient_janggo",1650);
+    drum.Parts.Add(lace);
+    shop.Recipes.Add(drum);
     var sale=new Vision.Shelf(FinalBoss.Euls,-1,new Rectangle(1297,330,50,36),new Rectangle(1280,317,268,90));
     shop.Specials.Add(sale);
     shop.Specials.Add(new Vision.Shelf("item_vladmir",1716,new Rectangle(1297,434,50,36),Rectangle.Empty));
@@ -144,8 +203,7 @@ public static partial class Program {
     read.Popup=new Vision.ItemPopup{Id=sale.Id,Box=side.Box};
     Check(!hints().Any(m=>m.Box==side.Box),"Keep previews off the tooltip even when the offer is visible");
     read.Popup=null;lace.Owned=lace.Disabled=true;
-    Check(hints().Any(m=>m.ItemId==lace.Id&&m.Quiet&&m.Upgrade==FinalBoss.Euls)&&
-       !read.Display(false,true).Any(m=>m.Box==lace.Icon),"Owned parts keep a dim next step without a purchase highlight");
+    Check(!read.Display(false,true).Any(m=>m.ItemId==lace.Id),"The shop's owned label covers the Wind Lace even before an inventory scan");
     sale.Disabled=true;euls.Conflict=true;
     Check(hints().Length==0,"Skip a sold offer and a conflicting recipe column");
     sale.Disabled=false;euls.Conflict=false;

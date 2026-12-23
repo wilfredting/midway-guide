@@ -10,6 +10,7 @@ public partial class Vision {
  // available slots, affordability, strategy, or the previous highlight.
  internal sealed class Shelf {
     internal string Id;
+    internal string InspectHeader; // Recipe name when a covered total leaves only the parts visible.
     internal int Price;
     internal Rectangle Icon,Pin,Area;
     internal bool Disabled,HasIcon,Pinned,Relic,Owned,Conflict;
@@ -139,7 +140,7 @@ public partial class Vision {
            foreach(var part in Icons(plane,parts,cx-z(92),z(281),z(44),z(543),z(63),z(46),step,.88)){
               if(scan.Popup!=null&&scan.Popup.Box.IntersectsWith(part.Box))continue;
               if(!scan.InspectOnly.Any(s=>s.Icon.IntersectsWith(part.Box)))
-                 scan.InspectOnly.Add(new Shelf(part.Id,-1,part.Box,RowArea(part.Box,z)){HasIcon=true});
+                 scan.InspectOnly.Add(new Shelf(part.Id,-1,part.Box,RowArea(part.Box,z)){HasIcon=true,InspectHeader=EquipmentId(id)});
            }
         }
      }

@@ -128,23 +128,28 @@ internal static class RecipePaths {
 internal sealed class Requirements {
  internal readonly Dictionary<string,List<string>> Missing=new Dictionary<string,List<string>>();
  internal readonly Dictionary<string,List<string>> Reserved=new Dictionary<string,List<string>>();
+ readonly Dictionary<string,List<string>> extraCopies=new Dictionary<string,List<string>>();
  readonly List<string> bag;
  readonly string[] original;
  readonly List<string> priority;
  readonly Vision.ShopScan shop;
  readonly EndgamePlan plan;
  readonly string owner;
+ // A HUD slot and an OWNED label in several columns can all represent
+ // the same copy. Use the largest count from any one observation.
+ static void IncludeCopies(List<string> items,IEnumerable<string> observed){
+    foreach(var group in observed.GroupBy(id=>id))
+       for(int i=items.Count(k=>k==group.Key);i<group.Count();i++)items.Add(group.Key);
+ }
  internal static List<string> Inventory(Run run,Vision.ShopScan scan){
     var bag=run.Owned.ToList();
-    if(scan!=null){
-       foreach(var recipe in scan.Recipes.Where(s=>!s.Conflict))
-          foreach(var group in recipe.Parts.Where(s=>s.Owned).GroupBy(s=>s.Id))
-             for(int i=bag.Count(k=>k==group.Key);i<group.Count();i++)bag.Add(group.Key);
-    }
+    if(scan!=null)foreach(var recipe in scan.Recipes.Where(s=>!s.Conflict))
+       IncludeCopies(bag,recipe.Parts.Where(s=>s.Owned).Select(s=>s.Id));
     return bag;
  }
- internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null,bool includeAlternates=true){
+ internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null,bool includeAlternates=true,IEnumerable<string> visible=null){
     this.plan=plan;shop=scan;owner=run.Hero;bag=Inventory(run,scan);
+    if(visible!=null)IncludeCopies(bag,visible);
     priority=plan.CoreItems.OrderByDescending(FinalBoss.IsEscape).ToList();
     var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
     original=bag.ToArray();
@@ -155,16 +160,24 @@ internal sealed class Requirements {
        Visit(alt,alt,new HashSet<string>());
     }
  }
- void Visit(string id,string goal,HashSet<string> chain){
+ void Visit(string id,string goal,HashSet<string> chain,string parent=null){
     if(!chain.Add(id))return;
     if(bag.Remove(id)){
        if(plan.CoreItems.Contains(goal))Add(Reserved,id,goal);
     }else{
        Add(Missing,id,goal);
+       // A loose part can already cover one recipe while another still
+       // needs it. Remember the direct step that needs the extra copy.
+       if(parent!=null&&original.Contains(id))Add(extraCopies,id,parent);
        if(RecipePaths.InPool(id,owner,shop))
-          foreach(var part in RecipePaths.Best(id,bag,owner,shop))Visit(part,goal,chain);
+          foreach(var part in RecipePaths.Best(id,bag,owner,shop))Visit(part,goal,chain,id);
     }
     chain.Remove(id);
+ }
+ internal bool NeedsIngredient(string part,string upgrade){
+    // Keep alternate ingredients eligible until a copy is owned.
+    List<string> parents;
+    return !original.Contains(part)||extraCopies.TryGetValue(part,out parents)&&parents.Contains(upgrade);
  }
  static void Add(Dictionary<string,List<string>> map,string id,string goal){
     if(!map.ContainsKey(id))map[id]=new List<string>();
