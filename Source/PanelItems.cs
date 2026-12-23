@@ -22,7 +22,7 @@ internal sealed class PanelItems {
  internal PanelRecipe Recipe;
  internal string Selected{get{return Recipe==null?null:Recipe.Id;}}
  internal int Slot=-1;
- internal bool Open,HideWishlist,HideAugments;
+ internal bool Editing,Open,HideWishlist,HideAugments;
  internal string Query="";
  internal ItemOption[] Options=new ItemOption[0];
  internal int Cursor=-1,First;
@@ -47,8 +47,9 @@ internal sealed class PanelItems {
     HideWishlist=previous.HideWishlist;HideAugments=previous.HideAugments;
     if(previous.Slot<0||previous.Slot>=Ids.Length)return;
     Select(previous.Slot);
-    if(!previous.Open||previous.Selected!=Selected)return;
+    if(!previous.Editing||previous.Selected!=Selected)return;
     Filter(previous.Query);
+    Open=previous.Open;
     if(previous.Cursor>=0){
        string id=previous.Options[previous.Cursor].Id;
        int found=Array.FindIndex(Options,o=>o.Id==id&&o.Enabled);
@@ -57,11 +58,11 @@ internal sealed class PanelItems {
     Scroll(previous.First);
  }
  internal void Close(){
-    Open=false;First=0;Cursor=-1;Query="";Rows=new Rectangle[0];
+    Editing=Open=false;First=0;Cursor=-1;Query="";Rows=new Rectangle[0];
  }
  internal void Filter(string query){
     if(Slot<0)return;
-    Open=true;Query=query;
+    Editing=Open=true;Query=query;
     Options=plan.Options(Slot,query);
     Cursor=Array.FindIndex(Options,o=>o.Enabled);
     First=0;
@@ -70,13 +71,17 @@ internal sealed class PanelItems {
     First=Math.Max(0,Math.Min(First+delta,Options.Length-PageSize));
  }
  internal void Type(char c){
-    if(Open&&!Char.IsControl(c)&&Query.Length<48)Filter(Query+c);
+    if(Editing&&!Char.IsControl(c)&&Query.Length<48)Filter(Query+c);
  }
  internal void Key(Keys key){
-    if(!Open)return;
+    if(!Editing)return;
     if(key==Keys.Escape||key==Keys.Tab){Close();return;}
     if(key==Keys.Back){if(Query.Length>0)Filter(Query.Substring(0,Query.Length-1));return;}
     if(key==Keys.Delete){Filter("");return;}
+    if(!Open){
+       if(key==Keys.Down||key==Keys.Up)Filter(Query);
+       return;
+    }
     if(key==Keys.Enter){if(Cursor>=First&&Cursor<First+PageSize)Choose(Cursor);return;}
     int count=Options.TakeWhile(o=>o.Enabled).Count();
     if(count==0)return;
@@ -89,8 +94,7 @@ internal sealed class PanelItems {
  }
  void Refresh(){
     Close();
-    var coach=new Coach(Read.State);
-    Read.Backstage=new RunPlan(coach,coach.Items(shop));
+    Read.RefreshPlan();
  }
  void Choose(int index){
     if(index<Options.Length&&Options[index].Enabled&&plan.Choose(Read.State,Slot,Options[index].Id))Refresh();
@@ -102,9 +106,9 @@ internal sealed class PanelItems {
        Read.State.ResetItems(Reset.Contains(point)?Slot:-1);
        Refresh();
     }else if(Search.Contains(point)){
-       if(Open)Close();else Filter("");
-    }else if(Wishlist.Contains(point))HideWishlist=!HideWishlist;
-    else if(Augments.Contains(point))HideAugments=!HideAugments;
+       if(Open)Open=false;else Filter(Query);
+    }else if(Wishlist.Contains(point)){Close();HideWishlist=!HideWishlist;}
+    else if(Augments.Contains(point)){Close();HideAugments=!HideAugments;}
     else if(Open&&(index=Array.FindIndex(Rows,box=>box.Contains(point)))>=0)Choose(First+index);
     else return false;
     return true;

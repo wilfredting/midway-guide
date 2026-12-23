@@ -197,7 +197,7 @@ public class LayerWindow:Form {
        if(!panel.Click(point))return;
        // Only an explicit click on the search field can take keyboard
        // focus. No global key listener, shortcuts or forwarded keystrokes.
-       if(panel.Open&&layer.editing==IntPtr.Zero){
+       if(panel.Editing&&layer.editing==IntPtr.Zero){
           previous=GetForegroundWindow();
           layer.editing=Handle;
           if(SetForegroundWindow(Handle))SetFocus(Handle);
@@ -213,11 +213,11 @@ public class LayerWindow:Form {
     protected override void OnDeactivate(EventArgs e){
        base.OnDeactivate(e);
        layer.editing=IntPtr.Zero;
-       if(layer.items==null||!layer.items.Open)return;
+       if(layer.items==null||!layer.items.Editing)return;
        layer.items.Close();layer.Invalidate();
     }
     void Redraw(PanelItems panel,RunPlan prior){
-       if(!panel.Open)EndSearch();
+       if(!panel.Editing)EndSearch();
        if(panel.Read.Backstage!=prior&&layer.ItemsChanged!=null)layer.ItemsChanged(panel.Read);
        layer.Invalidate();
     }
@@ -231,14 +231,15 @@ public class LayerWindow:Form {
     }
     protected override void OnKeyDown(KeyEventArgs e){
        var panel=layer.items;
-       if(panel==null||!panel.Open)return;
+       if(panel==null||!panel.Editing)return;
        var plan=panel.Read.Backstage;
        panel.Key(e.KeyCode);
+       if(e.KeyCode==Keys.Enter||e.KeyCode==Keys.Escape||e.KeyCode==Keys.Back)e.SuppressKeyPress=true;
        Redraw(panel,plan);
     }
     protected override void OnKeyPress(KeyPressEventArgs e){
        var panel=layer.items;
-       if(panel==null||!panel.Open)return;
+       if(panel==null||!panel.Editing)return;
        panel.Type(e.KeyChar);layer.Invalidate();e.Handled=true;
     }
     internal void Align(Rectangle[] next){
@@ -289,7 +290,7 @@ public class LayerWindow:Form {
    var next=PanelItems.Visible(m);
    if(next!=null&&next!=items)next.Restore(items);
    items=next;
-   if(strip!=null&&items!=null&&!items.Open)strip.EndSearch();
+   if(strip!=null&&items!=null&&!items.Editing)strip.EndSearch();
    if(strip!=null&&(items==null||Bounds!=bounds))strip.Dismiss();
    if(Bounds!=bounds||!ShownOnScreen)
      SetWindowPos(Handle,new IntPtr(-1),bounds.Left,bounds.Top,bounds.Width,bounds.Height,0x50);
@@ -466,7 +467,7 @@ public partial class Desk:Form {
      if(P.AiReview&&!ReplayTest&&!reader.cameraFrame&&result.ShoppingBreak&&result.Backstage!=null){
         var prior=R.Review;string status=strategyReview.Status;
         strategyReview.Observe(R);
-        if(prior!=R.Review){R.Note=null;eyes.ResetShopAdvice();}
+        if(prior!=R.Review){R.Note=null;eyes.ResetShopAdvice();result.RefreshPlan();}
         if(prior!=R.Review||status!=strategyReview.Status)Invalidate();
      }
      if(result.Clear!=null||result.CourierClears!=null)review=false;

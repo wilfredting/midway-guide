@@ -284,11 +284,11 @@ public partial class Desk {
              };
              f.KeyPreview=true;
              f.KeyDown+=(sender,e)=>{
-                if(items==null||!items.Open)return;
+                if(items==null||!items.Editing)return;
                 items.Key(e.KeyCode);repaint();
              };
              f.KeyPress+=(sender,e)=>{
-                if(items==null||!items.Open)return;
+                if(items==null||!items.Editing)return;
                 items.Type(e.KeyChar);repaint();e.Handled=true;
              };
              f.MouseWheel+=(sender,e)=>{

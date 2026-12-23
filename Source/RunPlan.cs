@@ -10,7 +10,7 @@ internal sealed class PlanNote {
  internal readonly int Price;
  internal readonly bool Estimate;
  internal static string Context(Run r){
-    return string.Join("|",r.Hero,r.Pins.Stamp,r.Stage,r.Gold,r.Lives,r.TeamLives,r.Spent,string.Join(",",r.Ranks),
+    return string.Join("|",r.Hero,r.EndgamePins.Stamp,r.Stage,r.Gold,r.Lives,r.TeamLives,r.Spent,string.Join(",",r.Ranks),
        string.Join(",",r.Sockets.Select(s=>s.Signature)),string.Join(",",r.Team),string.Join(",",r.Owned),string.Join(",",r.Relics),
        string.Join(",",r.AllyAuras),string.Join(",",r.AddedAuras),string.Join(",",r.IgnoredAuras));
  }
@@ -48,7 +48,7 @@ public sealed class RunPlan {
  internal readonly string[] Owned;
  public readonly string Direction,Reason,Action,Detail,Goals,Budget,Boss,FinalBuild,Team,NextSkill,Escape,Rolls,Focus;
  internal RunPlan(Coach c,List<Pick> items){
-    var r=c.R;var plan=new BuildPlan(r);var escape=new FinalBoss(r);
+    var r=c.R;var plan=new BuildPlan(r);var escape=c.Loadout.Escape;
     var note=r.Note!=null&&r.Note.Key==PlanNote.Context(r)?r.Note:null;
     var live=note!=null&&note.Action!=null;
     Hero=r.Hero;Loadout=c.Loadout;Owned=r.Owned.ToArray();
@@ -72,7 +72,7 @@ public sealed class RunPlan {
     BuildGoals=new[]{note==null?null:note.BuildId,escape.Active?escape.Target:null}
        .Concat(goals.Select(p=>p.Id)).Concat(Loadout.ShoppingItems)
        .Where(id=>CoreParts.Contains(id)||GoalParts.Contains(id))
-       .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&(!plan.Excludes(id)||r.Pins.Contains(id)))
+       .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&(!plan.Excludes(id)||r.EndgamePins.Contains(id)))
        .Distinct().ToArray();
     var next=new List<string>();
     if(note!=null&&note.Target!=null)next.Add(note.Target);

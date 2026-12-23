@@ -29,14 +29,16 @@ public static partial class Ink {
     }
  }
  static void DrawPin(Graphics g,float x,float y,float s){
-    Box(g,x,y,12*s,12*s,C("81C8FF"),6*s,Bg,s);
-    using(var pen=new Pen(Bg,1.45f*s)){
-       g.DrawLine(pen,x+4*s,y+3*s,x+8*s,y+3*s);
-       g.DrawLine(pen,x+3*s,y+6*s,x+9*s,y+6*s);
-       g.DrawLine(pen,x+6*s,y+3*s,x+6*s,y+10*s);
-       g.DrawLine(pen,x+5*s,y+3*s,x+5*s,y+6*s);
-       g.DrawLine(pen,x+7*s,y+3*s,x+7*s,y+6*s);
+    Box(g,x-s,y-s,14*s,14*s,C("81C8FF"),7*s,Bg,s);
+    var state=g.Save();
+    g.TranslateTransform(x+6*s,y+6*s);g.ScaleTransform(s,s);g.RotateTransform(36);
+    using(var brush=new SolidBrush(Bg)){
+       g.FillRectangle(brush,-3,-4,6,1.5f);
+       g.FillPolygon(brush,new[]{new PointF(-2,-3),new PointF(2,-3),new PointF(2,0),
+          new PointF(4,2),new PointF(-4,2),new PointF(-2,0)});
+       g.FillRectangle(brush,-.75f,1,1.5f,4.5f);
     }
+    g.Restore(state);
  }
  static void PanelTarget(Graphics g,string icon,string name,bool key,float x,float y,float width,float h,float s){
     float side=Math.Min(17*s,h-2*s);
@@ -52,10 +54,10 @@ public static partial class Ink {
     if(!narrow)Text(g,"Pins this slot for the run",x,y,width,17*s,10*s,Dim,false,2);
     y+=19*s;
     items.Search=Rectangle.Round(new RectangleF(x,y,width,29*s));
-    Box(g,x,y,width,29*s,Layer,4*s,items.Open?Mint:Line,1.2f*s);
-    string hint=items.Slot==0?"Search boots…":items.Slot==5?"Search escape items…":"Search items…";
+    Box(g,x,y,width,29*s,Layer,4*s,items.Editing?Mint:Line,1.2f*s);
+    string hint=items.Slot==ItemPins.BootsSlot?"Search boots…":items.Slot==ItemPins.EscapeSlot?"Search escape items…":"Search items…";
     string query=items.Query;
-    if(items.Open){
+    if(items.Editing){
        while(query.Length>0&&g.MeasureString(query,Face(12*s)).Width>width-34*s)query=query.Substring(1);
        float cursor=x+7*s+(query.Length==0?0:g.MeasureString(query,Face(12*s)).Width);
        Box(g,cursor,y+7*s,s,15*s,Mint);

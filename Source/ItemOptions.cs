@@ -5,12 +5,13 @@ using System.Collections.Generic;
 namespace Midway {
 // Cloned scans share immutable choices until the player changes a slot.
 internal sealed class ItemPins {
- internal static readonly ItemPins Empty=new ItemPins(new string[6]);
+ internal const int BootsSlot=0,EscapeSlot=5,Count=EscapeSlot+1;
+ internal static readonly ItemPins Empty=new ItemPins(new string[Count]);
  readonly string[] slots;
  ItemPins(string[] values){slots=values;}
  internal string this[int slot]{get{return slots[slot];}}
  internal bool Any{get{return this!=Empty;}}
- internal string Escape{get{return slots[5]??FinalBoss.Wind;}}
+ internal string Escape{get{return slots[EscapeSlot]??FinalBoss.Wind;}}
  internal string Stamp{get{return string.Join(",",slots);}}
  internal bool Contains(string id){return id!=null&&slots.Contains(id);}
  internal ItemPins With(int slot,string id){
@@ -19,12 +20,12 @@ internal sealed class ItemPins {
  }
  internal string[] Arrange(string[] defaults,IEnumerable<string> ranked){
     var result=slots.ToArray();
-    Func<string,bool> fits=id=>!result.Take(5).Any(other=>other!=null&&EndgamePlan.Conflict(id,other));
-    result[5]=Escape;
-    if(result[0]==null)result[0]=new[]{defaults[0]}.Concat(ranked.Where(EndgamePlan.IsFootwear)).First(fits);
-    for(int i=1;i<5;i++)
+    Func<string,bool> fits=id=>!result.Take(EscapeSlot).Any(other=>other!=null&&EndgamePlan.Conflict(id,other));
+    result[EscapeSlot]=Escape;
+    if(result[BootsSlot]==null)result[BootsSlot]=new[]{defaults[BootsSlot]}.Concat(ranked.Where(EndgamePlan.IsFootwear)).First(fits);
+    for(int i=1;i<EscapeSlot;i++)
        if(result[i]==null&&fits(defaults[i]))result[i]=defaults[i];
-    for(int i=1;i<5;i++)
+    for(int i=1;i<EscapeSlot;i++)
        if(result[i]==null)result[i]=ranked.First(id=>!EndgamePlan.IsFootwear(id)&&!FinalBoss.IsEscape(id)&&fits(id));
     return result;
  }
@@ -47,7 +48,7 @@ internal static class ItemOptions {
  static readonly Dictionary<string,string> aliases=new Dictionary<string,string>{
     {"item_black_king_bar","bkb"},{"item_ultimate_scepter","aghs"},{"item_monkey_king_bar","mkb"},
     {"item_guardian_greaves","gg"},{FinalBoss.Wind,"ww"},{FinalBoss.Euls,"cyclone"},
-    {"item_greater_crit","crit"},{"item_sange_and_yasha","sny"},{"item_bfury","bfury"},{"item_assault","ac"}
+    {"item_yasha_and_kaya","yak"},{"item_greater_crit","crit"},{"item_sange_and_yasha","sny"},{"item_bfury","bfury"},{"item_assault","ac"}
  };
  static bool Matches(string id,string query){
     string alias;
@@ -68,11 +69,12 @@ internal static class ItemOptions {
  internal static ItemOption[] For(EndgamePlan plan,Stats stats,int slot,string query){
     if(slot<0||slot>=plan.EndgameItems.Length)return new ItemOption[0];
     var pool=Finished[plan.Hero];
-    Func<string,bool> fits=id=>slot==5?FinalBoss.IsEscape(id):!FinalBoss.IsEscape(id)&&EndgamePlan.IsFootwear(id)==(slot==0);
-    var others=plan.EndgameItems.Take(5).Where((id,index)=>index!=slot).ToArray();
-    var ranked=slot==5?escape:plan.Ranked.Concat(Fallback(stats,pool)).Distinct().Where(fits);
+    Func<string,bool> fits=id=>slot==ItemPins.EscapeSlot?FinalBoss.IsEscape(id):!FinalBoss.IsEscape(id)&&EndgamePlan.IsFootwear(id)==(slot==ItemPins.BootsSlot);
+    var others=plan.EndgameItems.Take(ItemPins.EscapeSlot).Where((id,index)=>index!=slot).ToArray();
+    var ranked=slot==ItemPins.EscapeSlot?escape:plan.GuideOrder.Concat(Fallback(stats,pool)).Distinct().Where(fits);
     var choices=ranked.Except(plan.EndgameItems)
-       .Where(id=>slot==5||!others.Any(other=>EndgamePlan.Conflict(id,other))).ToArray();
+       .Where(id=>slot==ItemPins.EscapeSlot||!others.Any(other=>EndgamePlan.Conflict(id,other))&&
+          !plan.Needs.BlocksChoice(id,plan.EndgameItems[slot])).ToArray();
     var rows=choices.Select((id,i)=>new ItemOption(id,Grade(i,choices.Length)))
        .Concat(plan.EndgameItems.Where(fits).Select(id=>new ItemOption(id,null,"IN PLAN")));
     if(slot!=5)rows=rows.Concat(all.Where(fits).Except(pool).Select(id=>new ItemOption(id,null,"UNAVAILABLE")));

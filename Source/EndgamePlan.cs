@@ -7,15 +7,23 @@ namespace Midway {
 // A second route can be worth noticing without being a seventh active item.
 internal sealed class EndgamePlan {
  internal readonly string[] EndgameItems,ShoppingItems,Alternates;
- internal readonly string[] CoreItems,Ranked;
+ internal readonly string[] CoreItems,Ranked,GuideOrder;
  internal readonly string Change,Reason,Lower;
  internal readonly string Boots;
  internal readonly string Hero;
  internal readonly ItemPins Pins;
+ internal readonly FinalBoss Escape;
+ internal readonly Requirements Needs;
+ readonly HashSet<string> displaced=new HashSet<string>();
+ internal bool Replaced(string id){return displaced.Contains(id);}
  readonly Stats stats;
  internal bool Choose(Run run,int slot,string id){
-    if(run.Hero!=Hero||run.Pins!=Pins||!Options(slot,"").Any(o=>o.Id==id&&o.Enabled))return false;
-    run.SetPins(Pins.With(slot,id));
+    if(run.Hero!=Hero||run.EndgamePins!=Pins||!Options(slot,"").Any(o=>o.Id==id&&o.Enabled))return false;
+    var accepted=Change!=null?run.Review:null;
+    run.SetEndgamePins(Pins.With(slot,id));
+    // Retain the accepted order for the other positions. The next plan
+    // validates it again with this choice fixed and the new candidate pool.
+    if(accepted!=null)run.Review=accepted.WithChoice(run,slot,id);
     return true;
  }
  internal ItemOption[] Options(int slot,string query){
@@ -40,8 +48,9 @@ internal sealed class EndgamePlan {
     return (route+" black_king_bar ultimate_scepter dc_apex heart shivas_guard lotus_orb").Split(' ')
        .Select(x=>"item_"+x).Distinct().ToArray();
  }
- internal EndgamePlan(Run r,BuildPlan plan,Dictionary<string,Pick> stock,Vision.ShopScan shop){
-    Hero=r.Hero;stats=DB.Data.Guides.heroes[Hero];Pins=r.Pins;
+ internal EndgamePlan(Run r,BuildPlan plan,Dictionary<string,Pick> stock,Vision.ShopScan shop,FinalBoss escape){
+    Escape=escape;
+    Hero=r.Hero;stats=DB.Data.Guides.heroes[Hero];Pins=r.EndgamePins;
     var strategy=HeroStrategy.For(r.Hero);
     var pool=Pool(plan.Direction);
     var consumed=Coach.BuiltInto(r.Owned.Concat(new[]{Pins.Escape}));
@@ -97,42 +106,50 @@ internal sealed class EndgamePlan {
     foreach(string id in candidates){
        if(chosen.Any(k=>Conflict(k,id)))continue;
        chosen.Add(id);
-       if(chosen.Count==5)break;
+       if(chosen.Count==ItemPins.EscapeSlot)break;
     }
-    Ranked=candidates.Where(id=>preferred.Contains(id)||chosen.Contains(id)).ToArray();
+    GuideOrder=Ranked=candidates.Where(id=>preferred.Contains(id)||chosen.Contains(id)).ToArray();
     chosen=Ranked.Where(chosen.Contains).ToList();
     // Putting boots first in the row doesn't raise their shopping priority.
     var priority=chosen.Concat(new[]{Pins.Escape}).ToArray();
+    var defaults=priority;
     EndgameItems=priority.OrderByDescending(id=>id==Boots).ToArray();
     if(Pins.Any){
        var ranked=Ranked.Concat(ItemOptions.Fallback(stats,finished)).Distinct().ToArray();
        EndgameItems=Pins.Arrange(EndgameItems,ranked);
-       Boots=EndgameItems[0];bootPath=paths[Boots];
+       Boots=EndgameItems[ItemPins.BootsSlot];bootPath=paths[Boots];
        priority=priority.Concat(ranked).Concat(EndgameItems).Distinct().Where(EndgameItems.Contains).ToArray();
-       Ranked=Ranked.Where(id=>!OtherBoots(id)).Concat(EndgameItems.Take(5)).Distinct().ToArray();
+       Ranked=Ranked.Where(id=>!OtherBoots(id)).Concat(EndgameItems.Take(ItemPins.EscapeSlot)).Distinct().ToArray();
     }
     Alternates=Ranked.Except(EndgameItems).Take(2).ToArray();
     var review=r.Review;
     if(review!=null&&review.Stamp==StrategyReview.Stamp(r)){
-       var main=review.core.Take(5).ToArray();
+       var main=review.core.Take(ItemPins.EscapeSlot).ToArray();
        var ids=main.Concat(review.alternatives).ToArray();
        bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&main.First()==Boots&&
           !review.core.Where((id,i)=>Pins[i]!=null&&Pins[i]!=id).Any()&&review.core.Last()==Pins.Escape&&
-          EndgameItems.Take(5).Where(r.Owned.Contains).All(main.Contains)&&
+          EndgameItems.Take(ItemPins.EscapeSlot).Where(r.Owned.Contains).All(main.Contains)&&
           !main.Any(k=>main.Any(id=>id!=k&&Conflict(k,id)));
        if(usable&&(!review.core.SequenceEqual(EndgameItems)||!review.alternatives.SequenceEqual(Alternates))){
-          var old=EndgameItems.Take(5).Concat(Alternates).ToArray();
+          var old=EndgameItems.Take(ItemPins.EscapeSlot).Concat(Alternates).ToArray();
           var up=ids.Where((k,i)=>Array.IndexOf(old,k)<0||Array.IndexOf(old,k)>i).FirstOrDefault();
           var lower=old.Where((k,i)=>Array.IndexOf(ids,k)<0||Array.IndexOf(ids,k)>i);
           Change="AI · "+review.Event+(up==null?"":" · "+DB.Name(up));
           Reason=review.reason=="fit"?plan.Direction+" fit":review.reason=="investment"?"Build on owned parts":"Prepare for "+plan.NextBoss;
           Lower=string.Join(", ",lower.Select(DB.Name));
           EndgameItems=review.core;Alternates=review.alternatives;
+          GuideOrder=Alternates.Concat(GuideOrder).Distinct().ToArray();
           priority=EndgameItems;
        }
     }
-    ShoppingItems=priority.Where(id=>!FinalBoss.Deferred(id,r.Stage)).ToArray();
+    if(Pins.Any){
+       // Parts shared with another goal still earn their normal credit.
+       displaced=RecipePaths.Ingredients(defaults.Except(EndgameItems),Hero);
+       displaced.ExceptWith(RecipePaths.Ingredients(EndgameItems,Hero));
+    }
+    ShoppingItems=priority.Where(id=>!Escape.Skip(id)).ToArray();
     CoreItems=ShoppingItems.Where(id=>!FinalBoss.IsEscape(id)).Take(3).Concat(ShoppingItems.Where(FinalBoss.IsEscape)).ToArray();
+    Needs=new Requirements(this,r,shop);
  }
 }
 }

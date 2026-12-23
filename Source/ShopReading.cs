@@ -142,9 +142,9 @@ public partial class Vision {
    foreach(var id in held.Except(r.Owned))preview.Owned.Add(id);
    var planner=new Coach(preview);
    var stock=planner.Items(scan).ToDictionary(p=>p.Id);
-   var needs=new Requirements(planner.Loadout,preview,scan);
+   var needs=planner.Loadout.Needs;
    var inventory=Requirements.Inventory(preview,scan);
-   var boss=new FinalBoss(preview);
+   var boss=planner.Loadout.Escape;
    var plan=new BuildPlan(preview);
    bool committed=plan.Committed;
    Func<string,bool> onPlan=id=>needs.OnPlan(id,preview.Stage);
@@ -154,7 +154,7 @@ public partial class Vision {
    foreach(var recipe in scan.Recipes){
      if(recipe.Conflict)continue;
      int cost=recipe.Price;string id=recipe.Id;var box=recipe.Icon;
-     bool deferred=boss.Skipped(id)||FinalBoss.Deferred(id,r.Stage);
+     bool deferred=boss.Skip(id)||planner.Loadout.Replaced(id);
      // A teammate may cover the finished aura, but its parts can carry
      // individually worthwhile upgrades for our own souvenirs.
      bool covered=r.AvoidDuplicate(id)||(held.Contains(id)||used.Contains(id)&&DB.Parts.ContainsKey(id))&&
@@ -180,12 +180,12 @@ public partial class Vision {
      // but do not suggest spending its reserved copy, even on a pinned item.
      else if(conflict!=null&&(!route.Pinned||plan.Excludes(id)))route.Release=conflict;
      else if(plan.Excludes(id)&&(!recommended||parent.Goal==null))route.Release="Keep the spellcasting build";
-     else if(!plan.Casting&&Coach.Carry(r.Hero)&&Coach.UtilityItem(id)&&!FinalBoss.IsEscape(id)&&!r.Pins.Contains(id))route.Release="Prioritize boss damage";
+     else if(!plan.Casting&&Coach.Carry(r.Hero)&&Coach.UtilityItem(id)&&!FinalBoss.IsEscape(id)&&!r.EndgamePins.Contains(id))route.Release="Prioritize boss damage";
      if(!deferred&&cost>0&&(recommended||route.Pinned||route.Consolidates))routes.Add(route);
      var rows=new List<Offer>();
      foreach(var partRow in recipe.Parts.Where(entry=>!entry.Disabled)){
        string part=partRow.Id;
-       if(FinalBoss.Deferred(part,r.Stage)||deferred&&!onPlan(part))continue;
+       if(boss.Skip(part)||deferred&&!onPlan(part))continue;
        Pick basePick;double value=stock.TryGetValue(part,out basePick)?basePick.Score:.17;
        if(recommended&&route.Release==null&&(!committed||onPlan(id)))value=Math.Max(value,parent.Score*.77);
        // A part can serve a different chapter goal from its display column.
@@ -295,7 +295,7 @@ public partial class Vision {
           row.Pick.Goal=active;row.Pick.Why="Builds toward "+DB.Name(active);
        }
        bool separate=row.Pick.Goal!=null&&row.Pick.Goal!=id;
-       if(!separate&&!r.Pins.Contains(active)&&(plan.Excludes(row.Pick.Id)||plan.Excludes(id))&&!row.Souvenir)continue;
+       if(!separate&&(plan.Excludes(row.Pick.Id)||plan.Excludes(id))&&!row.Souvenir)continue;
        if(!pursue&&!separate&&!row.HasAugment||needs.Conflict(row.Pick.Id,inventory)!=null)continue;
        // Price the equipment on its own merits. Ordinary bonuses may
        // break a tie on a planned item, but do not start a detour.
@@ -357,7 +357,7 @@ public partial class Vision {
    }
    foreach(var single in scan.Singles.Where(entry=>!entry.Disabled)){
      string id=single.Id;int price=single.Price;
-     if(boss.Skipped(id)||FinalBoss.Deferred(id,r.Stage))continue;
+     if(boss.Skip(id)||planner.Loadout.Replaced(id))continue;
      Pick item;stock.TryGetValue(id,out item);
      var swap=six&&!full&&boss.Active?EscapeSwap(id,equipped):null;
      var conflict=needs.Conflict(id,inventory);

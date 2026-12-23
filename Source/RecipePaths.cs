@@ -129,6 +129,7 @@ internal sealed class Requirements {
  internal readonly Dictionary<string,List<string>> Missing=new Dictionary<string,List<string>>();
  internal readonly Dictionary<string,List<string>> Reserved=new Dictionary<string,List<string>>();
  readonly List<string> bag;
+ readonly string[] original;
  readonly List<string> priority;
  readonly Vision.ShopScan shop;
  readonly EndgamePlan plan;
@@ -146,7 +147,7 @@ internal sealed class Requirements {
     this.plan=plan;shop=scan;owner=run.Hero;bag=Inventory(run,scan);
     priority=plan.CoreItems.OrderByDescending(FinalBoss.IsEscape).ToList();
     var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
-    var original=includeAlternates?bag.ToArray():null;
+    original=bag.ToArray();
     foreach(string goal in goals)Visit(goal,goal,new HashSet<string>());
     if(!includeAlternates)return;
     foreach(string alt in plan.Alternates){
@@ -184,13 +185,21 @@ internal sealed class Requirements {
     return Missing.TryGetValue(id,out goals)?goals.FirstOrDefault(plan.EndgameItems.Contains):null;
  }
  internal bool OnPlan(string id,int stage){
-    if(id==FinalBoss.Wind&&plan.Pins.Escape!=id)return false;
-    return !plan.OtherBoots(id)&&!FinalBoss.Deferred(id,stage)&&(ActiveGoal(id)!=null||FinalBoss.IsEscape(id)||
+    return !plan.OtherBoots(id)&&!plan.Escape.Skip(id)&&!plan.Replaced(id)&&(ActiveGoal(id)!=null||FinalBoss.IsEscape(id)||
        HeroStrategy.For(owner).Timing(id,stage)!=null);
+ }
+ internal bool BlocksChoice(string id,string replacing){
+    if(original.Contains(id)||!Reserved.Keys.Any(k=>DB.Cost(k)>=1800))return false;
+    var available=original.ToList();
+    foreach(var part in Reserved.Where(p=>DB.Cost(p.Key)>=1800))
+       foreach(var goal in part.Value.Where(g=>g!=replacing))available.Remove(part.Key);
+    return MissingReservation(id,original,available)!=null;
  }
  internal string Conflict(string id,IEnumerable<string> owned){
     if(plan.OtherBoots(id)&&plan.Boots!=null)return "Keep boots for "+DB.Name(plan.Boots);
-    var available=Available(id,owned);
+    return MissingReservation(id,owned,Available(id,owned));
+ }
+ string MissingReservation(string id,IEnumerable<string> owned,List<string> available){
     var queue=new Queue<string>(RecipePaths.Best(id,owned,owner,shop));
     for(int visited=0;queue.Count>0&&visited<100;visited++){
        string part=queue.Dequeue();
@@ -203,6 +212,7 @@ internal sealed class Requirements {
     return null;
  }
  internal void Rank(Run r,BuildPlan build,Dictionary<string,Pick> stock){
+    foreach(var pick in stock.Values.Where(p=>plan.Replaced(p.Id)||plan.Replaced(p.Goal)).ToArray())stock.Remove(pick.Id);
     foreach(string id in stock.Keys.Where(plan.OtherBoots).ToList())stock.Remove(id);
     foreach(var p in stock.Values.Where(p=>plan.OtherBoots(p.Goal))){
        p.Goal=null;p.Source=null;p.Score=.12;p.Why="Different boots path";
@@ -215,11 +225,14 @@ internal sealed class Requirements {
     }
     foreach(var entry in Missing){
        string id=entry.Key,goal=entry.Value[0];
+       if(plan.Replaced(id)||plan.Replaced(goal))continue;
        // A caster may need Phase Boots for Sabatons. Keep the chosen
        // boots path eligible without promoting loose attack components.
        bool plannedBoots=goal==plan.Boots&&EndgamePlan.IsFootwear(id);
        bool pinned=plan.Pins.Contains(goal);
-       if(!pinned&&(build.Excludes(id)&&!plannedBoots||r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage)))continue;
+       // Manual routes are visible even when they fail a purchase check.
+       if(!plannedBoots&&(build.Excludes(id)||pinned&&build.Excludes(goal)))continue;
+       if(r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage))continue;
        bool core=plan.CoreItems.Contains(goal);
        bool alternative=plan.Alternates.Contains(goal);
        Pick p;

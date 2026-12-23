@@ -21,6 +21,8 @@ public static partial class Program {
     Check(!plan.Choose(run,1,"item_manta")&&!plan.Choose(run,0,FinalBoss.Euls)&&
        plan.Choose(run,0,"item_guardian_greaves"),"Accept only eligible choices");
     var custom=new Coach(run).Forecast().Loadout;
+    Check(custom.Options(0,"").First().Id==original[0]&&custom.Options(0,"force").Single().Grade=="S",
+       "Keep the guide's boots first among alternatives after pinning a different pair");
     Check(custom.EndgameItems.Skip(1).SequenceEqual(original.Skip(1))&&custom.Boots=="item_guardian_greaves"&&
        custom.Choose(run,1,"item_black_king_bar"),"A boots pin changes only one slot");
     Check(new Coach(scan).Forecast().Loadout.EndgameItems.SequenceEqual(original),"A pending scan has its own plan");
@@ -37,11 +39,35 @@ public static partial class Program {
        Stage=9,Lives=3,Owned={"item_boots"},Relics={"smoldering_soul"}}).Forecast().Loadout.EndgameItems),
        "Reset all against the latest plan");
     run.Hero=DB.Sniper;
-    Check(!run.Pins.Any,"Pins end with the hero");
+    Check(!run.EndgamePins.Any,"Pins end with the hero");
     log("Endgame pins · slot stability, scan isolation and resets");
     CheckEulsChoice(log);
+    var staff=new Run{Hero="npc_dota_hero_lina",Stage=9,Lives=3,Owned={"item_mystic_staff"},Relics={"splintered_bolt"}};
+    var withWind=new Coach(staff).Forecast().Loadout;
+    Check(withWind.Options(1,"arcane blink").Length==0&&withWind.Choose(staff,5,FinalBoss.Euls)&&
+       new Coach(staff).Forecast().Loadout.Options(1,"arcane blink").Single().Enabled,
+       "Hide a swap that consumes the staff reserved for Wind Waker until Eul's releases it");
     CheckPinnedReview(log);
+    CheckReplacementAdvice(log);
     CheckPanelChoices(log);
+ }
+ static void CheckReplacementAdvice(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_lina",Stage=9,Lives=3,Gold=7000,Owned={FinalBoss.Wind}};
+    var plan=new Coach(run).Forecast().Loadout;
+    string old=plan.EndgameItems[1],bkb="item_black_king_bar";
+    Check(old=="item_octarine_core"&&plan.Choose(run,1,bkb),"Replace Octarine Core with BKB");
+    var shop=new Vision.ShopScan{Recipes={Quote(old,5100),Quote(bkb,4050)}};
+    Check(new Coach(run).Forecast().FocusId!=old&&Decide(run,shop).ItemId==bkb,
+       "Supersede the replaced item's video priority in the plan and purchase decision");
+    run.AddRelic("splintered_bolt");
+    plan=new Coach(run).Forecast().Loadout;
+    Check(plan.Choose(run,1,"item_greater_crit"),"Allow a manual damage choice on a caster");
+    var damage=Quote("item_greater_crit",4000);
+    var offer=new Vision.ShopScan{Recipes={damage}};
+    var read=new Reading{State=run,Backstage=new Coach(run).Forecast(),Shop=offer};
+    Check(read.Display(false,true).Any(m=>m.ItemId==damage.Id&&m.Badge)&&Decide(run,offer).PurchasePrice==0,
+       "Pinning preserves the route without inventing a spellcasting benefit");
+    log("Replaced item · refresh plan and offers while keeping caster checks");
  }
  static void CheckPanelChoices(Action<string> log){
     foreach(int height in new[]{720,1080,1440})foreach(bool wide in new[]{false,true}){
@@ -64,26 +90,31 @@ public static partial class Program {
              "Recipe opens with a closed search field");
           panel.Click(panel.Search.Location);paint();
           Check(panel.Open&&panel.Rows.Length==2&&panel.Rows.First().Top>=panel.Search.Bottom,"Open the escape list below search");
+          panel.Click(new Point(panel.Search.Right-4,panel.Search.Top+4));paint();
+          Check(!panel.Open,"Fold results while keeping focus in search");
+          panel.Type('e');paint();
+          Check(panel.Open&&panel.Query=="e","Typing reopens focused search");
           panel.Click(tiles[1].Location);paint();
           Check(!panel.Open&&panel.Selected==panel.Ids[1],"Switching recipes closes results");
+          panel.Type('e');Check(!panel.Open,"Switching recipes releases search focus");
           panel.Click(panel.Search.Location);panel.Key(Keys.End);paint();
           Check(panel.Cursor==Array.FindLastIndex(panel.Options,o=>o.Enabled)&&panel.First>0&&
              panel.Rows.All(r=>r.Bottom<=height*.778),"Scroll to the last eligible item above the minimap");
           panel.Key(Keys.Escape);paint();
-          Check(!panel.Open&&!run.Pins.Any&&panel.Slot==1,"Escape dismisses only the dropdown");
+          Check(!panel.Open&&!run.EndgamePins.Any&&panel.Slot==1,"Escape dismisses only the dropdown");
           panel.Click(panel.Search.Location);panel.Filter("manta");paint();
           panel.Click(panel.Rows.Single().Location);panel.Key(Keys.Enter);
-          Check(!run.Pins.Any&&panel.Open,"Unavailable rows cannot be selected");
+          Check(!run.EndgamePins.Any&&panel.Open,"Unavailable rows cannot be selected");
           panel.Key(Keys.Delete);panel.Type('b');paint();panel.Type('k');panel.Type('b');paint();panel.Key(Keys.Enter);paint();
-          Check(!panel.Open&&panel.Selected==bkb.Id&&run.Pins[1]==bkb.Id&&!panel.Reset.IsEmpty&&
+          Check(!panel.Open&&panel.Selected==bkb.Id&&run.EndgamePins[1]==bkb.Id&&!panel.Reset.IsEmpty&&
              read.Display(false,true).Any(m=>m.Badge&&!m.Gold&&m.Box==bkb.Icon),"Enter pins the item and refreshes shop highlights");
           panel.Click(tiles[5].Location);paint();panel.Click(panel.Search.Location);paint();
           panel.Click(panel.Rows.First().Location);paint();
-          Check(run.Pins.Escape==FinalBoss.Euls&&panel.Selected==FinalBoss.Euls&&!panel.Open,"Mouse selection pins and closes");
+          Check(run.EndgamePins.Escape==FinalBoss.Euls&&panel.Selected==FinalBoss.Euls&&!panel.Open,"Mouse selection pins and closes");
           panel.Click(panel.Reset.Location);paint();
-          Check(run.Pins.Escape==FinalBoss.Wind&&run.Pins[1]==bkb.Id&&!panel.ResetAll.IsEmpty,"Reset beside the selected pin");
+          Check(run.EndgamePins.Escape==FinalBoss.Wind&&run.EndgamePins[1]==bkb.Id&&!panel.ResetAll.IsEmpty,"Reset beside the selected pin");
           panel.Click(panel.ResetAll.Location);paint();
-          Check(!run.Pins.Any&&panel.Tiles.SequenceEqual(tiles)&&panel.ResetAll.IsEmpty&&
+          Check(!run.EndgamePins.Any&&panel.Tiles.SequenceEqual(tiles)&&panel.ResetAll.IsEmpty&&
              !read.Display(false,true).Any(m=>m.Badge&&m.Box==bkb.Icon),"Reset all restores highlights without moving tiles");
           int before=panel.Augments.Top;
           panel.Click(panel.Wishlist.Location);paint();
@@ -113,6 +144,9 @@ public static partial class Program {
        alternatives=plan.Loadout.Alternates,reason="fit"});
     Check(!session.Accept(run,request,move(2))&&session.Accept(run,request,move(3))&&
        new Coach(run).Forecast().Loadout.EndgameItems[2]==pick,"Reviews can only reorder unlocked positions");
+    var reviewed=new Coach(run).Forecast().Loadout;
+    Check(reviewed.Choose(run,5,FinalBoss.Wind)&&new Coach(run).Forecast().Loadout.EndgameItems.Take(5)
+       .SequenceEqual(reviewed.EndgameItems.Take(5)),"A swap after an accepted review changes only the selected slot");
     log("Automatic review · respect pins and recompute other slots");
  }
  static void CheckEulsChoice(Action<string> log){
@@ -133,6 +167,13 @@ public static partial class Program {
     Check(!new FinalBoss(run).Active&&!new Coach(run).Forecast().Escape.Contains("Wind Waker"),"An owned pinned Eul's completes the escape");
     run.ResetItems(5);
     Check(new FinalBoss(run).Target==FinalBoss.Wind,"Reset resumes Wind Waker");
+    run.Owned.Clear();run.Owned.Add(FinalBoss.Wind);
+    Check(new Coach(run).Forecast().Loadout.Choose(run,5,FinalBoss.Euls),"Select Eul's after completing Wind Waker");
+    read.Backstage=new Coach(run).Forecast();
+    Check(!read.Backstage.BuildGoals.Contains(FinalBoss.Euls)&&
+       !read.Display(false,true).Any(m=>m.Badge&&(FinalBoss.IsEscape(m.ItemId)||m.ItemId=="item_wind_lace"))&&
+       !new Coach(run).Items().Any(p=>p.Goal==FinalBoss.Euls)&&run.Owned.SequenceEqual(new[]{FinalBoss.Wind}),
+       "Wind Waker already supplies Eul's without requiring a second purchase");
     log("Personal escape · Eul's stops shop upgrades until reset");
  }
 }

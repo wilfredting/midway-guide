@@ -18,9 +18,16 @@ internal sealed class StrategyReview {
     public string[] alternatives {get;set;}
     public string reason {get;set;}
     internal string Stamp,Event;
+    internal Decision WithChoice(Run run,int slot,string id){
+       var revised=(Decision)MemberwiseClone();
+       revised.core=core.ToArray();revised.core[slot]=id;
+       revised.alternatives=alternatives.Except(revised.core).ToArray();
+       revised.Stamp=StrategyReview.Stamp(run);
+       return revised;
+    }
  }
  internal static string Stamp(Run r){
-    return string.Join("|",r.Hero,r.Pins.Stamp,(r.Stage-1)/4,new BuildPlan(r).Direction,
+    return string.Join("|",r.Hero,r.EndgamePins.Stamp,(r.Stage-1)/4,new BuildPlan(r).Direction,
        string.Join(",",r.Owned.OrderBy(x=>x)),string.Join(",",r.Relics.OrderBy(x=>x)),
        string.Join(",",r.AllyAuras.OrderBy(x=>x)),string.Join(",",r.Ranks),
        string.Join(",",r.Sockets.Select(s=>s.Signature).OrderBy(x=>x)));
@@ -49,13 +56,13 @@ internal sealed class StrategyReview {
     if(change==null)return null;
     r.Review=null;
     var plan=new Coach(r).Forecast();
-    var candidates=plan.Loadout.Ranked.Concat(new[]{r.Pins.Escape}).ToArray();
+    var candidates=plan.Loadout.Ranked.Concat(new[]{r.EndgamePins.Escape}).ToArray();
     var facts=new {
        hero=r.Hero,stage=stage+1,direction=plan.Direction,
        equipment=r.Owned.Where(id=>DB.Names.ContainsKey(id)).ToArray(),
        souvenirs=relics.Select(id=>new {id,scaling=SouvenirItems.Primary(id)}).ToArray(),
        core=plan.Loadout.EndgameItems,alternatives=plan.Loadout.Alternates,
-       required=r.Pins.Escape,boots=plan.Loadout.Boots,locked=Enumerable.Range(0,6).Select(i=>r.Pins[i]).ToArray(),
+       required=r.EndgamePins.Escape,boots=plan.Loadout.Boots,locked=Enumerable.Range(0,ItemPins.Count).Select(i=>r.EndgamePins[i]).ToArray(),
        candidates=candidates.Select(id=>new {id,parts=RecipePaths.Best(id,r.Owned,r.Hero)}).ToArray()
     };
     var format=new {type="array",items=new {type="string",@enum=candidates}};
@@ -74,8 +81,8 @@ internal sealed class StrategyReview {
     Decision proposal;
     try{proposal=new JavaScriptSerializer().Deserialize<Decision>(answer);}
     catch(Exception){return false;}
-    if(proposal==null||proposal.core==null||proposal.alternatives==null||proposal.core.Length!=6||
-       proposal.core.Last()!=run.Pins.Escape||proposal.alternatives.Length>2||
+    if(proposal==null||proposal.core==null||proposal.alternatives==null||proposal.core.Length!=ItemPins.Count||
+       proposal.core.Last()!=run.EndgamePins.Escape||proposal.alternatives.Length>2||
        !new[]{"fit","investment","stage"}.Contains(proposal.reason))return false;
     proposal.Stamp=ticket.Stamp;proposal.Event=ticket.Event;
     var copy=run.Clone();copy.Review=proposal;

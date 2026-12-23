@@ -9,18 +9,20 @@ internal sealed class FinalBoss {
  internal const string Euls="item_cyclone",Wind="item_wind_waker";
  internal const int StartStage=9; // 3-1, after two sets of four rounds
  internal static bool IsEscape(string id){return id==Euls||id==Wind;}
- internal static bool Deferred(string id,int stage){return stage<StartStage&&IsEscape(id);}
  internal readonly bool HasEuls,Done,Active;
- readonly bool stopAtEuls,hasWind;
- internal bool Skipped(string id){return stopAtEuls&&id==Wind;}
+ readonly bool stopAtEuls,hasWind,early;
+ internal bool Skip(string id){
+    return id==Wind&&(early||stopAtEuls)||id==Euls&&(early||hasWind);
+ }
  internal readonly string Target;
  internal readonly int Estimate;
  internal FinalBoss(Run r){
-    stopAtEuls=r.Pins.Escape==Euls;
+    stopAtEuls=r.EndgamePins.Escape==Euls;
     hasWind=r.Owned.Contains(Wind);
     HasEuls=hasWind||r.Owned.Contains(Euls);
     Done=hasWind||stopAtEuls&&HasEuls;
-    Active=!Done&&r.Stage>=StartStage;
+    early=r.Stage<StartStage;
+    Active=!Done&&!early;
     Target=Done?null:HasEuls?Wind:Euls;
     if(!Done)Estimate=Math.Max(0,DB.Cost(Target)-DB.Parts[Target].Where(r.Owned.Contains).Sum(k=>Math.Max(0,DB.Cost(k))));
  }

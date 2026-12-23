@@ -34,6 +34,10 @@ public class Mark {
 public class Reading {
  internal readonly VisionFacts Facts=new VisionFacts();
  internal RunPlan Backstage;
+ internal void RefreshPlan(){
+    var guide=new Coach(State);
+    Backstage=new RunPlan(guide,guide.Items(OriginalShop??Shop));
+ }
  internal Mark Primary{get{return Marks.Count>1&&Marks[0].AfterRelease?Marks[1]:Marks.FirstOrDefault();}}
  internal Vision.ShopScan Shop,OriginalShop;
  internal Vision.ItemPopup Popup;
@@ -184,10 +188,7 @@ public partial class Vision {
           read.Facts.Screen=="Sockets"||read.Facts.Screen=="Augment Upgrader";
       if(planScreen)read.State.Note=new PlanNote(read);
       bool hudPlan=read.HoverGear!=null||read.SocketHover!=null||read.Popup!=null||read.Facts.Screen=="HUD"&&read.Inventory.Count>0;
-      if((planScreen||hudPlan)&&DB.Heroes.Contains(read.State.Hero)){
-         var guide=new Coach(read.State);
-         read.Backstage=new RunPlan(guide,guide.Items(read.OriginalShop??read.Shop));
-      }
+      if((planScreen||hudPlan)&&DB.Heroes.Contains(read.State.Hero))read.RefreshPlan();
    }
    if(replay||watchedRun||ObserveOnly||singlePreview){
      read.CourierClears=null;

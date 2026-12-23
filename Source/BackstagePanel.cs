@@ -137,6 +137,7 @@ public static partial class Ink {
     }
  }
  static void DrawBackstage(Graphics g,Mark mark,Size view,float s){
+    s=Math.Min(s,view.Height/860f);
     var p=mark.Panel;var recipe=mark.Parts;
     bool narrow=recipe!=null&&recipe.Narrow;
     float inset=(narrow?6:10)*s,x=inset,w=Math.Min((narrow?202:282)*s,view.Width*.15f);
@@ -183,7 +184,7 @@ public static partial class Ink {
     int lines=rows.Count+wishes+targets;
     float lineH=Math.Min(22*s,(view.Height*.778f-y-fixedHeight-105*s)/Math.Max(1,lines));
     int results=open?Math.Min(PanelItems.PageSize,items.Options.Length):0;
-    bool onlyBoots=open&&items.Slot==0&&items.Query==""&&!items.Options.Any(o=>o.Enabled);
+    bool onlyBoots=open&&items.Slot==ItemPins.BootsSlot&&items.Query==""&&!items.Options.Any(o=>o.Enabled);
     float lower=open?(Math.Max(1,results)*27+13+(onlyBoots?23:0))*s:105*s+lines*lineH;
     Box(g,x,y,w,fixedHeight+lower,Bg,8*s,Line,1.2f*s);
     Text(g,p.Boss.ToUpperInvariant(),left,y+6*s,inside-64*s,16*s,10*s,Mint,true);

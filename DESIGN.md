@@ -192,7 +192,7 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 
 Keep boots in slot 1 and the personal escape in slot 6. Wind Waker is the default escape. Slots 2–5 hold the other four items. The six items and their shop highlights use no priority stars or gold borders. Use the same blue outline for every needed shop item and component. Key souvenirs retain their wishlist stars.
 
-Show each souvenir’s icon beside its name in **Wishlist**. In **Augment targets**, show the icon of the affected ability or souvenir beside each target. General augments use their own icons. Both lists mark key entries with a gold star on the right. The guide treats the three highest-priority augment targets in the current plan as key.
+Show each souvenir’s icon beside its name in **Wishlist**. In **Augment targets**, show the icon of the affected ability or souvenir beside each target. General augments use their own icons. Both lists mark key entries with a gold star on the right and collapse independently. The guide treats the three highest-priority augment targets in the current plan as key.
 
 Click one of the six final items to see its crafting steps and a closed **Replace with** field below them. Clicking another item switches recipes with the list closed. Clicking the same item again closes the recipe. Open the list by clicking the field or arrow, or by typing in the field. Only choosing a replacement changes the plan.
 
@@ -207,7 +207,7 @@ Below the ranked choices, show items already in the six as **IN PLAN** and finis
 | Eul’s Scepter of Divinity | Wind Waker |
 | Other endgame item | All eligible finished items for that hero outside the boots and personal escape slots |
 
-Choosing a replacement creates a **[pinned endgame item](GLOSSARY.md)**. Keep it in that position for the current hero and run through souvenir changes and automatic reviews. Update shop highlights immediately, including the parts still needed. A pin changes neither owned gear nor shop offers.
+Choosing a replacement creates a **[pinned endgame item](GLOSSARY.md)**. Keep it in that position for the current hero and run through souvenir changes and automatic reviews. Update shop highlights immediately, including the parts still needed. A pin changes neither owned gear nor shop offers. Apply the usual build-fit and affordability checks before recommending a purchase, even when the player has explicitly pinned the route.
 
 **Reset** beside a pinned item returns that slot to the current guide plan. **Reset all** releases every item pin. Both use the latest souvenirs. A new hero or run starts without item pins.
 
