@@ -10,7 +10,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Run guide** opens on **Plan**. It shows the next decision, the reason, team needs, gold reserves, next boss and intended final gear. Change the hero, round, items or souvenirs to compare plans. Estimates use local list prices and known parts. A purchase needs a readable offer and wallet. Every hero starts looking for Eul’s and Wind Waker at Stage 3-1. Your ally’s escape cannot cover you.
 
-**Shopping breaks** — The side panel appears in the shop and between rounds at Backstage. It disappears when play resumes, including when you open a socket or augment dialog in a fight. Skill cues still work. **Ctrl + Alt + F6** hides or restores the panel, ratings and stars. The Plan page has the same control.
+**Shopping breaks** — The side panel appears in the shop and between rounds at Backstage. It disappears when play resumes, including when you open a socket or augment dialog in a fight. Skill cues still work. **Ctrl + Alt + F6** hides or restores the panel, item icons, ratings and stars. The Plan page has the same control.
 
 **Shop prompts** — The only action prompt in the shop is for an extra life when you have no spare hearts. It stays visible even with the panel hidden. If you’re short on gold, the guide shows how much you need. Once you have a spare heart, the prompt disappears. For a suggested purchase, pin or reroll, open **Run guide → Plan**.
 
@@ -20,7 +20,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Reset a choice** — A blue pin keeps your replacement in its slot for this run, even when you change souvenirs. Select the pinned tile and click **Reset** beside its name, or use **Reset all** next to **Final items**. Both use the current recommendations. These choices leave your inventory and shop pins alone.
 
-**Shop highlights** — Blue outlines show active items and the parts you still need. Escape highlights start at Stage 3-1. In the side panel, gold stars mark key wishlist souvenirs and the top three augment targets.
+**Shop highlights** — Small icons beside regular and limited offers show which of your six final items still need that purchase. Void Stone can show Spell Prism even when the next step is Perseverance. The escape slot starts at Stage 3-1. Wishlist souvenirs and top augment targets keep their gold stars.
 
 **Early purchases** — On Muerta, **Enchanted Quiver → Ballista** means you’re saving for Quiver on the way to Ballista. The price and shortfall apply to Quiver. Ballista appears in your final build even before you choose your first souvenir.
 
@@ -28,11 +28,11 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Boots and shared components** — One of the six slots goes to a boots upgrade your hero can make. The guide follows the branch you’ve already started. When Kunkka is building Sabatons of Mordiggian, the guide can recommend finishing Phase Boots even on a spellcasting build. On attack Snapfire, you can take Blades of Attack from the Phase Boots column for Crystalys while keeping Treads of Ermacor as your boots goal. Once you have Crystalys, that recipe no longer needs Blades. Two Bracers can still make sense because Vambrace uses both.
 
-**Shop upgrades** — Small arrows beside components and Limited Time Offers show the next step toward your current six. Once you have Force Staff, its arrow disappears from Fluffy Hat. If two recipes need Void Stone and you own one, the guide still shows where the second one goes. Alternatives get highlights only when they move into your six.
+**Shared components** — If Force Boots and Spell Prism each need a Void Stone, both icons appear beside the stone. Once you own one, only the other goal appears. If the shop offers two stones and you need just one, the guide marks the cheaper offer. Offers with unreadable prices come last. Once you have enough, both offers are unmarked.
 
-**Recipe columns** — The guide skips arrows that repeat the item at the top of the column. Under Sange, Ogre Axe and Belt of Strength keep their blue outlines while you need them. Arrows can still point to other upgrades. When Dota already shows a planned upgrade beside a recipe, the guide outlines it in place. If the guide identifies a planned antique behind a purple tent, it shows the icon just to the right of the tent.
+**Inventory and backpack** — The small icon in the upper left of a component shows which final item it will help build. Each copy goes toward one goal. A small gold star marks a finished item from your six. Extra copies stay unmarked.
 
-**Inspect components** — Hover over a shop, inventory or backpack item to see its upgrades. The guide places recipes above Dota’s tooltip when space allows. Items with no further upgrades for your hero skip the chart. Read each row from left to right. Shading groups the ingredients that make an intermediate item. A scroll shows the approximate recipe fee. A mint underline marks the hovered item and blue outlines mark planned routes. Blue outlines stay on recognized planned items and components when you move the pointer away.
+**Inspect components** — Hover over a shop, inventory or backpack item to see its upgrades. The guide places recipes above Dota’s tooltip when space allows. Items with no further upgrades for your hero skip the chart. Read each row from left to right. Shading groups the ingredients that make an intermediate item. A scroll shows the approximate recipe fee. A mint underline marks the hovered item and blue outlines mark planned routes. When you move the pointer away, the chart closes and the item icons stay visible.
 
 **Browse goals** — **Ctrl + Alt + F5** cycles through goals in the shop. A red warning identifies a part reserved for another goal. You can also open **Run guide → Items → Find recipe**. The recipe audit file (`Guide data/Recipe audit.csv` in the Windows package) lists each hero’s crafting options, including alternate ingredients. The guide combines Dota build 7045’s regular and Antique pools with shared recipes and starter availability from Tier 4+ shops. An item sold whole as a limited offer may have no crafting path for your hero. Shop changes after this snapshot can affect availability.
 
@@ -40,7 +40,7 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Aghanim’s Shard** — The letter beside the Shard shows its current priority for your hero, from **S** to **D**. You can see the grade even when the price is unreadable or you’re short on gold. Check the price against your balance before spending.
 
-In Stage 3, a rare or legendary standalone upgrade graded A or S for a learned primary attack skill can be worth spare gold without a matching souvenir. This exception protects the life reserve and the estimated cost of a missing Eul’s. Check for a free socket outside Crystalys and Daedalus. An outline on an ingredient does not guarantee the complete item is a good deal.
+In Stage 3, a rare or legendary standalone upgrade graded A or S for a learned primary attack skill can be worth spare gold without a matching souvenir. This exception protects the life reserve and the estimated cost of a missing Eul’s. Check for a free socket outside Crystalys and Daedalus. Check the price before buying a marked ingredient. The complete item may cost less elsewhere.
 
 When a vendor offers rare or legendary souvenir upgrades, the guide compares them with the individual souvenirs on offer. If Gorgon's Gem is your only souvenir on a spellcasting build, the guide gives the Legendary Souvenir Augment extra weight. Its +15% mana leech helps refill your damage barrier as your spells deal damage. With more than one souvenir, the upgrade target is random.
 

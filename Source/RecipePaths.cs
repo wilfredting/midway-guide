@@ -128,7 +128,7 @@ internal static class RecipePaths {
 internal sealed class Requirements {
  internal readonly Dictionary<string,List<string>> Missing=new Dictionary<string,List<string>>();
  internal readonly Dictionary<string,List<string>> Reserved=new Dictionary<string,List<string>>();
- readonly Dictionary<string,List<string>> extraCopies=new Dictionary<string,List<string>>();
+ internal readonly Dictionary<string,List<string>> Assigned=new Dictionary<string,List<string>>();
  readonly List<string> bag;
  readonly string[] original;
  readonly List<string> priority;
@@ -160,24 +160,17 @@ internal sealed class Requirements {
        Visit(alt,alt,new HashSet<string>());
     }
  }
- void Visit(string id,string goal,HashSet<string> chain,string parent=null){
+ void Visit(string id,string goal,HashSet<string> chain){
     if(!chain.Add(id))return;
     if(bag.Remove(id)){
+       if(plan.EndgameItems.Contains(goal))Add(Assigned,id,goal);
        if(plan.CoreItems.Contains(goal))Add(Reserved,id,goal);
     }else{
        Add(Missing,id,goal);
-       // A loose part can already cover one recipe while another still
-       // needs it. Remember the direct step that needs the extra copy.
-       if(parent!=null&&original.Contains(id))Add(extraCopies,id,parent);
        if(RecipePaths.InPool(id,owner,shop))
-          foreach(var part in RecipePaths.Best(id,bag,owner,shop))Visit(part,goal,chain,id);
+          foreach(var part in RecipePaths.Best(id,bag,owner,shop))Visit(part,goal,chain);
     }
     chain.Remove(id);
- }
- internal bool NeedsIngredient(string part,string upgrade){
-    // Keep alternate ingredients eligible until a copy is owned.
-    List<string> parents;
-    return !original.Contains(part)||extraCopies.TryGetValue(part,out parents)&&parents.Contains(upgrade);
  }
  static void Add(Dictionary<string,List<string>> map,string id,string goal){
     if(!map.ContainsKey(id))map[id]=new List<string>();

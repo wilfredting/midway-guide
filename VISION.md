@@ -4,7 +4,7 @@ Open **Midway Guide 4.6.1.exe** and focus Dota 2. The guide uses your existing c
 
 During the draft, the guide skips heroes already checked on the **Courier** page. **Draft room → Outline courier clears in red** toggles red borders on those cards in the guide and in Dota.
 
-In the shop, blue outlines show which items and parts fit your build. Gold stars mark key souvenirs and augment targets. Click a side-panel item to see each crafting step, starting with the earliest ingredients. Use **Replace with** below the steps to pin a choice to that slot for this run. **Reset** restores the selected slot and **Reset all** releases every choice. Mint checks show parts you own. Scrolls show the estimated fee for each step. The only purchase prompt appears when you have no spare lives. Open **Run guide → Plan** for other spending advice. Souvenir comparisons appear beside the icons in the shop and on reward cards.
+Shop icons show each final item that still needs the offered gear. Inventory and backpack components show their assigned final item in the upper left. A small gold star marks a completed item from your six. Key souvenirs and augment targets keep their stars. Click a side-panel item to see each crafting step, starting with the earliest ingredients. Use **Replace with** below the steps to pin a choice to that slot for this run. **Reset** restores the selected slot and **Reset all** releases every choice. Mint checks show parts you own. Scrolls show the estimated fee for each step. The only purchase prompt appears when you have no spare lives. Open **Run guide → Plan** for other spending advice. Souvenir comparisons appear beside the icons in the shop and on reward cards.
 
 ## The final boss
 

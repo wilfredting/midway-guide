@@ -107,7 +107,8 @@ public static partial class Program {
           Check(!run.EndgamePins.Any&&panel.Open,"Unavailable rows cannot be selected");
           panel.Key(Keys.Delete);panel.Type('b');paint();panel.Type('k');panel.Type('b');paint();panel.Key(Keys.Enter);paint();
           Check(!panel.Open&&panel.Selected==bkb.Id&&run.EndgamePins[1]==bkb.Id&&!panel.Reset.IsEmpty&&
-             read.Display(false,true).Any(m=>m.Badge&&!m.Gold&&m.Box==bkb.Icon),"Enter pins the item and refreshes shop highlights");
+             read.Display(false,true).Any(m=>m.ItemId==bkb.Id&&m.Upgrade==bkb.Id&&m.Box.Right<bkb.Icon.Left),
+             "Pinning a whole item adds its final icon beside the offer");
           panel.Click(tiles[5].Location);paint();panel.Click(panel.Search.Location);paint();
           panel.Click(panel.Rows.First().Location);paint();
           Check(run.EndgamePins.Escape==FinalBoss.Euls&&panel.Selected==FinalBoss.Euls&&!panel.Open,"Mouse selection pins and closes");
@@ -115,7 +116,7 @@ public static partial class Program {
           Check(run.EndgamePins.Escape==FinalBoss.Wind&&run.EndgamePins[1]==bkb.Id&&!panel.ResetAll.IsEmpty,"Reset beside the selected pin");
           panel.Click(panel.ResetAll.Location);paint();
           Check(!run.EndgamePins.Any&&panel.Tiles.SequenceEqual(tiles)&&panel.ResetAll.IsEmpty&&
-             !read.Display(false,true).Any(m=>m.Badge&&m.Box==bkb.Icon),"Reset all restores highlights without moving tiles");
+             !read.Display(false,true).Any(m=>m.Badge&&m.ItemId==bkb.Id),"Reset all restores highlights without moving tiles");
           int before=panel.Augments.Top;
           panel.Click(panel.Wishlist.Location);paint();
           Check(panel.HideWishlist&&panel.Augments.Top<before&&panel.Tiles.SequenceEqual(tiles),"Compact Wishlist without moving the six");

@@ -92,7 +92,7 @@ public static partial class Program {
        var saved=held.Marks.First();
        var visible=held.Display(false,true);
        Check(visible.Single(m=>!m.Badge).HideFocus&&visible.Any(m=>!m.Gold&&m.Badge&&m.ItemId=="item_greater_crit")&&
-          held.Display(true,true).Count==0,"Keep the Daedalus outline and item plan without the save prompt");
+          held.Display(true,true).Count==0,"Keep the Daedalus icon and item plan without the save prompt");
        using(var hud=new Bitmap(1920,1080)){
           Desk.Stamp(hud,visible,0,0);
           hud.Save(System.IO.Path.Combine(DB.Root,"plan-overlay.png"));

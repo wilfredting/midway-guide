@@ -86,6 +86,9 @@ An item used to make another item, directly or through intermediate upgrades. Ri
 **Recipe route**
 One way to craft an item from its **Components**. Different routes can use different ingredients to make the same item.
 
+**Missing component**
+A copy of a **Component** the player still needs for an **Endgame item**. Each owned copy counts once across the chosen **Recipe routes**, and an owned upgrade covers the ingredients used to make it.
+
 **Reserved component**
 A particular copy of a **Component** allocated to a **Core item** in the **Build plan**. Using that copy elsewhere can delay the core item.
 

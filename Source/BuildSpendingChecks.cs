@@ -35,9 +35,9 @@ public static partial class Program {
        "Finish Phase Boots for the planned Sabatons · "+pick.Title+" / "+pick.Why);
     var shown=shopView.Display(false,true);
     Check(shown.All(m=>m.Badge||m.Panel==plan&&m.HideFocus)&&
-       shown.Any(m=>m.Badge&&!m.Gold&&m.ItemId==phase.Id&&m.Box==pick.Box)&&
+       shown.Any(m=>m.Badge&&!m.Gold&&m.ItemId==phase.Id&&m.Upgrade==plan.Loadout.Boots&&m.Box.Right<pick.Box.Left)&&
        shopView.DisplaySummary=="Shop"&&shopView.Display(true,true).Count==0,
-       "Keep the blue Phase Boots outline without a purchase prompt or duplicate in the panel");
+       "Show Sabatons beside Phase Boots without a purchase prompt or duplicate in the panel");
     run.Gold=449;
     Check(Decide(run,shop).PurchasePrice==0,"Do not recommend unaffordable Phase Boots");
     var snapfire=new Run{Hero="npc_dota_hero_snapfire",Stage=2,Lives=2,Gold=642,Owned={"item_boots","item_chainmail"}};

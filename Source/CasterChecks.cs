@@ -93,13 +93,14 @@ public static partial class Program {
        read(null,Point.Empty);
        foreach(var marks in new[]{read("item_force_staff",new Point(1516,1285)),
              read("item_robe",new Point(1516,1350)),read(null,Point.Empty)}){
-          Check(marks.Count(m=>m.Badge&&!m.Gold&&m.ItemId=="item_force_staff"&&m.Box.Contains(1516,1285))==1,
-             "Keep one outline on Force Staff across item hovers and mouse-out");
+          Check(marks.Count(m=>m.Badge&&m.Gear&&m.ItemId=="item_force_staff"&&m.Upgrade=="item_dc_force_boots"&&
+             m.Box.IntersectsWith(new Rectangle(1477,1257,40,30))&&m.Box.Right<1516)==1,
+             "Keep one Force Boots icon on the upper left of Force Staff across hovers and mouse-out");
        }
        read("item_dc_quickening_charm",new Point(1516,1350));
        Check(!read("item_ultimate_scepter",new Point(1536,1285)).Any(m=>m.Badge&&m.ItemId=="item_force_staff"),
-          "A replaced inventory item loses its outline immediately");
-       log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent outline and mouse-out");
+          "A replaced inventory item loses its destination icon immediately");
+       log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent icon and mouse-out");
     }
  }
  static void CheckTallAugments(Action<string> log){

@@ -129,23 +129,44 @@ public static partial class Program {
     read.Inventory.Add(new Found(stone.Id,new Rectangle(1581,1257,81,60),1));
     var marks=read.Display(false,true);
     Check(!marks.Any(m=>m.ItemId==hat.Id||m.ItemId==boots.Id),"Owned Force Staff covers Fluffy Hat and owned boots need no arrow");
-    Check(marks.Count(m=>m.ItemId==stone.Id&&m.Upgrade!=null)==1&&marks.Any(m=>m.Box==stone.Icon&&m.ItemId==stone.Id),
-       "One Void Stone still leaves a second needed for Force Boots and Spell Prism");
+    Check(marks.Where(m=>m.ItemId==stone.Id).Select(m=>m.Upgrade).SequenceEqual(new[]{"item_dc_spell_prism"})&&
+       !marks.Any(m=>m.Box==stone.Icon),"One stone covers Force Boots. Show only Spell Prism beside the second stone");
     run.Owned.Add(stone.Id);
     run.Owned.Remove("item_force_staff");
     read.RefreshPlan();
     marks=read.Display(false,true);
-    Check(!marks.Any(m=>m.ItemId==stone.Id)&&marks.Any(m=>m.ItemId==hat.Id&&m.Upgrade=="item_force_staff"),
-       "Two Void Stones cover both goals and a missing Force Staff restores the hat arrow");
+    Check(!marks.Any(m=>m.ItemId==stone.Id)&&marks.Any(m=>m.ItemId==hat.Id&&m.Upgrade=="item_dc_force_boots"),
+       "Two stones cover both goals. Without Force Staff the hat points straight to Force Boots");
     read.Inventory.Add(new Found("item_force_staff",new Rectangle(1493,1321,81,60),1));
     Check(!read.Display(false,true).Any(m=>m.ItemId==hat.Id)&&!run.Owned.Contains("item_force_staff"),
        "A visible Force Staff hides the hat hint immediately without committing the first scan");
+    run.Stage=9;
+    run.Owned.Remove(stone.Id);
+    read.Facts.Screen="Shop";
+    read.RefreshPlan();
+    var sale=new Vision.Shelf(stone.Id,500,new Rectangle(1700,490,67,48),Rectangle.Empty);
+    shop.Specials.Add(sale);
+    read.HoverItem=stone.Id;
+    read.HoverGear=new Found(stone.Id,read.Inventory[0].Box,1);
+    Func<Mark[]> stones=()=>read.Display(false,true).Where(m=>m.ItemId==stone.Id).ToArray();
+    var shared=stones();
+    var targets=new[]{"item_dc_force_boots","item_dc_spell_prism"};
+    Check(shared.Single(m=>m.Gear).Upgrade==FinalBoss.Wind&&
+       shared.Where(m=>!m.Gear).Select(m=>m.Upgrade).SequenceEqual(targets.Concat(targets)),
+       "Count the same stone once across the tooltip, inventory and saved run. Both offers show both remaining goals");
+    read.Inventory.Add(new Found(stone.Id,new Rectangle(1669,1257,81,60),1));
+    var last=stones().Single(m=>!m.Gear);
+    Check(last.UpgradeLink.X==sale.Icon.Left&&targets.Contains(last.Upgrade)&&!stones().Any(m=>m.Gear&&m.Upgrade==last.Upgrade),
+       "Show the last unassigned target only beside the cheaper Void Stone");
+    read.Inventory.Add(new Found(stone.Id,new Rectangle(1581,1390,77,53),1));
+    Check(stones().Length==3&&stones().All(m=>m.Gear)&&run.Owned.Count(id=>id==stone.Id)==1,
+       "A backpack stone fills the final need without changing the saved run");
     var snap=new Run{Hero="npc_dota_hero_snapfire",Stage=4,Lives=2,Relics={"eldwurms_heart"},
        Owned={"item_power_treads","item_bracer"}};
     var bracer=Quote("item_bracer",727);
     var pair=new Reading{State=snap,Shop=new Vision.ShopScan{Singles={bracer}},Backstage=new Coach(snap).Forecast()};
-    Check(pair.Display(false,true).Any(m=>m.ItemId==bracer.Id&&m.Upgrade=="item_dc_vambrace"),
-       "Vambrace still needs the second Bracer");
+    Check(pair.Display(false,true).Any(m=>m.ItemId==bracer.Id&&m.Upgrade=="item_treads_of_ermacor"),
+       "The second Bracer points past Vambrace to Treads of Ermacor");
     snap.Owned.Add(bracer.Id);
     pair.RefreshPlan();
     Check(!pair.Display(false,true).Any(m=>m.ItemId==bracer.Id),"Two Bracers cover Vambrace");
@@ -161,18 +182,58 @@ public static partial class Program {
     var shop=new Vision.ShopScan{Recipes={sange}};
     var read=new Reading{State=run,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
     var marks=read.Display(false,true);
-    Check(!marks.Any(m=>m.Upgrade==sange.Id)&&new[]{sange,axe,belt}.All(row=>marks.Any(m=>m.Badge&&m.Box==row.Icon))&&
-       marks.Any(m=>m.ItemId==axe.Id&&m.Upgrade=="item_black_king_bar")&&
-       marks.Any(m=>m.ItemId==sange.Id&&m.Upgrade=="item_kaya_and_sange"),
-       "Skip Sange under its own header while keeping component outlines and other upgrades");
+    var both=new[]{"item_black_king_bar","item_kaya_and_sange"};
+    Check(marks.Where(m=>m.ItemId==axe.Id).Select(m=>m.Upgrade).SequenceEqual(both)&&
+       new[]{sange,belt}.All(row=>marks.Single(m=>m.ItemId==row.Id).Upgrade=="item_kaya_and_sange"),
+       "Ogre Axe shows both missing targets in slot order. Sange and its Belt show Kaya and Sange");
     shop.Specials.Add(new Vision.Shelf(axe.Id,800,new Rectangle(1700,490,67,48),Rectangle.Empty));
-    Check(read.Display(false,true).Count(m=>m.Upgrade==sange.Id)==1,"Show Sange beside a separate limited Ogre Axe");
+    Check(read.Display(false,true).Where(m=>m.ItemId==axe.Id).Select(m=>m.Upgrade).SequenceEqual(both.Concat(both)),
+       "Two missing axes mark both offers with both destinations");
     shop.Recipes.Clear();
-    shop.InspectOnly.Add(new Vision.Shelf(axe.Id,-1,axe.Icon,axe.Area){InspectHeader=sange.Id});
-    Check(read.Display(false,true).Count(m=>m.Upgrade==sange.Id)==1,"Keep using the column heading when its total is obscured");
-    log("Shop upgrades · skip the recipe above each component");
+    shop.InspectOnly.Add(new Vision.Shelf(axe.Id,-1,axe.Icon,axe.Area));
+    Check(read.Display(false,true).Where(m=>m.ItemId==axe.Id).Select(m=>m.Upgrade).SequenceEqual(both.Concat(both)),
+       "Include the visible axe even when its price is covered");
+    log("Shop destinations · shared components, limited offers and obscured prices");
+ }
+ static void CheckInventoryDestinations(Action<string> log){
+    var run=new Run{Hero="npc_dota_hero_dark_seer",Stage=9,Lives=2,
+       Owned={"item_boots","item_force_staff","item_void_stone"},
+       EndgamePins=ItemPins.Empty.With(0,"item_dc_force_boots").With(3,"item_dc_spell_prism")};
+    var read=new Reading{State=run,Backstage=new Coach(run).Forecast()};
+    read.Facts.Screen="HUD";
+    const string stone="item_void_stone",boots="item_dc_force_boots",prism="item_dc_spell_prism";
+    string[] slots={stone,stone,stone,"item_force_staff","item_blink",stone};
+    for(int i=0;i<slots.Length;i++)
+       read.Inventory.Add(new Found(slots[i],new Rectangle(1120+i%3*66,944+i/3*48,61,45),1));
+    Func<Mark[]> badges=()=>read.Display(false,true).Where(m=>m.Badge).ToArray();
+    var marks=badges();
+    Check(marks.Length==4&&marks.All(m=>!m.Gold)&&
+       marks.Where(m=>m.ItemId==stone).OrderBy(m=>m.Box.Left).Select(m=>m.Upgrade)
+          .SequenceEqual(new[]{FinalBoss.Wind,boots,prism})&&
+       marks.Single(m=>m.ItemId=="item_force_staff").Upgrade==boots,
+       "Assign one destination per stone and skip the spare copy and Blink Dagger");
+    read.Inventory[2].Id=prism;
+    read.Inventory[4].Id=prism;
+    read.Facts.Screen="Backstage";
+    marks=badges();
+    var star=marks.Single(m=>m.Gold);
+    Check(star.ItemId==prism&&star.Upgrade==null&&marks.Length==4&&
+       !marks.Any(m=>m.Upgrade==prism)&&!read.Display(true,true).Any(m=>m.Badge),
+       "Only the first completed Prism gets a star. Its loose ingredients and duplicate stay unmarked");
+    var slot=read.Inventory[2].Box;
+    Check(star.Box.Contains(slot.Location)&&star.Box.Width==18&&star.Box.Height==18&&
+       marks.All(m=>read.Inventory.Count(item=>item.Box.IntersectsWith(m.Box))==1),
+       "Small star in the upper left and no badge overlapping a neighboring slot");
+    using(var frame=new Bitmap(240,130))using(var canvas=Graphics.FromImage(frame)){
+       Ink.DrawMarks(canvas,marks.ToList(),new Size(1920,1080),-1100,-920);
+       var center=frame.GetPixel(star.Box.Left+9-1100,star.Box.Top+9-920);
+       Check(center.R>220&&center.G>150&&center.B<140&&frame.GetPixel(slot.Left+30-1100,slot.Top+22-920).A==0,
+          "Render a gold star and leave the center of the finished item untouched");
+    }
+    log("Inventory · one final item per component copy and one small star per completed target");
  }
  static void CheckShopUpgrades(Action<string> log){
+    CheckInventoryDestinations(log);
     CheckOwnedUpgrades(log);
     CheckColumnUpgrades(log);
     var run=new Run{Hero="npc_dota_hero_void_spirit",Stage=9,Lives=2,Gold=100};
@@ -191,15 +252,17 @@ public static partial class Program {
     var read=new Reading{State=run,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
     Func<Mark[]> hints=()=>read.Display(false,true).Where(m=>m.Upgrade!=null).ToArray();
     var shown=hints();
-    var side=shown.Single(m=>m.ItemId==sale.Id&&!m.NativeUpgrade);
+    Check(shown.Single(m=>m.ItemId==sale.Id).NativeUpgrade&&shown.Single(m=>m.NativeUpgrade).Box==wind.Box&&
+       shown.All(m=>m.ItemId!="item_vladmir"),"Prefer the known quote and reuse the game's Wind Waker icon");
+    sale.Price=2200;
+    var side=hints().Single(m=>m.ItemId==sale.Id);
     Check(side.Upgrade==FinalBoss.Wind&&side.Box.Right<sale.Area.Left&&side.Box.Top>=sale.Icon.Top&&
-       side.Box.Bottom<=sale.Icon.Bottom&&side.UpgradeLink.X==sale.Icon.Left&&
-       shown.Single(m=>m.NativeUpgrade).Box==wind.Box&&shown.All(m=>m.ItemId!="item_vladmir"),
-       "Highlight a revealed Wind Waker in place and show it beside a limited Eul's, even without a price");
-    Check(shown.Any(m=>m.ItemId==lace.Id&&m.Upgrade==FinalBoss.Euls&&m.Box.Right<lace.Icon.Left)&&
-       !shown.Any(m=>m.ItemId==lace.Id&&m.Upgrade==FinalBoss.Wind)&&
+       side.Box.Bottom<=sale.Icon.Bottom&&side.UpgradeLink.X==sale.Icon.Left,
+       "Only the cheaper limited Eul's gets the Wind Waker icon");
+    var laceHint=shown.Single(m=>m.ItemId==lace.Id);
+    Check(laceHint.Upgrade==FinalBoss.Wind&&laceHint.Box.Right<lace.Icon.Left&&
        read.Primary==null&&read.Display(true,true).Count==0,
-       "Show the immediate step from Wind Lace, with no purchase prompt or hidden-panel hints");
+       "Wind Lace points straight to Wind Waker with no purchase prompt or hidden-panel hints");
     read.Popup=new Vision.ItemPopup{Id=sale.Id,Box=side.Box};
     Check(!hints().Any(m=>m.Box==side.Box),"Keep previews off the tooltip even when the offer is visible");
     read.Popup=null;lace.Owned=lace.Disabled=true;
@@ -222,10 +285,10 @@ public static partial class Program {
     Check(plan.Loadout.Alternates.Contains(aghs.Id),"Bex · Scepter is a backup for this build · "+plan.FinalBuild);
     var badges=visit.Display(false,true);
     Check(!badges.Any(m=>m.ItemId==aghs.Id||m.Upgrade==aghs.Id||m.ItemId==axe.Id)&&
-       badges.Any(m=>m.ItemId==staff.Id&&m.Upgrade==FinalBoss.Euls&&!m.Gold)&&
+       badges.Any(m=>m.ItemId==staff.Id&&m.Upgrade==FinalBoss.Wind&&!m.Gold)&&
        !plan.GoalParts.Contains(aghs.Id)&&!plan.BuildGoals.Contains(aghs.Id),
-       "Bex · keep Staff into Eul's without outlining a backup Scepter or its Ogre Axe");
-    log("Shop upgrades · direct steps, native icons, limited offers, hidden, backup and completed goals");
+       "Bex · show Wind Waker for Staff without showing a backup Scepter or its Ogre Axe");
+    log("Shop destinations · native icons, limited offers, hidden, backup and completed goals");
  }
  static void CheckMuertaBallista(Action<string> log){
     const string quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
@@ -345,7 +408,7 @@ public static partial class Program {
     var screen=read.Display(false,true);
     read.HoverItem="item_ring_of_health";
     Check(read.Display(false,true).Last().Parts.Id=="item_ring_of_health","Hover a leaf part to see its upgrades");
-    Check(screen.Any(m=>m.Badge&&!m.Gold&&m.ItemId=="item_ring_of_health"),"Highlight nested part in another column");
+    Check(screen.Any(m=>m.ItemId=="item_ring_of_health"&&m.Upgrade=="item_dc_spell_prism"),"Show Spell Prism beside Ring of Health");
     var sniper=new Run();
     double before=new Coach(sniper).Items().First(x=>x.Id=="item_dc_ballista").Score;
     sniper.Owned.Add("item_dragon_lance");

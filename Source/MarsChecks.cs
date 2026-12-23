@@ -67,9 +67,10 @@ public static partial class Program {
              "Skip off-plan Vambrace and Ristul's Devotion on the Sabatons path");
           var treads=run.Clone();
           treads.Owned.Remove("item_phase_boots");treads.Owned.Add("item_power_treads");
+          treads.Owned.Add(band.Id);
           var other=new Reading{State=treads,Shop=result.Shop,Backstage=new Coach(treads).Forecast()};
-          Check(other.Display(false,true).Any(m=>m.ItemId==band.Id&&m.Upgrade=="item_dc_vambrace"&&m.Box.Right<band.Area.Left),
-             "The same limited Wraith Band can make Vambrace for Treads of Ermacor");
+          Check(other.Display(false,true).Any(m=>m.ItemId==band.Id&&m.Upgrade=="item_treads_of_ermacor"&&m.Box.Right<band.Area.Left),
+             "The second Wraith Band points past Vambrace to Treads of Ermacor");
        }
        if(i==3||i==4)Check(action.Box.Contains(2184,995),"Second Phase Boots socket");
        if(i==5||i==7)Check(action.Box.Contains(1821,994),"Scepter socket after occupied slots");
@@ -81,9 +82,11 @@ public static partial class Program {
              "Recognize Arcanist's Armor behind the tent without highlighting a backup");
           var invested=run.Clone();invested.Owned.Add(wraps);
           var updated=new Reading{State=invested,Shop=result.Shop,Backstage=new Coach(invested).Forecast()};
+          updated.Facts.Screen="Shop";
+          updated.Inventory.Add(new Found(wraps,new Rectangle(1477,1257,81,60),1));
           Check(updated.Backstage.Loadout.EndgameItems.Contains(hidden.Id)&&
-             updated.Display(false,true).Any(m=>m.Upgrade==hidden.Id&&m.Box==hidden.Box),
-             "Reveal the armor beside the tent when owning Wraps moves it into the six");
+             updated.Display(false,true).Single(m=>m.ItemId==wraps&&m.Upgrade==hidden.Id).Gear,
+             "Show the armor on owned Wraps and skip the spare shop copy");
        }
        if(i==8){
           Check(run.Owned.Contains(wraps)&&!run.Owned.Contains("item_shawl"),"Charge disk on equipped Wraps");

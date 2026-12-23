@@ -4,29 +4,24 @@ using System.Collections.Generic;
 using System.Drawing;
 namespace Midway {
 internal static class PlanBadges {
- static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] next,Requirements needs){
+ static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] targets){
     var icon=offer.Icon;
-    if(offer.Relic||offer.Disabled&&!offer.Owned||icon.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(icon))return;
     var shop=read.Shop;
     bool limited=shop.Specials.Contains(offer);
     float s=icon.Width/(shop.Recipes.Contains(offer)?79f:limited?50f:63f);
     var link=Point.Empty;
     Action<string,Rectangle,bool> show=(id,box,native)=>{
        if(box.Left<0||read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(box,2,2)))return;
-       marks.Add(new Mark(box,"",quiet:offer.Owned){
+       marks.Add(new Mark(box,""){
           Badge=true,ItemId=offer.Id,Upgrade=id,NativeUpgrade=native,UpgradeLink=link});
     };
     var draw=new List<string>();
-    var column=shop.Recipes.FirstOrDefault(recipe=>recipe.Parts.Contains(offer));
-    string header=column==null?offer.InspectHeader:column.Id;
-    foreach(string id in next){
-       if(id==header)continue;
-       // The game's upgrade strip identifies a planned outcome even when
-       // we already have the input. Only draw arrows for missing copies.
+    foreach(string id in targets){
+       // Reuse an upgrade thumbnail only if it is the actual endgame item.
        var seen=offer.Revealed==null?null:offer.Revealed.FirstOrDefault(hit=>hit.Id==id);
        if(seen!=null)show(id,seen.Box,true);
        else if(offer.Antique!=null&&offer.Antique.Id==id)show(id,offer.Antique.Box,false);
-       else if(needs.NeedsIngredient(offer.Id,id))draw.Add(id);
+       else draw.Add(id);
     }
     if(draw.Count==0)return;
     // Use the gutter left of the artwork, clear of the name, price
@@ -44,24 +39,35 @@ internal static class PlanBadges {
        link=Point.Empty;
     }
  }
- static void Inventory(Reading read,List<Mark> marks){
-    if(read.Facts.Screen!="HUD"&&read.Facts.Screen!="Shop"&&read.Facts.Screen!="Backstage")return;
+ static IEnumerable<Found> VisibleGear(Reading read){
     var hovered=read.HoverGear;
     // A verified tooltip can identify an otherwise unreadable locked slot.
-    // Use that evidence only for this frame and never mark the same slot twice.
-    var gear=read.Inventory.AsEnumerable();
-    if(hovered!=null&&hovered.Id==read.HoverItem)
-       gear=gear.Where(item=>!item.Box.IntersectsWith(hovered.Box)).Concat(new[]{hovered});
-    foreach(var item in gear){
-       if(!read.Backstage.CoreParts.Contains(item.Id)&&!read.Backstage.GoalParts.Contains(item.Id))continue;
-       var box=item.Box;
-       if(read.Popup!=null&&read.Popup.Box.IntersectsWith(box)){
-          // Keep the outline just below a tooltip clipping the slot's top edge.
-          int top=read.Popup.Box.Bottom;
-          if(top>box.Top+box.Height/3)continue;
-          box=Rectangle.FromLTRB(box.Left,top+box.Height/4,box.Right,box.Bottom);
+    // Use that evidence only for this frame and never count the slot twice.
+    if(hovered==null||hovered.Id==null||hovered.Id!=read.HoverItem)return read.Inventory;
+    return read.Inventory.Where(item=>!item.Box.IntersectsWith(hovered.Box)).Concat(new[]{hovered});
+ }
+ static void Inventory(Reading read,List<Mark> marks,Found[] gear,Requirements needs){
+    if(read.Facts.Screen!="HUD"&&read.Facts.Screen!="Shop"&&read.Facts.Screen!="Backstage")return;
+    foreach(var group in gear.GroupBy(item=>item.Id)){
+       bool done=read.Backstage.Loadout.EndgameItems.Contains(group.Key);
+       List<string> goals;
+       if(!needs.Assigned.TryGetValue(group.Key,out goals)&&!done)continue;
+       // Allocate in slot order, including any copy hidden behind a tooltip.
+       int copy=0;
+       foreach(var item in group.OrderBy(t=>t.Box.Top).ThenBy(t=>t.Box.Left).Take(done?1:goals.Count)){
+          string goal=done?null:goals[copy++];
+          var box=item.Box;
+          int w=done?Math.Max(14,box.Width*3/10):Math.Max(21,box.Width*43/100);
+          int h=done?w:w*23/31;
+          int offset=Math.Max(1,box.Width/25);
+          var corner=new Rectangle(Math.Max(0,box.Left-offset),Math.Max(0,box.Top-offset),w,h);
+          if(read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(corner,2,2))){
+             int top=read.Popup.Box.Bottom;
+             if(top>box.Top+box.Height/3)continue;
+             corner.Y=top+3;
+          }
+          marks.Add(new Mark(corner,"",gold:done){Badge=true,Gear=true,ItemId=item.Id,Upgrade=goal});
        }
-       marks.Add(new Mark(box,""){Badge=true,ItemId=item.Id});
     }
  }
  internal static List<string> Add(Reading read,List<Mark> marks){
@@ -69,11 +75,6 @@ internal static class PlanBadges {
     var panel=read.Backstage;
     var shop=read.Shop;
     var r=read.State;
-    Action<string,Rectangle> badge=(id,box)=>{
-       if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
-       if(marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(box)))return;
-       marks.Add(new Mark(box,""){Badge=true,ItemId=id});
-    };
     var coach=new Coach(r);
     Action<string,Rectangle,Vision.Shelf> relic=(id,box,offer)=>{
        if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
@@ -81,7 +82,12 @@ internal static class PlanBadges {
        marks.Add(new Mark(box,"",gold:label.Evidence.Key){Badge=true,ItemId=id,Souvenir=label});
     };
     foreach(var entry in read.RewardCards.OrderBy(x=>x.Value.Left))relic(entry.Key,entry.Value,null);
-    Inventory(read,marks);
+    // Visible gear can suppress a redundant hint before the second scan
+    // confirms it for the run. Leave the saved inventory untouched.
+    var gear=VisibleGear(read).ToArray();
+    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false,
+       visible:gear.Select(item=>item.Id));
+    Inventory(read,marks,gear,needs);
     if(shop==null&&read.SocketHover==null&&read.Popup==null)return notes;
     Action<Vision.AugmentCard,bool> gradeCard=(card,tooltip)=>{
        var grade=Vision.Grade(coach,card);
@@ -120,21 +126,18 @@ internal static class PlanBadges {
        if(h>0&&shard.Area.Contains(tag)&&(read.Popup==null||!read.Popup.Box.IntersectsWith(tag)))
           marks.Add(new Mark(tag,""){Badge=true,Grade=panel.ShardGrade,ItemId=shard.Id});
     }
-    // Visible gear can suppress a redundant hint before the second scan
-    // confirms it for the run. Leave the saved inventory untouched.
-    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false,
-       visible:read.Inventory.Select(item=>item.Id));
     var all=shop.Recipes.Where(s=>!s.Conflict).SelectMany(s=>new[]{s}.Concat(s.Parts))
-       .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly).Where(s=>!s.Conflict);
+       .Concat(shop.Singles).Concat(shop.Specials).Concat(shop.InspectOnly)
+       .Where(s=>!s.Conflict&&!s.Owned&&!s.Disabled&&!s.Relic&&!s.Icon.IsEmpty&&
+          (read.Popup==null||!read.Popup.Box.IntersectsWith(s.Icon))&&
+          !marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(s.Icon)));
     foreach(var group in all.GroupBy(s=>s.Id)){
-       var next=RecipePaths.Parents(group.Key,panel.Hero).Where(needs.Missing.ContainsKey)
-          .OrderByDescending(panel.CoreParts.Contains).ToArray();
-       if(next.Length>0)foreach(var offer in group)AddUpgrades(read,marks,offer,next,needs);
        List<string> goals;
        if(!needs.Missing.TryGetValue(group.Key,out goals))continue;
-       foreach(var offer in group.Where(t=>!t.Owned).OrderBy(t=>t.Disabled).ThenBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count)){
-          badge(offer.Id,offer.Icon);
-       }
+       // Repeated ingredients need multiple offers but only one icon per destination.
+       var targets=panel.Loadout.EndgameItems.Where(goals.Contains).ToArray();
+       foreach(var offer in group.OrderBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count))
+          AddUpgrades(read,marks,offer,targets);
     }
     foreach(var offer in shop.Specials.Where(t=>t.Relic&&!t.Conflict&&!t.Disabled&&!t.Owned))
        relic(offer.Id,offer.Icon,offer);

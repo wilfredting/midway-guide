@@ -53,15 +53,19 @@ public static partial class Ink {
       }
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
+         if(m.Gear&&m.Gold){
+            float d=badge.Width;
+            Box(g,badge.X,badge.Y,d,d,Bg,d/2,Gold,s);
+            Text(g,"★",badge.X-d*.1f,badge.Y-d*.15f,d*1.2f,d*1.2f,d*.82f,Gold,true,1,"Segoe UI Symbol");
+            continue;
+         }
          if(m.Upgrade!=null){
-            var edge=C("68B7FF");
             Box(g,badge.X-s,badge.Y-s,badge.Width+2*s,badge.Height+2*s,
-               m.NativeUpgrade?Color.Transparent:Bg,2*s,edge,1.3f*s);
+               m.NativeUpgrade?Color.Transparent:Bg,2*s,Dim,s);
             if(!m.NativeUpgrade)RecipeIcon(g,m.Upgrade,0,badge.X,badge.Y,badge.Width,badge.Height/23f);
-            if(m.Quiet)Box(g,badge.X-s,badge.Y-s,badge.Width+2*s,badge.Height+2*s,Color.FromArgb(110,Bg),2*s);
             if(!m.UpgradeLink.IsEmpty){
                float x=badge.Right+3*s,y=m.UpgradeLink.Y+dy,end=m.UpgradeLink.X+dx-2*s;
-               using(var shadow=new Pen(Bg,4*s))using(var pen=new Pen(m.Quiet?Faint:Paper,1.4f*s)){
+               using(var shadow=new Pen(Bg,4*s))using(var pen=new Pen(Paper,1.4f*s)){
                   foreach(var stroke in new[]{shadow,pen}){
                      g.DrawLine(stroke,x,y,end,y);
                      g.DrawLines(stroke,new[]{new PointF(x+3*s,y-3*s),new PointF(x,y),new PointF(x+3*s,y+3*s)});
@@ -89,7 +93,7 @@ public static partial class Ink {
          if(m.Gold){
             Box(g,badge.Left-10*s,badge.Top-10*s,23*s,23*s,Bg,10*s,Gold,s);
             Text(g,"★",badge.Left-11*s,badge.Top-11*s,25*s,24*s,17*s,Gold,true,1,"Segoe UI Symbol");
-         }else using(var pen=new Pen(C("68B7FF"),2*s))g.DrawRectangle(pen,badge);
+         }
          continue;
       }
       if(m.Board!=null){DrawUpgradePlan(g,m.Board,view,dx,dy);continue;}
