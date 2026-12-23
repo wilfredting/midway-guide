@@ -144,7 +144,7 @@ internal sealed class Requirements {
  }
  internal Requirements(EndgamePlan plan,Run run,Vision.ShopScan scan=null,bool includeAlternates=true){
     this.plan=plan;shop=scan;owner=run.Hero;bag=Inventory(run,scan);
-    priority=plan.CoreItems.OrderByDescending(k=>k==FinalBoss.Wind).ToList();
+    priority=plan.CoreItems.OrderByDescending(FinalBoss.IsEscape).ToList();
     var goals=priority.Concat(plan.ShoppingItems.Except(plan.CoreItems));
     var original=includeAlternates?bag.ToArray():null;
     foreach(string goal in goals)Visit(goal,goal,new HashSet<string>());
@@ -184,6 +184,7 @@ internal sealed class Requirements {
     return Missing.TryGetValue(id,out goals)?goals.FirstOrDefault(plan.EndgameItems.Contains):null;
  }
  internal bool OnPlan(string id,int stage){
+    if(id==FinalBoss.Wind&&plan.Pins.Escape!=id)return false;
     return !plan.OtherBoots(id)&&!FinalBoss.Deferred(id,stage)&&(ActiveGoal(id)!=null||FinalBoss.IsEscape(id)||
        HeroStrategy.For(owner).Timing(id,stage)!=null);
  }
@@ -217,20 +218,20 @@ internal sealed class Requirements {
        // A caster may need Phase Boots for Sabatons. Keep the chosen
        // boots path eligible without promoting loose attack components.
        bool plannedBoots=goal==plan.Boots&&EndgamePlan.IsFootwear(id);
-       if(build.Excludes(id)&&!plannedBoots)continue;
-       if(r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage))continue;
+       bool pinned=plan.Pins.Contains(goal);
+       if(!pinned&&(build.Excludes(id)&&!plannedBoots||r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage)))continue;
        bool core=plan.CoreItems.Contains(goal);
        bool alternative=plan.Alternates.Contains(goal);
        Pick p;
        if(!stock.TryGetValue(id,out p))stock[id]=p=new Pick(id,.12,"Build option");
-       if(plan.Change!=null&&core&&goal!=FinalBoss.Wind){
-          p.Score+=.09;p.Goal=goal;p.Why="★ "+DB.Name(goal)+" · "+plan.Reason;
+       if(plan.Change!=null&&core&&!FinalBoss.IsEscape(goal)){
+          p.Score+=.09;p.Goal=goal;p.Why=DB.Name(goal)+" · "+plan.Reason;
        }
        if(FinalBoss.IsEscape(id)&&r.Stage>=FinalBoss.StartStage||p.Goal==id&&p.Score>=.42)continue;
        if(id==goal&&p.Source!=null)continue;
        double floor=alternative?.19:core?.37:.27;
        if(id==goal&&r.Stage>4)floor+=.10;
-       if(p.Score<floor||p.Goal==null&&(core&&goal!=FinalBoss.Wind||goal==plan.Boots)){
+       if(pinned||p.Score<floor||p.Goal==null&&(core&&!FinalBoss.IsEscape(goal)||goal==plan.Boots)){
           p.Score=Math.Max(p.Score,floor);
           var held=RecipePaths.Best(id,r.Owned,r.Hero,shop).FirstOrDefault(r.Owned.Contains);
           p.Why=id!=goal?"Builds toward "+DB.Name(goal):held!=null?"Builds on "+DB.Name(held):build.Direction+" · endgame";

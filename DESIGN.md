@@ -82,7 +82,7 @@ Version 4.0 uses [one build plan](docs/adr/0002-share-a-build-plan-across-decisi
 
 ### Planning example — Gyrocopter with Napalm Array
 
-At 4,900 gold, spending 4,800 on Octarine Core leaves 100. If Daedalus at 5,200 is the stronger target and it is safe to wait, the player can save toward it. A normal Daedalus can earn a star and still leave the slot open for a fresh offer. Being 300 gold short alone never earns a pin.
+At 4,900 gold, spending 4,800 on Octarine Core leaves 100. If Daedalus at 5,200 is the stronger target and it is safe to wait, the player can save toward it. A normal Daedalus can fit the plan and still leave the slot open for a fresh offer. Being 300 gold short alone never earns a pin.
 
 If this particular Daedalus also carries an exceptional Item Base Stats roll, preserving it until the next shop may justify giving up a fresh offer. Explain the modifier when recommending **Pin Daedalus**. Once the pin is confirmed, show **Save 300 more gold**. If the player buys Octarine Core instead, revise the plan from the confirmed purchase and wallet. The final shop has no later purchase opportunity.
 
@@ -139,7 +139,7 @@ These targets apply to the planned version. Live performance remains unverified.
 
 ### Final boss equipment
 
-44. Every hero reserves an endgame slot for Wind Waker. Start pursuing Eul’s Scepter of Divinity and Wind Waker at Stage 3-1. Prefer Wind Waker if affordable. A Wind Waker covers both goals. An ally’s item does not cover the player's goal. Retain the last-life priority and require a verified shop price before recommending a purchase.
+44. Every hero reserves slot 6 for Wind Waker by default. Choosing Eul’s ends the escape plan at that milestone. Start pursuing Eul’s Scepter of Divinity and Wind Waker at Stage 3-1. Prefer Wind Waker if affordable. A Wind Waker covers both goals. An ally’s item does not cover the player's goal. Retain the last-life priority and require a verified shop price before recommending a purchase.
 
 ## In-game build planning after 4.0
 
@@ -148,8 +148,8 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 | Decision | Agreed behavior |
 | --- | --- |
 | 45. Final build | Plan six equipped items and up to two alternatives across all heroes. Only items with no further upgrade available to this hero qualify. Carry a video target’s priority to its sole eligible final upgrade once. Reserve one slot for a boots upgrade the hero can craft and keep any existing boots investment. Apply these rules to optional model reviews. Count Wind Waker and its Eul’s milestone as one slot. Keep decision 44 in force. |
-| 46. Shop markings | Limit item highlights and upgrade arrows to the current six and their components. Give core items a gold star. Outline other active items and their components in blue. Recalculate highlights when the build changes. Reserve shop prompts for zero spare lives. Show the life offer or the shortfall even with the panel hidden. |
-| 47. Components | Mark useful parts all the way down each planned recipe, including parts offered under a different shop heading. Carry the core star down through every required intermediate item to its first ingredients. Stop marking a part once the player has enough copies. |
+| 46. Shop markings | Limit item highlights and upgrade arrows to the current six and their components. Outline all active items and their components in blue. Recalculate highlights when the build changes. Reserve shop prompts for zero spare lives. Show the life offer or the shortfall even with the panel hidden. |
+| 47. Components | Mark useful parts all the way down each planned recipe, including parts offered under a different shop heading. Carry the blue outline down through every required intermediate item to its first ingredients. Stop marking a part once the player has enough copies. |
 | 48. Shared parts | Count each copy once. If Eul’s and Spell Prism each need a Void Stone, allocate the first stone to the higher priority goal and keep the other need visible. A completed intermediate item covers its own ingredients. |
 | 49. Replanning | After each confirmed new souvenir, reconsider direction, item goals, components, skill order, augment targets, reserves and next action together. Account for switching costs and retain useful investments. A shop offer alone cannot change which souvenirs the hero owns. |
 | 50. Augments | Aim for six to eight specific modifiers that advance the build. Grade each readable augment in the shop, on socket cards and in item tooltips from S to D, using ? for uncertain reads. Keep equipped augments separate from shop offers. Check build fit before rewarding rarity. Include modifier premiums in both component and whole-recipe decisions. Reserve Crystalys and Daedalus sockets for Item Base Stats. |
@@ -168,12 +168,12 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 | Decision | Agreed behavior |
 | --- | --- |
 | 60. Replay analysis | Calculate Tier 4+ souvenir combination results offline from historical replays and distribute the summaries with the guide. Include wins, losses and sample sizes. Account for the extra chances to collect souvenirs in longer runs. Label final combinations separately from choices made at a particular stage. |
-| 61. Core items | Star three core items and their ingredients. Add the Eul’s to Wind Waker path from Stage 3-1 onward. Leave room for flexible choices. A star describes the build goal. A pin preserves one particular offer. |
+| 61. Core items | Reserve components internally for three priority items. Add the chosen escape path from Stage 3-1 onward. Show the same blue outline for all six goals. |
 | 62. Recipe routes | Highlight the preferred route based on owned parts, costs and availability. Show other valid routes on inspection. Mark the required copies along the preferred route as described in decisions 47 and 48. |
 | 63. Build fit | Recommend physical damage equipment on a spellcasting plan only for a verified interaction or a meaningful defensive benefit. Explain the benefit. If no useful purchase exists, consider saving or a budgeted reroll. Apply this to video priorities and components too. |
 | 64. Standalone augments | Prioritize equipment progress over buying ordinary standalone augments. Allow exceptional synergy, a meaningful ability breakpoint or surplus endgame gold. Rarity alone is insufficient. For Amplifier purchases, verify both a positive augment and room on the same item. Check adjacency for Adjacent Amplifier. |
-| 65. Inspection | Place upgrades above Dota’s tooltip when space allows. Skip automatic charts for items with no further upgrades in the hero’s Midway crafting pool. Keep stars on visible core ingredients after the pointer moves away. A limited sale can supply a finished item without unlocking its recipe. Inspecting an item cannot change the plan, pin or recommended action. |
-| 66. Pinning | Leave the slot open by default. Require an exceptional, build-relevant offer unless the late escape exception in decision 71 applies. In both cases the player must lack the gold to buy now, have a realistic chance to afford it soon and be able to wait safely. Require a pinnable slot and another shop. Explain why the offer is worth giving up a fresh option. A core star, small shortfall, discount or rarity label alone never qualifies. |
+| 65. Inspection | Place upgrades above Dota’s tooltip when space allows. Skip automatic charts for items with no further upgrades in the hero’s Midway crafting pool. Keep outlines on visible planned ingredients after the pointer moves away. A limited sale can supply a finished item without unlocking its recipe. Inspecting an item cannot change the plan, pin or recommended action. |
+| 66. Pinning | Leave the slot open by default. Require an exceptional, build-relevant offer unless the late escape exception in decision 71 applies. In both cases the player must lack the gold to buy now, have a realistic chance to afford it soon and be able to wait safely. Require a pinnable slot and another shop. Explain why the offer is worth giving up a fresh option. A blue outline, small shortfall, discount or rarity label alone never qualifies. |
 | 67. Keeping a pin | Maintain an existing commitment while it remains worthwhile. Recommend switching only after a material improvement or a confirmed change to the plan that invalidates the old choice. Explain what changed. A small score fluctuation, hover or uncertain reading cannot justify a switch. |
 | 68. Reserved components | Warn before a purchase would consume a copy needed for another core goal. Identify the component and the affected goal. For example, advise preserving Boots of Speed for Force Boots if buying Phase Boots would use the only reserved pair. |
 | 69. Optional model review | Allow the model to propose a revised six-item plan and alternatives using structured game facts and verified mechanics. The local planner validates proposals against the current run and continues guiding the player independently under decision 52. |
@@ -183,19 +183,42 @@ Decisions 45–74 define the 4.1 guide. The preceding sections describe earlier 
 | Decision | Agreed behavior |
 | --- | --- |
 | 70. Pin limit | Usually keep zero or one pin across the shop. Consider a second only in extraordinary circumstances when both offers justify the lost shop space and the player has a realistic way to pay for both. Count existing pins. Keep one immediate action on screen. |
-| 71. Late escape exception | Approaching the Grand Finale, an ordinary Eul’s or Wind Waker may earn a pin if the player owns neither, can reasonably afford it at the next shop and can safely wait. Prioritize the last life. Earlier stages use the strict rule. Owning Eul’s removes this exception for Wind Waker. Never pin in the final shop. |
+| 71. Late escape exception | Approaching the Grand Finale, an ordinary Eul’s or a planned Wind Waker may earn a pin if the player owns neither, can reasonably afford it at the next shop and can safely wait. Prioritize the last life. Earlier stages use the strict rule. Owning Eul’s removes this exception for Wind Waker. Never pin in the final shop. |
 | 72. Paid souvenir offers | Show the overall Tier 4+ difference from the hero baseline alongside synergy. On hover show the purchase sample’s difference separately. Keep both distinct from purchase frequency and results for combinations. |
 | 73. Private strategic reviews | When the player enables [optional AI review](docs/adr/0004-keep-live-decisions-local.md), share only structured gameplay facts needed for planning. Exclude player identities, screenshots and recordings. Request a review for a confirmed new souvenir, a completed major item or a new stage. An ordinary shop refresh, hover or repeated frame does not trigger a review. |
 | 74. Plan changes | Discard stale replies. Validate proposed changes against the latest confirmed build, verified mechanics and local constraints. When a review changes the plan, briefly explain the change, its reason and which goals lost priority in Backstage. Continue local guidance while waiting or if a review fails. |
+
+### Choosing endgame items in Backstage
+
+Keep boots in slot 1 and the personal escape in slot 6. Wind Waker is the default escape. Slots 2–5 hold the other four items. The six items and their shop highlights use no priority stars or gold borders. Use the same blue outline for every needed shop item and component. Key souvenirs retain their wishlist stars.
+
+Show each souvenir’s icon beside its name in **Wishlist**. In **Augment targets**, show the icon of the affected ability or souvenir beside each target. General augments use their own icons. Both lists mark key entries with a gold star on the right. The guide treats the three highest-priority augment targets in the current plan as key.
+
+Click one of the six final items to see its crafting steps and a closed **Replace with** field below them. Clicking another item switches recipes with the list closed. Clicking the same item again closes the recipe. Open the list by clicking the field or arrow, or by typing in the field. Only choosing a replacement changes the plan.
+
+Show the icon and name on the left and a letter grade on the right. Order replacements from **S** (highest) through **A**, **B**, **C** and **D**, starting with the guide’s picks and then using the hero’s run data. When there are up to five replacements, assign S through D in order. For longer lists, assign S to the first, A to positions 2–3, B to 4–8, C to 9–16 and D to the rest. Typing filters the list without changing grades or slot restrictions. Hide conflicts with a costly component reserved for another goal.
+
+Below the ranked choices, show items already in the six as **IN PLAN** and finished items unavailable to this hero as **UNAVAILABLE**. These labels replace the grade and apply equally to regular items, boots and Antiques. Both groups are searchable. Clicking a labelled row does nothing, and keyboard selection skips it.
+
+| Selected item | Eligible replacements |
+| --- | --- |
+| Boots | Every other finished pair the hero can craft. If there is no other pair, explain why the list is empty. |
+| Wind Waker | Eul’s Scepter of Divinity. Stop the escape plan at Eul’s and drop the remaining Wind Waker upgrade from shopping advice. |
+| Eul’s Scepter of Divinity | Wind Waker |
+| Other endgame item | All eligible finished items for that hero outside the boots and personal escape slots |
+
+Choosing a replacement creates a **[pinned endgame item](GLOSSARY.md)**. Keep it in that position for the current hero and run through souvenir changes and automatic reviews. Update shop highlights immediately, including the parts still needed. A pin changes neither owned gear nor shop offers.
+
+**Reset** beside a pinned item returns that slot to the current guide plan. **Reset all** releases every item pin. Both use the latest souvenirs. A new hero or run starts without item pins.
 
 ### Pin decisions in the shop
 
 | Situation | In-game guidance |
 | --- | --- |
-| A needed Ring of Health appears under another recipe | Show its gold star and the path through Perseverance and Quickening Charm to Spell Prism. The star alone gives no reason to pin. |
+| A needed Ring of Health appears under another recipe | Show its blue outline and the path through Perseverance and Quickening Charm to Spell Prism. The outline alone gives no reason to pin. |
 | A player pins Dragon Lance and Sange moves slightly ahead on the next scan | Keep the existing pin. Explain a switch only when the new advantage is substantial or the old plan has become invalid. |
 | A late shop offers ordinary Eul’s, another shop remains and the player lacks a personal escape | If buying now is safe and affordable, prefer buying. Otherwise consider a pin only when the next shop is realistically within reach and the player can wait. |
-| The player owns Eul’s and sees ordinary Wind Waker | Keep Wind Waker as the preferred upgrade. Apply the standard pin rule because the minimum escape goal is met. |
+| The player owns Eul’s and sees ordinary Wind Waker | Prefer Wind Waker unless the player pinned Eul’s. Apply the standard pin rule because the minimum escape goal is met. |
 | The Grand Finale is next | Spend from the verified balance or recommend a useful action for this fight. Never reserve a shop slot for a future visit. |
 
 ### Worked example — Snapfire with Dragon Shells
@@ -289,7 +312,7 @@ The [creator’s explanation](https://www.reddit.com/r/DotA2/comments/1yfhtzc/th
 - **The player ignores the square.** The player buys a different item. Use the actual purchase and remaining gold for the next decision.
 - **Nothing is worth buying.** Show a short saving recommendation without outlining an item.
 - **The shop changes.** A reroll puts a different item in the same position. Remove the old square before recommending the next action.
-- **A core offer is ordinary.** Show the star for a needed item. Keep the slot open even if the player is just short of the price. With an exceptional modifier on the same offer, check affordability, safety and remaining shops before recommending a pin.
+- **A core offer is ordinary.** Outline the needed item. Keep the slot open even if the player is just short of the price. With an exceptional modifier on the same offer, check affordability, safety and remaining shops before recommending a pin.
 - **The player hovers over Aether Lens.** Inspect the recipe. If the tooltip hides another column, preserve the plan and withdraw any obscured target as necessary. The tooltip alone cannot cause a switch to Mithril Hammer or a pin change.
 - **A recipe would spend reserved boots.** With one pair allocated to Force Boots, flag the conflict on Phase Boots. A spare, unallocated copy removes the conflict.
 - **Two pins compete for the same gold.** Each offer looks affordable next shop on its own. Together they would exhaust the life reserve. Keep a single viable commitment and leave room for a fresh roll.

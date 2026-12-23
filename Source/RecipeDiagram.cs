@@ -48,8 +48,7 @@ internal sealed class RecipeDiagram {
     var ordered=Paths.OrderBy(steps=>steps.Min(t=>Priority(t.Output))).ToList();
     Paths.Clear();Paths.AddRange(ordered);
  }
- // A shared part can carry both a blue route outline and a core star.
- internal bool Blue(string id){return GoalParts.Contains(id)&&!Core.Contains(id);}
+ internal bool Blue(string id){return GoalParts.Contains(id)||CoreParts.Contains(id);}
  int Priority(string id){
     return Core.Contains(id)?0:CoreParts.Contains(id)?1:Goals.Contains(id)?2:GoalParts.Contains(id)?3:4;
  }

@@ -13,7 +13,7 @@ internal static class PlanBadges {
     var link=Point.Empty;
     Action<string,Rectangle,bool> show=(id,box,native)=>{
        if(box.Left<0||read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(box,2,2)))return;
-       marks.Add(new Mark(box,"",gold:read.Backstage.CoreParts.Contains(id),quiet:offer.Owned){
+       marks.Add(new Mark(box,"",quiet:offer.Owned){
           Badge=true,ItemId=offer.Id,Upgrade=id,NativeUpgrade=native,UpgradeLink=link});
     };
     var draw=new List<string>();
@@ -24,7 +24,7 @@ internal static class PlanBadges {
        else draw.Add(id);
     }
     if(draw.Count==0)return;
-    // Use the gutter left of the artwork, clear of the star, name, price
+    // Use the gutter left of the artwork, clear of the name, price
     // and any augment below it. Keep the whole group within one row.
     int cols=draw.Count>3?2:1,rows=(draw.Count+cols-1)/cols;
     float gap=5*s,height=Math.Min((cols==1?22:10)*s,(54*s-(rows-1)*gap)/rows);
@@ -48,16 +48,15 @@ internal static class PlanBadges {
     if(hovered!=null&&hovered.Id==read.HoverItem)
        gear=gear.Where(item=>!item.Box.IntersectsWith(hovered.Box)).Concat(new[]{hovered});
     foreach(var item in gear){
-       bool star=read.Backstage.CoreParts.Contains(item.Id);
-       if(!star&&(item!=hovered||!read.Backstage.GoalParts.Contains(item.Id)))continue;
+       if(!read.Backstage.CoreParts.Contains(item.Id)&&!read.Backstage.GoalParts.Contains(item.Id))continue;
        var box=item.Box;
        if(read.Popup!=null&&read.Popup.Box.IntersectsWith(box)){
-          // Keep the star just below a tooltip clipping the slot's top edge.
+          // Keep the outline just below a tooltip clipping the slot's top edge.
           int top=read.Popup.Box.Bottom;
-          if(!star||top>box.Top+box.Height/3)continue;
+          if(top>box.Top+box.Height/3)continue;
           box=Rectangle.FromLTRB(box.Left,top+box.Height/4,box.Right,box.Bottom);
        }
-       marks.Add(new Mark(box,"",gold:star){Badge=true,ItemId=item.Id});
+       marks.Add(new Mark(box,""){Badge=true,ItemId=item.Id});
     }
  }
  internal static List<string> Add(Reading read,List<Mark> marks){
@@ -65,10 +64,10 @@ internal static class PlanBadges {
     var panel=read.Backstage;
     var shop=read.Shop;
     var r=read.State;
-    Action<string,Rectangle,bool> badge=(id,box,star)=>{
+    Action<string,Rectangle> badge=(id,box)=>{
        if(box.IsEmpty||read.Popup!=null&&read.Popup.Box.IntersectsWith(box))return;
-       if(!star&&marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(box)))return;
-       marks.Add(new Mark(box,"",gold:star){Badge=true,ItemId=id});
+       if(marks.Any(m=>!m.Badge&&m.Box.IntersectsWith(box)))return;
+       marks.Add(new Mark(box,""){Badge=true,ItemId=id});
     };
     var coach=new Coach(r);
     Action<string,Rectangle,Vision.Shelf> relic=(id,box,offer)=>{
@@ -127,9 +126,8 @@ internal static class PlanBadges {
        if(next.Length>0)foreach(var offer in group)AddUpgrades(read,marks,offer,next);
        List<string> goals;
        if(!needs.Missing.TryGetValue(group.Key,out goals))continue;
-       int n=0;
        foreach(var offer in group.Where(t=>!t.Owned).OrderBy(t=>t.Disabled).ThenBy(t=>t.Price>0?t.Price:int.MaxValue).Take(goals.Count)){
-          badge(offer.Id,offer.Icon,panel.Loadout.CoreItems.Contains(goals[n++]));
+          badge(offer.Id,offer.Icon);
        }
     }
     foreach(var offer in shop.Specials.Where(t=>t.Relic&&!t.Conflict&&!t.Disabled&&!t.Owned))

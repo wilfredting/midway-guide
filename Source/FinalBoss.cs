@@ -11,26 +11,32 @@ internal sealed class FinalBoss {
  internal static bool IsEscape(string id){return id==Euls||id==Wind;}
  internal static bool Deferred(string id,int stage){return stage<StartStage&&IsEscape(id);}
  internal readonly bool HasEuls,Done,Active;
+ readonly bool stopAtEuls,hasWind;
+ internal bool Skipped(string id){return stopAtEuls&&id==Wind;}
  internal readonly string Target;
  internal readonly int Estimate;
  internal FinalBoss(Run r){
-    Done=r.Owned.Contains(Wind);
-    HasEuls=Done||r.Owned.Contains(Euls);
+    stopAtEuls=r.Pins.Escape==Euls;
+    hasWind=r.Owned.Contains(Wind);
+    HasEuls=hasWind||r.Owned.Contains(Euls);
+    Done=hasWind||stopAtEuls&&HasEuls;
     Active=!Done&&r.Stage>=StartStage;
     Target=Done?null:HasEuls?Wind:Euls;
     if(!Done)Estimate=Math.Max(0,DB.Cost(Target)-DB.Parts[Target].Where(r.Owned.Contains).Sum(k=>Math.Max(0,DB.Cost(k))));
  }
  internal string Summary {get{
-    if(Done)return "Final boss · Wind Waker owned";
+    if(hasWind)return "Final boss · Wind Waker owned";
+    if(stopAtEuls)return Done?"Final boss · Eul's owned":Active?"Final boss · secure Eul's":"Stage 3 · Eul's";
     if(!Active)return HasEuls?"Stage 3 · upgrade Eul's to Wind Waker":"Stage 3 · Eul's → Wind Waker";
     if(HasEuls)return "Final boss · Eul's owned → Wind Waker";
     return "Final boss · Eul's first → Wind Waker";
  }}
  internal void Prioritize(Dictionary<string,Pick> map){
     if(HasEuls)map.Remove(Euls);
-    if(Done)map.Remove(Wind);
+    if(Done||stopAtEuls)map.Remove(Wind);
     if(!Active)return;
     if(!HasEuls)map[Euls]=new Pick(Euls,1.46,"Final boss · secure Eul's"){Goal=Euls};
+    if(stopAtEuls)return;
     Pick prior;
     string source=map.TryGetValue(Wind,out prior)?prior.Source:null;
     var why=HasEuls?"Final boss · upgrade Eul's":"Final boss · includes Eul's";

@@ -93,13 +93,13 @@ public static partial class Program {
        read(null,Point.Empty);
        foreach(var marks in new[]{read("item_force_staff",new Point(1516,1285)),
              read("item_robe",new Point(1516,1350)),read(null,Point.Empty)}){
-          Check(marks.Count(m=>m.Badge&&m.Gold&&m.ItemId=="item_force_staff"&&m.Box.Contains(1516,1285))==1,
-             "Keep one star on Force Staff across item hovers and mouse-out");
+          Check(marks.Count(m=>m.Badge&&!m.Gold&&m.ItemId=="item_force_staff"&&m.Box.Contains(1516,1285))==1,
+             "Keep one outline on Force Staff across item hovers and mouse-out");
        }
        read("item_dc_quickening_charm",new Point(1516,1350));
        Check(!read("item_ultimate_scepter",new Point(1536,1285)).Any(m=>m.Badge&&m.ItemId=="item_force_staff"),
-          "A replaced inventory item loses its star immediately");
-       log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent star and mouse-out");
+          "A replaced inventory item loses its outline immediately");
+       log("Inventory tooltips · Force Staff, locked Robe of the Magi, persistent outline and mouse-out");
     }
  }
  static void CheckTallAugments(Action<string> log){
@@ -268,7 +268,7 @@ public static partial class Program {
           "Scepter is the last step on that Midway route");
        var aghs=panel.Diagram.Rows.First(step=>step.Output=="item_ultimate_scepter");
        Check(!panel.Diagram.Blue(aghs.Output)&&aghs.Inputs.Where(panel.Diagram.Blue).OrderBy(k=>k)
-             .SequenceEqual(new[]{"item_ogre_axe","item_staff_of_wizardry"})&&
+             .SequenceEqual(new[]{"item_ogre_axe","item_point_booster","item_staff_of_wizardry"})&&
           aghs.Inputs.Where(panel.Diagram.CoreParts.Contains).OrderBy(k=>k)
              .SequenceEqual(new[]{"item_point_booster","item_staff_of_wizardry"}),
           "Highlight only shared Scepter parts needed for the current six");
@@ -277,7 +277,7 @@ public static partial class Program {
           "The full chart only highlights active goals");
        var ring=new RecipeDiagram("item_ring_of_health",panel.Panel,popup.Shop.Popup.Box);
        Check(ring.CoreParts.Contains("item_ring_of_health")&&ring.Rows.Any(row=>row.Output=="item_dc_spell_prism"),
-          "Trace stars through multiple intermediate upgrades");
+          "Trace priorities through multiple intermediate upgrades");
        var clay=new RecipeDiagram("item_claymore",panel.Panel,popup.Shop.Popup.Box);
        Check(!clay.Rows.Any(row=>row.Output=="item_dc_imp_claw"||row.Output=="item_dc_khanda")&&
           RecipePaths.Parents("item_lesser_crit","npc_dota_hero_hoodwink").Contains("item_dc_khanda")&&

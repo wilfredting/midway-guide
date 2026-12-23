@@ -10,7 +10,7 @@ internal sealed class PlanNote {
  internal readonly int Price;
  internal readonly bool Estimate;
  internal static string Context(Run r){
-    return string.Join("|",r.Hero,r.Stage,r.Gold,r.Lives,r.TeamLives,r.Spent,string.Join(",",r.Ranks),
+    return string.Join("|",r.Hero,r.Pins.Stamp,r.Stage,r.Gold,r.Lives,r.TeamLives,r.Spent,string.Join(",",r.Ranks),
        string.Join(",",r.Sockets.Select(s=>s.Signature)),string.Join(",",r.Team),string.Join(",",r.Owned),string.Join(",",r.Relics),
        string.Join(",",r.AllyAuras),string.Join(",",r.AddedAuras),string.Join(",",r.IgnoredAuras));
  }
@@ -38,6 +38,12 @@ public sealed class RunPlan {
  internal readonly string[] AugmentTargets,Wishlist;
  internal readonly string ShardGrade;
  internal readonly HashSet<string> KeySouvenirs;
+ internal readonly HashSet<string> KeyAugments;
+ readonly string[] relicsHeld;
+ internal string AugmentIcon(string id){
+    var relic=relicsHeld.FirstOrDefault(k=>id.StartsWith("relic_"+k+"_",StringComparison.Ordinal));
+    return relic!=null?Vision.RelicPrefix+relic:Coach.AugmentSkill(id,Hero)??"item_dark_carnival_affix_"+id;
+ }
  internal readonly string Hero;
  internal readonly string[] Owned;
  public readonly string Direction,Reason,Action,Detail,Goals,Budget,Boss,FinalBuild,Team,NextSkill,Escape,Rolls,Focus;
@@ -58,13 +64,15 @@ public sealed class RunPlan {
        if(evidence.Key)KeySouvenirs.Add(pick.Id);
     }
     AugmentTargets=c.AugmentTargets(plan);
+    KeyAugments=new HashSet<string>(AugmentTargets.Take(3));
+    relicsHeld=r.Relics.ToArray();
     Direction=plan.Direction;Reason=plan.Reason;Boss=plan.NextBoss;Escape=escape.Summary;
     NextSkill=DB.Name(c.NextSkill());
     var goals=items.Where(p=>p.Score>=.23&&p.Id==p.Goal&&!FinalBoss.IsEscape(p.Id)&&!r.AvoidDuplicate(p.Id)).ToList();
     BuildGoals=new[]{note==null?null:note.BuildId,escape.Active?escape.Target:null}
        .Concat(goals.Select(p=>p.Id)).Concat(Loadout.ShoppingItems)
        .Where(id=>CoreParts.Contains(id)||GoalParts.Contains(id))
-       .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&!plan.Excludes(id))
+       .Where(id=>RecipePaths.Craftable(id,r.Hero)&&!r.Owned.Contains(id)&&(!plan.Excludes(id)||r.Pins.Contains(id)))
        .Distinct().ToArray();
     var next=new List<string>();
     if(note!=null&&note.Target!=null)next.Add(note.Target);

@@ -35,39 +35,6 @@ internal sealed class PanelRecipe {
  }
 }
 
-// The final six stay clickable even after purchase. The recipe hotkey
-// cycles through unfinished goals separately.
-internal sealed class PanelItems {
- internal readonly string Hero;
- internal readonly string[] Ids;
- internal readonly Rectangle[] Tiles;
- readonly List<string> inventory;
- readonly Vision.ShopScan shop;
- internal PanelRecipe Recipe;
- internal string Selected{get{return Recipe==null?null:Recipe.Id;}}
- internal static PanelItems Visible(IEnumerable<Mark> marks){
-    return marks.Where(m=>!m.HideSide&&m.Panel!=null).Select(m=>m.Items).FirstOrDefault();
- }
- internal PanelItems(Reading read){
-    Hero=read.Backstage.Hero;
-    Ids=read.Backstage.Loadout.EndgameItems;
-    Tiles=new Rectangle[Ids.Length];
-    shop=read.OriginalShop??read.Shop;
-    inventory=Requirements.Inventory(read.State,shop);
- }
- void Select(string id){
-    Recipe=id!=null&&Ids.Contains(id)?new PanelRecipe(id,inventory,Hero,shop):null;
- }
- internal void Restore(PanelItems previous){
-    if(previous!=null&&previous.Hero==Hero)Select(previous.Selected);
- }
- internal bool Click(Point point){
-    int index=Array.FindIndex(Tiles,box=>box.Contains(point));
-    if(index<0)return false;
-    Select(Ids[index]==Selected?null:Ids[index]);
-    return true;
- }
-}
 
 // Ephemeral presentation data. Inspecting gear never changes a purchase,
 // saved plan, wallet, or the evidence used by the following scan.
@@ -143,9 +110,9 @@ public static partial class Ink {
  }
  static void DrawPanelRecipe(Graphics g,PanelRecipe recipe,float left,float top,float width,float height,float s){
     Box(g,left,top,width,height-6*s,Layer,4*s);
-    Text(g,RecipePaths.Label(recipe.Id),left+5*s,top+1*s,width-10*s,17*s,11*s,Paper,true,1);
+
     if(recipe.Steps.Count==0){
-       Text(g,"No crafting recipe",left+5*s,top+20*s,width-10*s,24*s,11*s,Dim);
+       Text(g,"No crafting recipe",left+5*s,top+4*s,width-10*s,24*s,11*s,Dim);
        return;
     }
     // Align each result in the same column, including both branches of
@@ -154,7 +121,7 @@ public static partial class Ink {
     float gap=Math.Min(Gap*s,width/(widest*4)),arrow=Arrow*s;
     float tile=Math.Min(34*s,(width-10*s-(widest-1)*gap-arrow)/(widest+1));
     float result=left+(width+(widest-1)*(tile+gap)+arrow)/2;
-    float y=top+21*s;
+    float y=top+4*s;
     foreach(var row in recipe.Steps){
        var step=row.Step;
        int count=step.Inputs.Length+(step.Fee>0?1:0);
@@ -197,32 +164,28 @@ public static partial class Ink {
     }
     if(mark.Notes!=null)foreach(string note in mark.Notes)
        line(note,note.StartsWith("★")?Gold:Paper,note.StartsWith("★"));
-    if(p.Wishlist.Length>0){
-       section("WISHLIST");
-       foreach(string id in p.Wishlist){
-          bool key=p.KeySouvenirs.Contains(id);
-          line((key?"★ ":"")+DB.Name(id),key?Gold:Paper,false);
-       }
-    }
-    section("AUGMENT TARGETS");
-    foreach(string id in p.AugmentTargets)line(Coach.AugName(id,p.Hero),Dim,false);
     var items=mark.Items;
-    // Keep the hit targets anchored. Long recipes use some of the spacing
-    // between the notes below them, leaving the minimap clear.
     var build=items==null?null:items.Recipe;
-    var gear=items==null?p.Loadout.EndgameItems:items.Ids;
-    float gap=(narrow?3:8)*s,step=(inside+gap)/gear.Length;
+    var gear=p.Loadout.EndgameItems;
+    bool open=items!=null&&items.Open;
+    float gap=(narrow?3:7)*s,step=(inside+gap)/gear.Length;
     float tile=step-gap,gearHeight=tile*.72f;
-    float reserve=items==null?0:(58+2*PanelStepHeight)*s;
-    float extra=build==null?0:(58+Math.Max(0,build.Steps.Count-1)*PanelStepHeight)*s;
     float focusHeight=mark.HideFocus?0:40*s;
-    float fixedHeight=127*s+gearHeight+focusHeight;
-    float room=view.Height*.778f-fixedHeight-10*s-reserve;
-    float lineH=Math.Min(19*s,Math.Min(605*s,room)/Math.Max(1,rows.Count));
-    float y=Math.Min(view.Height*.426f,view.Height*.778f-fixedHeight-lineH*rows.Count-reserve);
-    lineH=Math.Min(lineH,(view.Height*.778f-y-fixedHeight-extra)/Math.Max(1,rows.Count));
-    float height=fixedHeight+lineH*rows.Count+extra;
-    Box(g,x,y,w,height,Bg,8*s,Line,1.2f*s);
+    float recipeHeight=build==null?0:(9+Math.Max(1,build.Steps.Count)*PanelStepHeight)*s;
+    float titleHeight=(narrow&&build!=null&&p.Loadout.Pins.Contains(build.Id)?40:23)*s;
+    float extra=build==null?0:titleHeight+recipeHeight+57*s;
+    // Anchor the six across recipe changes. Leave room above the minimap
+    // for the longest recipe, or six rows of search results.
+    float y=Math.Max(8*s,view.Height*.778f-712*s);
+    float fixedHeight=95*s+gearHeight+focusHeight+extra;
+    int wishes=items!=null&&items.HideWishlist?0:p.Wishlist.Length;
+    int targets=items!=null&&items.HideAugments?0:p.AugmentTargets.Length;
+    int lines=rows.Count+wishes+targets;
+    float lineH=Math.Min(22*s,(view.Height*.778f-y-fixedHeight-105*s)/Math.Max(1,lines));
+    int results=open?Math.Min(PanelItems.PageSize,items.Options.Length):0;
+    bool onlyBoots=open&&items.Slot==0&&items.Query==""&&!items.Options.Any(o=>o.Enabled);
+    float lower=open?(Math.Max(1,results)*27+13+(onlyBoots?23:0))*s:105*s+lines*lineH;
+    Box(g,x,y,w,fixedHeight+lower,Bg,8*s,Line,1.2f*s);
     Text(g,p.Boss.ToUpperInvariant(),left,y+6*s,inside-64*s,16*s,10*s,Mint,true);
     Text(g,narrow?mark.Title.Replace(" + ","+"):mark.Title,left,y+6*s,inside,16*s,9*s,Faint,true,2);
     Text(g,p.Direction,left,y+24*s,inside,22*s,16*s,Paper,true);
@@ -231,34 +194,63 @@ public static partial class Ink {
        Text(g,p.Focus,left,y+65*s,inside,19*s,13*s,Paper,true);
        Text(g,p.Budget,left,y+85*s,inside,17*s,11*s,Gold);
     }
-    float gearY=y+70*s+focusHeight;
+    y+=65*s+focusHeight;
+    Text(g,"FINAL ITEMS",left,y,inside,21*s,10*s,Mint,true);
+    if(items!=null){
+       items.ResetAll=p.Loadout.Pins.Any?PanelButton(g,"Reset all",left+inside,y,57*s,s):Rectangle.Empty;
+       items.Reset=items.Search=items.Wishlist=items.Augments=Rectangle.Empty;
+       items.Rows=new Rectangle[results];
+    }
+    y+=24*s;
     for(int i=0;i<gear.Length;i++){
        var id=gear[i];
        float at=left+i*step;
-       bool key=p.Loadout.CoreItems.Contains(id);
-       bool selected=items!=null&&items.Selected==id;
-       if(items!=null)items.Tiles[i]=Rectangle.Round(new RectangleF(at,gearY,tile,gearHeight));
-       Box(g,at,gearY,tile,gearHeight,Layer,3*s,selected?Paper:p.Owned.Contains(id)?Mint:key?Gold:Line,selected?2*s:s);
-       Bitmap img;
-       if(Art.Icons.TryGetValue(id,out img))g.DrawImage(img,at+s,gearY+s,tile-2*s,gearHeight-2*s);
-       else Text(g,DB.Name(id).Substring(0,2),at,gearY,tile,gearHeight,10*s,Dim,true,1);
-       if(key)Text(g,"★",at-3*s,gearY-9*s,15*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
-       if(selected)Box(g,at+2*s,gearY+gearHeight+s,tile-4*s,2*s,Mint,s);
+       bool selected=items!=null&&items.Slot==i;
+       if(items!=null)items.Tiles[i]=Rectangle.Round(new RectangleF(at,y,tile,gearHeight));
+       Box(g,at,y,tile,gearHeight,Layer,3*s,selected?Paper:p.Owned.Contains(id)?Mint:Line,selected?2*s:s);
+       PanelIcon(g,id,at+s,y+s,tile-2*s,gearHeight-2*s,s);
+       if(p.Loadout.Pins[i]!=null)DrawPin(g,at+tile-8*s,y-4*s,s);
+       if(selected)Box(g,at+2*s,y+gearHeight+s,tile-4*s,2*s,Mint,s);
     }
-    gearY+=gearHeight;
+    y+=gearHeight+6*s;
     if(build!=null){
-       DrawPanelRecipe(g,build,left,gearY+6*s,inside,extra,s);
-       gearY+=extra;
+       bool pinned=p.Loadout.Pins.Contains(build.Id);
+       Text(g,RecipePaths.Label(build.Id),left,y,inside-(pinned&&!narrow?91*s:0),21*s,12*s,Paper,true);
+       if(pinned){
+          float at=y+titleHeight-22*s;
+          Text(g,"Pinned",narrow?left:left+inside-90*s,at,43*s,21*s,10*s,C("81C8FF"),true);
+          items.Reset=PanelButton(g,"Reset",left+inside,at,46*s,s);
+       }
+       y+=titleHeight;
+       DrawPanelRecipe(g,build,left,y,inside,recipeHeight,s);
+       y+=recipeHeight;
+       DrawItemSearch(g,items,left,y,inside,s,narrow,onlyBoots);
+       if(open)return;
+       y+=57*s;
     }
-    Text(g,p.Escape,left,gearY+3*s,inside,18*s,(narrow?10:11)*s,Dim);
-    y=gearY+25*s;
+    Text(g,p.Escape,left,y,inside,20*s,(narrow?10:11)*s,Dim);
+    y+=23*s;
     foreach(var row in rows){
        float size=Math.Min((narrow?10.5f:11.5f)*s,lineH*.8f);
        if(g.MeasureString(row.Item1,Face(size,row.Item3)).Width>inside)size*=.87f;
        Text(g,row.Item1,left,y,inside,lineH,size,row.Item2,row.Item3);
        y+=lineH;
     }
-    string hint=recipe!=null&&recipe.Cycle?"Click item  ·  Ctrl + Alt + F5 cycles":"Click an item for its recipe";
+    if(items!=null){
+       items.Wishlist=PanelSection(g,"WISHLIST",items.HideWishlist,left,y,inside,s);
+       y+=26*s;
+       foreach(string id in p.Wishlist.Take(wishes)){
+          PanelTarget(g,Vision.RelicPrefix+id,DB.Name(id),p.KeySouvenirs.Contains(id),left,y,inside,lineH,s);
+          y+=lineH;
+       }
+       items.Augments=PanelSection(g,"AUGMENT TARGETS",items.HideAugments,left,y,inside,s);
+       y+=26*s;
+       foreach(string id in p.AugmentTargets.Take(targets)){
+          PanelTarget(g,p.AugmentIcon(id),Coach.AugName(id,p.Hero),p.KeyAugments.Contains(id),left,y,inside,lineH,s);
+          y+=lineH;
+       }
+    }
+    string hint=recipe!=null&&recipe.Cycle?"Ctrl + Alt + F5 cycles recipes":"Click an item for its recipe";
     Text(g,hint,left,y+4*s,inside,18*s,10*s,Faint,true);
  }
 }

@@ -54,7 +54,7 @@ public static partial class Ink {
       if(m.Badge){
          Rectangle badge=m.Box;badge.Offset(dx,dy);
          if(m.Upgrade!=null){
-            var edge=m.Gold?Gold:C("68B7FF");
+            var edge=C("68B7FF");
             Box(g,badge.X-s,badge.Y-s,badge.Width+2*s,badge.Height+2*s,
                m.NativeUpgrade?Color.Transparent:Bg,2*s,edge,1.3f*s);
             if(!m.NativeUpgrade)RecipeIcon(g,m.Upgrade,0,badge.X,badge.Y,badge.Width,badge.Height/23f);
@@ -157,11 +157,18 @@ public class LayerWindow:Form {
  const int NoActivateLayer=0x08080088; // WS_EX_NOACTIVATE | LAYERED | TOOLWINDOW | TOPMOST
  PanelItems items;
  ItemStrip strip;
- // Keep the game-sized window click-through. Only the painted item tiles
+ internal Action<Reading> ItemsChanged;
+ volatile IntPtr editing;
+ internal bool Editing(IntPtr window){return window!=IntPtr.Zero&&window==editing;}
+ // Keep the game-sized window click-through. Only painted panel controls
  // have a mouse surface, including when the panel is on another monitor.
  sealed class ItemStrip:Form {
     readonly LayerWindow layer;
     Rectangle[] tiles;
+    IntPtr previous;
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr window);
     internal ItemStrip(LayerWindow owner){
        layer=owner;Owner=owner;
        ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;
@@ -184,7 +191,55 @@ public class LayerWindow:Form {
        if(e.Button!=MouseButtons.Left)return;
        var point=layer.PointToClient(PointToScreen(e.Location));
        layer.Update(); // Finish any pending scan repaint before using its tile bounds.
-       if(layer.items!=null&&layer.items.Click(point))layer.Invalidate();
+       var panel=layer.items;
+       if(panel==null)return;
+       var plan=panel.Read.Backstage;
+       if(!panel.Click(point))return;
+       // Only an explicit click on the search field can take keyboard
+       // focus. No global key listener, shortcuts or forwarded keystrokes.
+       if(panel.Open&&layer.editing==IntPtr.Zero){
+          previous=GetForegroundWindow();
+          layer.editing=Handle;
+          if(SetForegroundWindow(Handle))SetFocus(Handle);
+          else layer.editing=IntPtr.Zero;
+       }
+       Redraw(panel,plan);
+    }
+    internal void EndSearch(){
+       if(layer.editing==IntPtr.Zero)return;
+       layer.editing=IntPtr.Zero;
+       if(GetForegroundWindow()==Handle&&previous!=IntPtr.Zero)SetForegroundWindow(previous);
+    }
+    protected override void OnDeactivate(EventArgs e){
+       base.OnDeactivate(e);
+       layer.editing=IntPtr.Zero;
+       if(layer.items==null||!layer.items.Open)return;
+       layer.items.Close();layer.Invalidate();
+    }
+    void Redraw(PanelItems panel,RunPlan prior){
+       if(!panel.Open)EndSearch();
+       if(panel.Read.Backstage!=prior&&layer.ItemsChanged!=null)layer.ItemsChanged(panel.Read);
+       layer.Invalidate();
+    }
+    protected override void OnMouseWheel(MouseEventArgs e){
+       var panel=layer.items;
+       if(panel==null||!panel.Open)return;
+       panel.Scroll(-Math.Sign(e.Delta)*3);layer.Invalidate();
+    }
+    protected override bool IsInputKey(Keys keyData){
+       return layer.editing!=IntPtr.Zero||base.IsInputKey(keyData);
+    }
+    protected override void OnKeyDown(KeyEventArgs e){
+       var panel=layer.items;
+       if(panel==null||!panel.Open)return;
+       var plan=panel.Read.Backstage;
+       panel.Key(e.KeyCode);
+       Redraw(panel,plan);
+    }
+    protected override void OnKeyPress(KeyPressEventArgs e){
+       var panel=layer.items;
+       if(panel==null||!panel.Open)return;
+       panel.Type(e.KeyChar);layer.Invalidate();e.Handled=true;
     }
     internal void Align(Rectangle[] next){
        var bounds=next.Aggregate(Rectangle.Union);
@@ -199,6 +254,7 @@ public class LayerWindow:Form {
           SetWindowPos(Handle,new IntPtr(-1),bounds.X,bounds.Y,bounds.Width,bounds.Height,0x50);
     }
     internal void Dismiss(){
+       EndSearch();
        if(IsHandleCreated&&IsWindowVisible(Handle))SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,0x97);
     }
  }
@@ -224,7 +280,7 @@ public class LayerWindow:Form {
     Ink.DrawMarks(e.Graphics,Marks,ClientSize,Dx,Dy);
     if(items!=null&&items.Tiles.Length>0&&ShownOnScreen){
        if(strip==null)strip=new ItemStrip(this);
-       strip.Align(items.Tiles);
+       strip.Align(items.HitBoxes);
     }else if(strip!=null)strip.Dismiss();
     base.OnPaint(e);
  }
@@ -233,6 +289,7 @@ public class LayerWindow:Form {
    var next=PanelItems.Visible(m);
    if(next!=null&&next!=items)next.Restore(items);
    items=next;
+   if(strip!=null&&items!=null&&!items.Open)strip.EndSearch();
    if(strip!=null&&(items==null||Bounds!=bounds))strip.Dismiss();
    if(Bounds!=bounds||!ShownOnScreen)
      SetWindowPos(Handle,new IntPtr(-1),bounds.Left,bounds.Top,bounds.Width,bounds.Height,0x50);
@@ -284,6 +341,7 @@ public partial class Desk:Form {
  }
  protected override void OnShown(EventArgs e){
     base.OnShown(e);shortcut=RegisterHotKey(Handle,88,0x4003,(uint)Keys.F8);
+    overlay.ItemsChanged=RefreshItems;
     planKey=RegisterHotKey(Handle,90,0x4003,(uint)Keys.F6);
     gameData.Start();RegisterCapture();SetupVision();Invalidate();
     clock.Tick+=(s,ev)=>TickScreen();clock.Start();
@@ -336,6 +394,19 @@ public partial class Desk:Form {
  void DisplayStatus(string msg){
     if(Status!=msg){Status=msg;Invalidate();}
  }
+ void RefreshItems(Reading read){
+    if(read.State!=R)return;
+    // Discard any OCR result still based on the previous slot choices.
+    generation++;eyes.ResetShopAdvice();inspected=null;next=DateTime.MinValue;
+    SetCycleGoals(read);
+    overlay.Draw(overlay.Bounds,read.Display(P.HidePlan,planKey,cycleKey),P);
+    stale=DateTime.UtcNow.AddMilliseconds(820);
+    Invalidate();
+ }
+ IntPtr GameForeground(){
+    var foreground=GetForegroundWindow();
+    return overlay.Editing(foreground)?lastGame:foreground;
+ }
  async void TickScreen(){
    if(IsDisposed)return;
    gameData.Maintain(DateTime.UtcNow);
@@ -343,7 +414,7 @@ public partial class Desk:Form {
    if(Tab==3&&showData&&DateTime.UtcNow>=refreshDataPanel){refreshDataPanel=DateTime.UtcNow.AddSeconds(1);Invalidate();}
    if(dataStatus!=connection){dataStatus=connection;if(connection!="Connected"&&sampleTime==DateTime.MinValue)lastFields="";Invalidate();}
    if(!enabled)return;
-   var h=GetForegroundWindow();var rect=Located(h);
+   var h=GameForeground();var rect=Located(h);
    if(rect.IsEmpty){SetCycleGoals(null);requestUntil=DateTime.MinValue;}
    if(rect.IsEmpty){if(busy)generation++;eyes.ResetShopAdvice();if(overlay.ShownOnScreen)overlay.Dismiss();DisplayStatus("Waiting for Dota 2");return;}
    // A slow OCR pass can outlast the normal expiry on the animated vendor.
@@ -363,10 +434,10 @@ public partial class Desk:Form {
    var local=new Profile{Clears=P.Clears.ToList(),Owned=P.Owned.ToList(),Cogs=P.Cogs,LastHero=P.LastHero,OutlineClears=P.OutlineClears};
    try{
      var result=await Task.Run(()=>{
-       if(GetForegroundWindow()!=h)return null;
+       if(GameForeground()!=h)return null;
        using(var capture=new Bitmap(rect.Width,rect.Height)){
          using(var g=Graphics.FromImage(capture))g.CopyFromScreen(rect.Location,Point.Empty,capture.Size,CopyPixelOperation.SourceCopy);
-         if(GetForegroundWindow()!=h)return null;
+         if(GameForeground()!=h)return null;
          if(captureFrame)clean=(Bitmap)capture.Clone();
          var pointer=System.Windows.Forms.Cursor.Position;
          reader.ShopCursor=new Point(pointer.X-rect.Left,pointer.Y-rect.Top);
@@ -376,7 +447,7 @@ public partial class Desk:Form {
          return read;
        }
      });
-     if(IsDisposed||result==null||generation!=ver||!enabled||GetForegroundWindow()!=h||Located(h)!=rect){eyes.ResetShopAdvice();return;}
+     if(IsDisposed||result==null||generation!=ver||!enabled||GameForeground()!=h||Located(h)!=rect){eyes.ResetShopAdvice();return;}
      if(!ReplayTest)ObserveFrame(result,clean,(int)watch.ElapsedMilliseconds,report);
      eyes=reader;
      if(!ReplayTest){

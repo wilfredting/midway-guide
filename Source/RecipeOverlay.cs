@@ -135,14 +135,10 @@ public static partial class Ink {
           x+=width;
        };
        Action<string,int> tile=(id,price)=>{
-          bool star=chart.CoreParts.Contains(id),blue=chart.Blue(id);
-          var color=blue?C("68B7FF"):star?Gold:id==chart.Id?Mint:Line;
-          Box(g,x-s,y+5*s,(Tile+2)*s,25*s,Layer,3*s,color,(blue||star?2:1)*s);
+          bool blue=chart.Blue(id);
+          var color=blue?C("68B7FF"):id==chart.Id?Mint:Line;
+          Box(g,x-s,y+5*s,(Tile+2)*s,25*s,Layer,3*s,color,(blue?2:1)*s);
           RecipeIcon(g,id,price,x,y+6*s,Tile*s,s);
-          if(star){
-             Box(g,x-5*s,y-s,12*s,12*s,Bg,6*s);
-             Text(g,"★",x-7*s,y-4*s,16*s,16*s,12*s,Gold,true,1,"Segoe UI Symbol");
-          }
           if(id==chart.Id)Box(g,x+7*s,y+31*s,16*s,2*s,Mint,s);
           x+=Tile*s;
        };

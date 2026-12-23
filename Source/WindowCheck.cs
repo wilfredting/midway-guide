@@ -39,7 +39,7 @@ public partial class Desk {
        read.ShoppingBreak=false;
        layer.Draw(bounds,read.Display(false,true),profile);
        if(IsWindowVisible(strip.Handle))throw new Exception("Inactive item row still takes clicks");
-       log("Only visible equipment icons receive clicks, with no focus change");
+       log("Visible equipment tiles accept clicks and gaps pass through without changing focus");
     }
  }
  // Opt-in integration check only. No Dota session or screen capture is used.

@@ -104,7 +104,7 @@ public class Art {
       }
     }
     foreach(var path in aliases.Keys)needed[path]=path;
-    foreach(var id in DB.Costs.Keys.Union(DB.Names.Keys.Where(x=>x.StartsWith("item_dark_carnival_relic_")))){
+    foreach(var id in DB.Costs.Keys.Union(DB.Names.Keys.Where(x=>x.StartsWith(Vision.RelicPrefix)||x.StartsWith("item_dark_carnival_affix_")))){
        if(!id.StartsWith("item_")||id.StartsWith("item_recipe"))continue;
        var name=id.Substring(5)+"_png";
        needed[id]=(index.ContainsKey("items/dark_carnival_game_mode/"+name)?"items/dark_carnival_game_mode/":"items/")+name;
@@ -168,7 +168,7 @@ public class Art {
             }
             bool hero=DB.Heroes.Contains(pair.Key);var bitmap=hero?new Bitmap(img,112,152):new Bitmap(img,52,Math.Max(30,52*img.Height/img.Width));
             (hero?Portrait:Icons)[pair.Key]=bitmap;
-            if(pair.Key=="recipe"||pair.Key=="item_dc_devils_will")continue;
+            if(pair.Key=="recipe"||pair.Key=="item_dc_devils_will"||pair.Key.StartsWith("item_dark_carnival_affix_"))continue;
             var repo=hero?Cards:pair.Key.StartsWith("item_")?Items:Abilities;
             repo[pair.Key]=new Pattern(pair.Key,bitmap,hero);
          }

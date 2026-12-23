@@ -33,7 +33,7 @@ public partial class Desk {
     Box(48,442,704,72,Ink.C("18363B"),8,Ink.C("2D605A"));
     T(p.Action,60,448,679,29,17,mint,true);
     T(p.Detail,60,477,679,28,14,white);
-    var build=p.Loadout.EndgameItems.Select(id=>(p.Loadout.CoreItems.Contains(id)?"★ ":"")+DB.Name(id)).ToArray();
+    var build=p.Loadout.EndgameItems.Select(id=>(p.Loadout.Pins.Contains(id)?"Pinned · ":"")+DB.Name(id)).ToArray();
     string[] labels={"STAGE GOALS","GOLD","REROLLS","TEAM","FINAL BUILD",""};
     string[] values={p.Goals,p.Budget,p.Rolls,p.Team,string.Join("  ·  ",build.Take(3)),string.Join("  ·  ",build.Skip(3))};
     for(int i=0;i<labels.Length;i++){
@@ -196,7 +196,7 @@ public partial class Desk {
  }
  void Setup(){
    T("Overlay setup",29,87,510,49,31,white,true);
-   T("English   /   2560 × 1440 borderless   /   Click side-panel items for recipes",31,137,660,23,15,sub);
+   T("English   /   2560 × 1440 borderless   /   Click an item to see its recipe or replace it",31,137,660,23,15,sub);
    Button(ReplayTest?"Replay test on":"Replay test off",782,103,181,41,ToggleReplay,ReplayTest);
    Button(enabled?"Pause overlay":"Resume overlay",981,103,181,41,Toggle,true);
    Box(30,186,701,399,Ink.C("111B29"),12,line);
@@ -265,15 +265,35 @@ public partial class Desk {
            Stamp(output,marks,P.OffsetX,P.OffsetY);
            using(var f=new Form{Icon=appIcon,Text=LastScan+"   /   No changes saved",Width=1150,Height=720,BackColor=bg,StartPosition=FormStartPosition.CenterParent}){
              var picture=new PictureBox{Image=output,SizeMode=PictureBoxSizeMode.Zoom,Dock=DockStyle.Fill};
+             Action repaint=()=>{
+                var previous=items;
+                marks=data.Display(P.HidePlan,planKey);
+                items=PanelItems.Visible(marks);
+                items.Restore(previous);
+                using(var canvas=Graphics.FromImage(output))canvas.DrawImageUnscaled(b,0,0);
+                Stamp(output,marks,P.OffsetX,P.OffsetY);
+                picture.Invalidate();
+             };
              if(items!=null)picture.MouseClick+=(sender,e)=>{
                 if(e.Button!=MouseButtons.Left)return;
                 var size=picture.ClientSize;
                 float scale=Math.Min((float)size.Width/b.Width,(float)size.Height/b.Height);
                 int x=(size.Width-(int)(b.Width*scale))/2,y=(size.Height-(int)(b.Height*scale))/2;
                 if(scale<=0||!items.Click(new Point((int)((e.X-x)/scale),(int)((e.Y-y)/scale))))return;
-                using(var canvas=Graphics.FromImage(output))canvas.DrawImageUnscaled(b,0,0);
-                Stamp(output,marks,P.OffsetX,P.OffsetY);
-                picture.Invalidate();
+                repaint();
+             };
+             f.KeyPreview=true;
+             f.KeyDown+=(sender,e)=>{
+                if(items==null||!items.Open)return;
+                items.Key(e.KeyCode);repaint();
+             };
+             f.KeyPress+=(sender,e)=>{
+                if(items==null||!items.Open)return;
+                items.Type(e.KeyChar);repaint();e.Handled=true;
+             };
+             f.MouseWheel+=(sender,e)=>{
+                if(items==null||!items.Open)return;
+                items.Scroll(-Math.Sign(e.Delta)*3);repaint();
              };
              f.Controls.Add(picture);f.ShowDialog(this);
            }

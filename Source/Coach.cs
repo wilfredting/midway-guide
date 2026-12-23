@@ -11,8 +11,15 @@ public class Pick {
  public string Label{get{return DB.Name(Id);}}
 }
 public class Run {
+ internal readonly object Session=new object(); // Shared by frame clones only.
  internal StrategyReview.Decision Review;
- public string Hero=DB.Sniper;
+ string hero=DB.Sniper;
+ public string Hero{get{return hero;}set{if(hero!=value){hero=value;ResetItems();}}}
+ internal ItemPins Pins=ItemPins.Empty;
+ internal void SetPins(ItemPins pins){
+    Pins=pins;Note=null;Review=null;
+ }
+ internal void ResetItems(int slot=-1){SetPins(slot<0?ItemPins.Empty:Pins.With(slot,null));}
  public int Diff=5,Stage=1,Gold=-1,Lives=-1,Spent=0;
  public bool FinalShop{get{return Stage>=13;}}
  public bool CanUseFreeRoll{get{return Stage>=9&&Gold>=(FinalShop?500:900);}}
@@ -404,7 +411,8 @@ public class Coach {
    plan.Adapt(map);
    // Defer the parent before scoring its components. Shared parts can still
    // earn priority from another recipe, such as Void Stone for Aether Lens.
-   foreach(string key in map.Keys.Where(k=>FinalBoss.Deferred(k,rd)||!F.Guides.Equipment.Contains(k)||!RecipePaths.InPool(k,R.Hero,shop)&&
+   var boss=new FinalBoss(R);
+   foreach(string key in map.Keys.Where(k=>boss.Skipped(k)||boss.Skipped(map[k].Goal)||FinalBoss.Deferred(k,rd)||!F.Guides.Equipment.Contains(k)||!RecipePaths.InPool(k,R.Hero,shop)&&
       !F.Guides.Obtainable(k,R.Hero)).ToArray())
       map.Remove(key);
    foreach(var p in map.Values.ToList()){
@@ -476,7 +484,7 @@ public class Coach {
    }
    Loadout=new EndgamePlan(R,plan,map,shop);
    new Requirements(Loadout,R,shop).Rank(R,plan,map);
-   new FinalBoss(R).Prioritize(map);
+   boss.Prioritize(map);
    return map.Values.Where(p=>p.Id.StartsWith("item_recipe_")||F.Guides.Equipment.Contains(p.Id)&&
       (F.Guides.Obtainable(p.Id,R.Hero)||RecipePaths.InPool(p.Id,R.Hero,shop)))
       .OrderByDescending(p=>p.Goal!=null&&p.Score>=.23).ThenByDescending(p=>p.Score).ToList();
@@ -484,7 +492,7 @@ public class Coach {
  public Pick Shop(List<Pick> offers,Dictionary<string,int> prices,int roll,bool canLock){
    if(R.Gold<0)return null;
    var boss=new FinalBoss(R);
-   offers=offers.Where(p=>!FinalBoss.IsEscape(p.Id)||boss.Active&&!(boss.HasEuls&&p.Id==FinalBoss.Euls))
+   offers=offers.Where(p=>!FinalBoss.IsEscape(p.Id)||boss.Active&&!boss.Skipped(p.Id)&&!(boss.HasEuls&&p.Id==FinalBoss.Euls))
        .OrderByDescending(p=>boss.Active&&FinalBoss.IsEscape(p.Id)?p.Id==FinalBoss.Wind?3:2:p.Goal!=null&&p.Score>.24?1:0).ToList();
    var ready=offers.FirstOrDefault(o=>prices.ContainsKey(o.Id)&&prices[o.Id]>0&&prices[o.Id]<=R.Gold);
    var wish=offers.FirstOrDefault();

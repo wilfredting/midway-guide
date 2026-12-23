@@ -20,7 +20,7 @@ internal sealed class StrategyReview {
     internal string Stamp,Event;
  }
  internal static string Stamp(Run r){
-    return string.Join("|",r.Hero,(r.Stage-1)/4,new BuildPlan(r).Direction,
+    return string.Join("|",r.Hero,r.Pins.Stamp,(r.Stage-1)/4,new BuildPlan(r).Direction,
        string.Join(",",r.Owned.OrderBy(x=>x)),string.Join(",",r.Relics.OrderBy(x=>x)),
        string.Join(",",r.AllyAuras.OrderBy(x=>x)),string.Join(",",r.Ranks),
        string.Join(",",r.Sockets.Select(s=>s.Signature).OrderBy(x=>x)));
@@ -49,13 +49,13 @@ internal sealed class StrategyReview {
     if(change==null)return null;
     r.Review=null;
     var plan=new Coach(r).Forecast();
-    var candidates=plan.Loadout.Ranked.Concat(new[]{FinalBoss.Wind}).ToArray();
+    var candidates=plan.Loadout.Ranked.Concat(new[]{r.Pins.Escape}).ToArray();
     var facts=new {
        hero=r.Hero,stage=stage+1,direction=plan.Direction,
        equipment=r.Owned.Where(id=>DB.Names.ContainsKey(id)).ToArray(),
        souvenirs=relics.Select(id=>new {id,scaling=SouvenirItems.Primary(id)}).ToArray(),
        core=plan.Loadout.EndgameItems,alternatives=plan.Loadout.Alternates,
-       required=FinalBoss.Wind,boots=plan.Loadout.Boots,
+       required=r.Pins.Escape,boots=plan.Loadout.Boots,locked=Enumerable.Range(0,6).Select(i=>r.Pins[i]).ToArray(),
        candidates=candidates.Select(id=>new {id,parts=RecipePaths.Best(id,r.Owned,r.Hero)}).ToArray()
     };
     var format=new {type="array",items=new {type="string",@enum=candidates}};
@@ -64,7 +64,7 @@ internal sealed class StrategyReview {
     var json=new JavaScriptSerializer();
     var payload=new {
        model="gpt-6-luna",reasoning=new {effort="none"},store=false,max_output_tokens=400,
-       instructions="Review this Midway of Madness equipment plan. Use the supplied mechanics and locally ranked candidates only. Choose six distinct items including boots and keeping required as the last slot. Rank the other five in priority order, the first three are core. Return zero to two distinct additional alternatives. Keep completed goals and respect invested components. No overlapping boot upgrades or parent with ingredient. Keep the original when uncertain. Give the main verified reason for any change, fit for build scaling, investment for equipment progress or stage for boss preparation.",
+       instructions="Review this Midway of Madness equipment plan. Use the supplied mechanics and locally ranked candidates only. Choose six distinct items with boots first and required last. Keep each non-null locked entry in its exact position. Rank unlocked items in priority order. Return zero to two distinct additional alternatives. Keep completed goals and respect invested components. No overlapping boot upgrades or parent with ingredient. Keep the original when uncertain. Give the main verified reason for any change, fit for build scaling, investment for equipment progress or stage for boss preparation.",
        input=json.Serialize(facts),text=new {format=new {type="json_schema",name="build_review",strict=true,schema}}
     };
     return latest=new Ticket{Body=json.Serialize(payload),Stamp=Stamp(r),Event=change};
@@ -75,7 +75,7 @@ internal sealed class StrategyReview {
     try{proposal=new JavaScriptSerializer().Deserialize<Decision>(answer);}
     catch(Exception){return false;}
     if(proposal==null||proposal.core==null||proposal.alternatives==null||proposal.core.Length!=6||
-       proposal.core.Last()!=FinalBoss.Wind||proposal.alternatives.Length>2||
+       proposal.core.Last()!=run.Pins.Escape||proposal.alternatives.Length>2||
        !new[]{"fit","investment","stage"}.Contains(proposal.reason))return false;
     proposal.Stamp=ticket.Stamp;proposal.Event=ticket.Event;
     var copy=run.Clone();copy.Review=proposal;

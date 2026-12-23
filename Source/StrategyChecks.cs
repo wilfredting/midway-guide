@@ -28,8 +28,8 @@ public static partial class Program {
     var caster=new Run{Hero=run.Hero,Stage=8,Relics={"dragon_shells"},Owned={"item_kaya","item_octarine_core"}};
     var spells=new Coach(caster).Forecast().Loadout;
     Check(spells.CoreItems.Contains("item_dc_spell_prism")&&!spells.EndgameItems.Contains(hydra),
-       "Snapfire · switch final items and stars with the build");
-    log("Snapfire · six final items and adaptive stars with Spread Shooter, Specialist's Array and Dragon Shells");
+       "Snapfire · switch final items and priorities with the build");
+    log("Snapfire · six final items and adaptive priorities with Spread Shooter, Specialist's Array and Dragon Shells");
  }
  static void CheckPanelItems(Action<string> log){
     var run=new Run{Hero="npc_dota_hero_lina",Stage=9,Owned={FinalBoss.Euls}};
@@ -43,7 +43,7 @@ public static partial class Program {
           Desk.Stamp(image,marks,18,12);
           var tiles=items.Tiles.ToArray();
           int wind=Array.IndexOf(items.Ids,FinalBoss.Wind);
-          Check(tiles.Length==6&&wind==5&&items.Ids.SequenceEqual(read.Backstage.Loadout.EndgameItems)&&
+          Check(tiles.Length==6&&wind==5&&items.Ids[0]==read.Backstage.Loadout.Boots&&items.Ids.SequenceEqual(read.Backstage.Loadout.EndgameItems)&&
              items.Ids.Count(EndgamePlan.IsFootwear)==1&&tiles.All(t=>t.Width>0&&t.Height>0),
              "Only six final items have click targets, including one boots upgrade and Wind Waker");
           Check(!items.Click(new Point(tiles[0].Right,tiles[0].Top))&&!items.Click(Point.Empty),"Pass through gaps and the rest of the panel");
@@ -145,7 +145,7 @@ public static partial class Program {
     Check(!hints().Any(m=>m.Box==side.Box),"Keep previews off the tooltip even when the offer is visible");
     read.Popup=null;lace.Owned=lace.Disabled=true;
     Check(hints().Any(m=>m.ItemId==lace.Id&&m.Quiet&&m.Upgrade==FinalBoss.Euls)&&
-       !read.Display(false,true).Any(m=>m.Box==lace.Icon),"Owned parts keep a dim next step without a purchase star");
+       !read.Display(false,true).Any(m=>m.Box==lace.Icon),"Owned parts keep a dim next step without a purchase highlight");
     sale.Disabled=true;euls.Conflict=true;
     Check(hints().Length==0,"Skip a sold offer and a conflicting recipe column");
     sale.Disabled=false;euls.Conflict=false;
@@ -164,7 +164,7 @@ public static partial class Program {
     Check(plan.Loadout.Alternates.Contains(aghs.Id),"Bex · Scepter is a backup for this build · "+plan.FinalBuild);
     var badges=visit.Display(false,true);
     Check(!badges.Any(m=>m.ItemId==aghs.Id||m.Upgrade==aghs.Id||m.ItemId==axe.Id)&&
-       badges.Any(m=>m.ItemId==staff.Id&&m.Upgrade==FinalBoss.Euls&&m.Gold)&&
+       badges.Any(m=>m.ItemId==staff.Id&&m.Upgrade==FinalBoss.Euls&&!m.Gold)&&
        !plan.GoalParts.Contains(aghs.Id)&&!plan.BuildGoals.Contains(aghs.Id),
        "Bex · keep Staff into Eul's without outlining a backup Scepter or its Ogre Axe");
     log("Shop upgrades · direct steps, native icons, limited offers, hidden, backup and completed goals");
@@ -191,6 +191,7 @@ public static partial class Program {
     log("Muerta · Enchanted Quiver into Ballista before and after Slyrak's Heart");
  }
  static void CheckStrategy(Action<string> log){
+    CheckItemChoices(log);
     CheckSnapfireEndgame(log);
     CheckMuertaBallista(log);
     CheckGemReward(log);
@@ -221,6 +222,9 @@ public static partial class Program {
     foreach(string hero in DB.Heroes){
        var plan=new Coach(new Run{Hero=hero,Stage=1,Gold=900,Lives=2}).Forecast();
        Check(plan.AugmentTargets.Length>=6&&plan.AugmentTargets.Length<=8,hero+" · modifier goals");
+       Check(plan.KeyAugments.SetEquals(plan.AugmentTargets.Take(3))&&plan.AugmentTargets.All(id=>
+          plan.AugmentIcon(id)==Coach.AugmentSkill(id,hero)||DB.Names.ContainsKey(plan.AugmentIcon(id))),
+          hero+" · key targets and icons");
        foreach(var target in plan.AugmentTargets){
           var words=Coach.AugName(target,hero).Split('·');
           var card=new Vision.AugmentCard{Rarity="rare",Lines=new List<Readout>{Line(words[0].Trim(),1730,220)}};
@@ -237,7 +241,7 @@ public static partial class Program {
        foreach(var relic in new[]{"dragon_shells","eldwurms_heart"}){
           var pivot=new Run{Hero=hero,Stage=8,Relics={relic}};
           var loadout=new Coach(pivot).Forecast().Loadout;
-          Check(loadout.EndgameItems.Distinct().Count()==6&&loadout.EndgameItems.Last()==FinalBoss.Wind&&
+          Check(loadout.EndgameItems.Distinct().Count()==6&&loadout.EndgameItems.First()==loadout.Boots&&loadout.EndgameItems.Last()==FinalBoss.Wind&&
              loadout.EndgameItems.Count(EndgamePlan.IsFootwear)==1&&
              !loadout.EndgameItems.Any(id=>RecipePaths.Parents(id,hero).Any()),
              hero+" · six finished items after "+relic+" · "+string.Join(",",loadout.EndgameItems));
@@ -283,7 +287,7 @@ public static partial class Program {
     var screen=read.Display(false,true);
     read.HoverItem="item_ring_of_health";
     Check(read.Display(false,true).Last().Parts.Id=="item_ring_of_health","Hover a leaf part to see its upgrades");
-    Check(screen.Any(m=>m.Gold&&m.ItemId=="item_ring_of_health"),"Star nested part in another column");
+    Check(screen.Any(m=>m.Badge&&!m.Gold&&m.ItemId=="item_ring_of_health"),"Highlight nested part in another column");
     var sniper=new Run();
     double before=new Coach(sniper).Items().First(x=>x.Id=="item_dc_ballista").Score;
     sniper.Owned.Add("item_dragon_lance");
@@ -312,7 +316,7 @@ public static partial class Program {
     timeout.SetResult(null);offline.Observe(run);
     Check(noKey.Status=="Key missing"&&offline.Status=="Local plan"&&!session.Accept(run,request,"{bad")&&
        new Coach(run).Items().First().Id==localChoice&&run.Review==null,"No key, timeout or invalid reply keeps local choice");
-    var proposed=original.EndgameItems.Take(5).Reverse().Concat(new[]{FinalBoss.Wind}).ToArray();
+    var proposed=new[]{original.Boots}.Concat(original.EndgameItems.Skip(1).Take(4).Reverse()).Concat(new[]{FinalBoss.Wind}).ToArray();
     var json=new System.Web.Script.Serialization.JavaScriptSerializer();
     string proposal=json.Serialize(new {core=proposed,alternatives=original.Alternates,reason="fit"});
     var response=json.Serialize(new {status="completed",output=new[]{new {content=new[]{new {type="output_text",text=proposal}}}}});
@@ -329,7 +333,7 @@ public static partial class Program {
     Check(!session.Accept(socketChange,request,proposal),"Ignore a reply after a socket change");
     Check(session.Accept(run,request,proposal),"Local proposal passes");
     var reviewed=new Coach(run).Forecast().Loadout;
-    Check(reviewed.Change!=null&&reviewed.EndgameItems[0]==original.EndgameItems[4],"Review changes priority");
+    Check(reviewed.Change!=null&&reviewed.EndgameItems[0]==original.Boots&&reviewed.EndgameItems[1]==original.EndgameItems[4],"Review changes priority between boots and escape");
     run.AddRelic("autocannon");
     Check(!session.Accept(run,request,proposal)&&new Coach(run).Forecast().Loadout.Change==null,"Stale proposal rejected");
     Check(session.Request(run,true)!=null&&session.Request(run,true)==null,"One review after souvenir");

@@ -10,6 +10,20 @@ internal sealed class EndgamePlan {
  internal readonly string[] CoreItems,Ranked;
  internal readonly string Change,Reason,Lower;
  internal readonly string Boots;
+ internal readonly string Hero;
+ internal readonly ItemPins Pins;
+ readonly Stats stats;
+ internal bool Choose(Run run,int slot,string id){
+    if(run.Hero!=Hero||run.Pins!=Pins||!Options(slot,"").Any(o=>o.Id==id&&o.Enabled))return false;
+    run.SetPins(Pins.With(slot,id));
+    return true;
+ }
+ internal ItemOption[] Options(int slot,string query){
+    return ItemOptions.For(this,stats,slot,query);
+ }
+ internal static bool Conflict(string a,string b){
+    return a==b||DB.Parts[a].Intersect(DB.Parts[b]).Any(t=>DB.Cost(t)>=1800);
+ }
  static readonly HashSet<string> footwear=new HashSet<string>(
     DB.Parts.Keys.Where(id=>Coach.BuiltInto(new[]{id}).Contains("item_boots")));
  internal static bool IsFootwear(string id){return footwear.Contains(id);}
@@ -27,13 +41,13 @@ internal sealed class EndgamePlan {
        .Select(x=>"item_"+x).Distinct().ToArray();
  }
  internal EndgamePlan(Run r,BuildPlan plan,Dictionary<string,Pick> stock,Vision.ShopScan shop){
+    Hero=r.Hero;stats=DB.Data.Guides.heroes[Hero];Pins=r.Pins;
     var strategy=HeroStrategy.For(r.Hero);
     var pool=Pool(plan.Direction);
-    var consumed=Coach.BuiltInto(r.Owned.Concat(new[]{FinalBoss.Wind}));
+    var consumed=Coach.BuiltInto(r.Owned.Concat(new[]{Pins.Escape}));
     // Shop priorities also include intermediate purchases. Only the last
     // upgrade available to this hero can occupy a final slot or an option.
-    var finished=RecipePaths.Personal(r.Hero).Where(id=>RecipePaths.Craftable(id,r.Hero)&&
-       !RecipePaths.Parents(id,r.Hero).Any()).ToArray();
+    var finished=ItemOptions.Finished[Hero];
     var upgrades=finished.Where(IsFootwear).ToArray();
     var eligible=finished.Where(id=>!IsFootwear(id)&&DB.Names.ContainsKey(id)&&DB.Cost(id)>=2500&&!FinalBoss.IsEscape(id)&&
           !plan.Excludes(id)&&!consumed.Contains(id)&&!r.AvoidDuplicate(id)&&
@@ -78,38 +92,47 @@ internal sealed class EndgamePlan {
     // Use other compatible finishes only to fill otherwise empty slots.
     var candidates=eligible.Where(id=>!OtherBoots(id)).OrderByDescending(preferred.Contains)
        .ThenByDescending(rate).ThenBy(id=>id,StringComparer.Ordinal).ToArray();
-    Func<string,string,bool> incompatible=(a,b)=>DB.Parts[a].Intersect(DB.Parts[b]).Any(t=>DB.Cost(t)>=1800);
     var chosen=new List<string>();
     if(Boots!=null)chosen.Add(Boots);
     foreach(string id in candidates){
-       if(id==Boots||chosen.Any(k=>incompatible(k,id)))continue;
+       if(chosen.Any(k=>Conflict(k,id)))continue;
        chosen.Add(id);
        if(chosen.Count==5)break;
     }
     Ranked=candidates.Where(id=>preferred.Contains(id)||chosen.Contains(id)).ToArray();
     chosen=Ranked.Where(chosen.Contains).ToList();
-    EndgameItems=chosen.Concat(new[]{FinalBoss.Wind}).ToArray();
-    Alternates=Ranked.Except(chosen).Take(2).ToArray();
+    // Putting boots first in the row doesn't raise their shopping priority.
+    var priority=chosen.Concat(new[]{Pins.Escape}).ToArray();
+    EndgameItems=priority.OrderByDescending(id=>id==Boots).ToArray();
+    if(Pins.Any){
+       var ranked=Ranked.Concat(ItemOptions.Fallback(stats,finished)).Distinct().ToArray();
+       EndgameItems=Pins.Arrange(EndgameItems,ranked);
+       Boots=EndgameItems[0];bootPath=paths[Boots];
+       priority=priority.Concat(ranked).Concat(EndgameItems).Distinct().Where(EndgameItems.Contains).ToArray();
+       Ranked=Ranked.Where(id=>!OtherBoots(id)).Concat(EndgameItems.Take(5)).Distinct().ToArray();
+    }
+    Alternates=Ranked.Except(EndgameItems).Take(2).ToArray();
     var review=r.Review;
     if(review!=null&&review.Stamp==StrategyReview.Stamp(r)){
        var main=review.core.Take(5).ToArray();
        var ids=main.Concat(review.alternatives).ToArray();
-       bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&(Boots==null||main.Contains(Boots))&&
-          chosen.Where(r.Owned.Contains).All(main.Contains)&&
-          !main.Any(k=>main.Any(id=>id!=k&&incompatible(k,id)));
-       if(usable&&(!main.SequenceEqual(chosen)||!review.alternatives.SequenceEqual(Alternates))){
-          var old=chosen.Concat(Alternates).ToArray();
+       bool usable=ids.Distinct().Count()==ids.Length&&ids.All(Ranked.Contains)&&main.First()==Boots&&
+          !review.core.Where((id,i)=>Pins[i]!=null&&Pins[i]!=id).Any()&&review.core.Last()==Pins.Escape&&
+          EndgameItems.Take(5).Where(r.Owned.Contains).All(main.Contains)&&
+          !main.Any(k=>main.Any(id=>id!=k&&Conflict(k,id)));
+       if(usable&&(!review.core.SequenceEqual(EndgameItems)||!review.alternatives.SequenceEqual(Alternates))){
+          var old=EndgameItems.Take(5).Concat(Alternates).ToArray();
           var up=ids.Where((k,i)=>Array.IndexOf(old,k)<0||Array.IndexOf(old,k)>i).FirstOrDefault();
           var lower=old.Where((k,i)=>Array.IndexOf(ids,k)<0||Array.IndexOf(ids,k)>i);
           Change="AI · "+review.Event+(up==null?"":" · "+DB.Name(up));
           Reason=review.reason=="fit"?plan.Direction+" fit":review.reason=="investment"?"Build on owned parts":"Prepare for "+plan.NextBoss;
           Lower=string.Join(", ",lower.Select(DB.Name));
           EndgameItems=review.core;Alternates=review.alternatives;
+          priority=EndgameItems;
        }
     }
-    // The final loadout keeps its escape slot even before we shop for it.
-    ShoppingItems=EndgameItems.Where(id=>!FinalBoss.Deferred(id,r.Stage)).ToArray();
-    CoreItems=ShoppingItems.Where((id,i)=>i<3||id==FinalBoss.Wind).ToArray();
+    ShoppingItems=priority.Where(id=>!FinalBoss.Deferred(id,r.Stage)).ToArray();
+    CoreItems=ShoppingItems.Where(id=>!FinalBoss.IsEscape(id)).Take(3).Concat(ShoppingItems.Where(FinalBoss.IsEscape)).ToArray();
  }
 }
 }

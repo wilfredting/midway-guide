@@ -113,16 +113,16 @@ public static partial class Program {
           "Recognize finished Force Boots without showing how to craft them");
        boots=hover(1685,1283);
        var marks=boots.Display(false,true);
-       Check(marks.Any(m=>m.Badge&&m.Gold&&m.Box.Contains(1685,1283))&&
+       Check(marks.Any(m=>m.Badge&&!m.Gold&&m.Box.Contains(1685,1283))&&
           !marks.Any(m=>m.Diagram!=null||m.Panel!=null&&!m.HideSide),
-          "Show a star on core Force Boots without opening the shop");
+          "Highlight Force Boots without opening the shop");
        Check(!boots.Display(true,true).Any(m=>m.Badge||m.Diagram!=null),"Hidden plan also hides inventory recipes");
        var pack=hover(1510,1415).Display(false,true);
        Check(pack.Any(m=>m.Diagram!=null&&m.Diagram.Id=="item_vitality_booster"&&m.Diagram.Paths.Count>1),
           "Hover the backpack for all eligible build paths");
        var away=hover(1599,1405).Display(false,true);
-       Check(!away.Any(m=>m.Diagram!=null)&&away.Any(m=>m.Badge&&m.Gold&&m.Box.Contains(1685,1283)),
-          "An empty slot dismisses the recipe and leaves the core star on Force Boots");
+       Check(!away.Any(m=>m.Diagram!=null)&&away.Any(m=>m.Badge&&!m.Gold&&m.Box.Contains(1685,1283)),
+          "An empty slot dismisses the recipe and leaves the outline on Force Boots");
        lines.Add(Line("Backstage",1180,30));
        Check(hover(1685,1283).Display(false,true).Any(m=>m.Panel!=null&&!m.HideSide),"Keep the plan visible at a break");
        log("Inventory hover · active slots, backpack, empty slot, plan toggle and Backstage");

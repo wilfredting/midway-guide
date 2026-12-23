@@ -77,6 +77,9 @@ An **Endgame item** central to the current **Build plan**. Spell Prism can be a 
 **Alternative item**
 An item that can replace a particular **Endgame item** if the player’s needs or available **Offers** change.
 
+**Pinned endgame item**
+An **Endgame item** the player chooses to keep in a specific slot of their **Final build** for the current hero and **Run**, even when **Souvenirs** change. The choice is a goal and does not reserve a shop **Offer**.
+
 **Component**
 An item used to make another item, directly or through intermediate upgrades. Ring of Health is a **Component** of Spell Prism through Perseverance and Quickening Charm.
 
