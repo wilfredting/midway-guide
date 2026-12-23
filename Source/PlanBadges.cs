@@ -7,36 +7,33 @@ internal static class PlanBadges {
  static void AddUpgrades(Reading read,List<Mark> marks,Vision.Shelf offer,string[] targets){
     var icon=offer.Icon;
     var shop=read.Shop;
-    bool limited=shop.Specials.Contains(offer);
-    float s=icon.Width/(shop.Recipes.Contains(offer)?79f:limited?50f:63f);
-    var link=Point.Empty;
-    Action<string,Rectangle,bool> show=(id,box,native)=>{
+    bool limited=shop.Specials.Contains(offer),header=shop.Recipes.Contains(offer);
+    float s=icon.Width/(header?79f:limited?50f:63f);
+    Action<string,Rectangle,bool,Point> show=(id,box,native,link)=>{
        if(box.Left<0||read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(box,2,2)))return;
        marks.Add(new Mark(box,""){
           Badge=true,ItemId=offer.Id,Upgrade=id,NativeUpgrade=native,UpgradeLink=link});
     };
-    var draw=new List<string>();
-    foreach(string id in targets){
-       // Reuse an upgrade thumbnail only if it is the actual endgame item.
+    // Reuse a lone final item shown by the game. Keep shared destinations
+    // together so they read in the same order as the six slots.
+    if(targets.Length==1){
+       var id=targets[0];
        var seen=offer.Revealed==null?null:offer.Revealed.FirstOrDefault(hit=>hit.Id==id);
-       if(seen!=null)show(id,seen.Box,true);
-       else if(offer.Antique!=null&&offer.Antique.Id==id)show(id,offer.Antique.Box,false);
-       else draw.Add(id);
+       if(seen!=null){show(id,seen.Box,true,Point.Empty);return;}
+       if(offer.Antique!=null&&offer.Antique.Id==id){show(id,offer.Antique.Box,false,Point.Empty);return;}
     }
-    if(draw.Count==0)return;
-    // Use the gutter left of the artwork, clear of the name, price
-    // and any augment below it. Keep the whole group within one row.
-    int cols=draw.Count>3?2:1,rows=(draw.Count+cols-1)/cols;
-    float gap=5*s,height=Math.Min((cols==1?22:10)*s,(54*s-(rows-1)*gap)/rows);
+    // Recipe headers have room for two full-size icons side by side.
+    // The narrow gutters beside ingredient rows and sales need a stack.
+    int cols=targets.Length>3||header&&targets.Length>1?2:1,rows=(targets.Length+cols-1)/cols;
+    float gap=5*s,height=Math.Min((cols==2&&!header?10:22)*s,(54*s-(rows-1)*gap)/rows);
     float width=height*1.35f;
     float right=icon.Left-(limited?20:12)*s,top=icon.Top+(icon.Height-rows*height-(rows-1)*gap)/2;
-    link=new Point(icon.Left,icon.Top+icon.Height/2);
+    var arrow=new Point(icon.Left,icon.Top+icon.Height/2);
     if(read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.FromLTRB(
        (int)(right-cols*(width+gap)),(int)top,icon.Left,(int)(top+rows*(height+gap)))))return;
-    for(int i=0;i<draw.Count;i++){
-       float x=right-width-(i%cols)*(width+gap),y=top+(i/cols)*(height+gap);
-       show(draw[i],Rectangle.Round(new RectangleF(x,y,width,height)),false);
-       link=Point.Empty;
+    for(int i=0;i<targets.Length;i++){
+       float x=right-width-(cols-1-i%cols)*(width+gap),y=top+(i/cols)*(height+gap);
+       show(targets[i],Rectangle.Round(new RectangleF(x,y,width,height)),false,i==cols-1?arrow:Point.Empty);
     }
  }
  static IEnumerable<Found> VisibleGear(Reading read){
@@ -52,9 +49,12 @@ internal static class PlanBadges {
        bool done=read.Backstage.Loadout.EndgameItems.Contains(group.Key);
        List<string> goals;
        if(!needs.Assigned.TryGetValue(group.Key,out goals)&&!done)continue;
-       // Allocate in slot order, including any copy hidden behind a tooltip.
+       // Matches in one row can differ by a few pixels. Sort by row and
+       // then left to right, including copies hidden behind a tooltip.
+       int top=group.Min(t=>t.Box.Top),height=Math.Max(1,group.Max(t=>t.Box.Height));
+       var slots=group.OrderBy(t=>(t.Box.Top-top+height/2)/height).ThenBy(t=>t.Box.Left);
        int copy=0;
-       foreach(var item in group.OrderBy(t=>t.Box.Top).ThenBy(t=>t.Box.Left).Take(done?1:goals.Count)){
+       foreach(var item in slots.Take(done?1:goals.Count)){
           string goal=done?null:goals[copy++];
           var box=item.Box;
           int w=done?Math.Max(14,box.Width*3/10):Math.Max(21,box.Width*43/100);
@@ -62,9 +62,9 @@ internal static class PlanBadges {
           int offset=Math.Max(1,box.Width/25);
           var corner=new Rectangle(Math.Max(0,box.Left-offset),Math.Max(0,box.Top-offset),w,h);
           if(read.Popup!=null&&read.Popup.Box.IntersectsWith(Rectangle.Inflate(corner,2,2))){
-             int top=read.Popup.Box.Bottom;
-             if(top>box.Top+box.Height/3)continue;
-             corner.Y=top+3;
+             int bottom=read.Popup.Box.Bottom;
+             if(bottom>box.Top+box.Height/3)continue;
+             corner.Y=bottom+3;
           }
           marks.Add(new Mark(corner,"",gold:done){Badge=true,Gear=true,ItemId=item.Id,Upgrade=goal});
        }
@@ -85,8 +85,12 @@ internal static class PlanBadges {
     // Visible gear can suppress a redundant hint before the second scan
     // confirms it for the run. Leave the saved inventory untouched.
     var gear=VisibleGear(read).ToArray();
-    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false,
-       visible:gear.Select(item=>item.Id));
+    var visible=gear.Select(item=>item.Id).ToList();
+    // A covered total can leave readable OWNED rows. Use those copies for
+    // badges only and count repeated sightings in different columns once.
+    if(shop!=null)foreach(var column in shop.InspectOnly.Where(s=>s.Owned).GroupBy(s=>s.ColumnX))
+       Requirements.IncludeCopies(visible,column.Select(s=>s.Id));
+    var needs=new Requirements(panel.Loadout,r,read.OriginalShop??shop,includeAlternates:false,visible:visible);
     Inventory(read,marks,gear,needs);
     if(shop==null&&read.SocketHover==null&&read.Popup==null)return notes;
     Action<Vision.AugmentCard,bool> gradeCard=(card,tooltip)=>{

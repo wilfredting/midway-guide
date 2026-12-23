@@ -137,7 +137,7 @@ internal sealed class Requirements {
  readonly string owner;
  // A HUD slot and an OWNED label in several columns can all represent
  // the same copy. Use the largest count from any one observation.
- static void IncludeCopies(List<string> items,IEnumerable<string> observed){
+ internal static void IncludeCopies(List<string> items,IEnumerable<string> observed){
     foreach(var group in observed.GroupBy(id=>id))
        for(int i=items.Count(k=>k==group.Key);i<group.Count();i++)items.Add(group.Key);
  }

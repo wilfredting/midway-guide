@@ -187,12 +187,22 @@ public static partial class Program {
        new[]{sange,belt}.All(row=>marks.Single(m=>m.ItemId==row.Id).Upgrade=="item_kaya_and_sange"),
        "Ogre Axe shows both missing targets in slot order. Sange and its Belt show Kaya and Sange");
     shop.Specials.Add(new Vision.Shelf(axe.Id,800,new Rectangle(1700,490,67,48),Rectangle.Empty));
-    Check(read.Display(false,true).Where(m=>m.ItemId==axe.Id).Select(m=>m.Upgrade).SequenceEqual(both.Concat(both)),
-       "Two missing axes mark both offers with both destinations");
+    Func<bool> bothAxes=()=>read.Display(false,true).Where(m=>m.ItemId==axe.Id)
+       .Select(m=>m.Upgrade).SequenceEqual(both.Concat(both));
+    Check(bothAxes(),"Two missing axes mark both offers with both destinations");
     shop.Recipes.Clear();
     shop.InspectOnly.Add(new Vision.Shelf(axe.Id,-1,axe.Icon,axe.Area));
-    Check(read.Display(false,true).Where(m=>m.ItemId==axe.Id).Select(m=>m.Upgrade).SequenceEqual(both.Concat(both)),
-       "Include the visible axe even when its price is covered");
+    Check(bothAxes(),"Include the visible axe even when its price is covered");
+    const string prism="item_dc_spell_prism",slayer="item_mage_slayer";
+    run.EndgamePins=ItemPins.Empty.With(1,prism).With(4,slayer);
+    var pers=new Vision.Shelf("item_pers",1400,new Rectangle(465,184,79,58),new Rectangle(372,110,264,178));
+    pers.Revealed=new List<Found>{new Found(slayer,new Rectangle(561,198,38,28),1)};
+    read.Shop=new Vision.ShopScan{Recipes={pers}};
+    read.RefreshPlan();
+    var pair=read.Display(false,true).Where(m=>m.ItemId==pers.Id).ToArray();
+    Check(pair.Select(m=>m.Upgrade).SequenceEqual(new[]{prism,slayer})&&pair[0].Box.Right<pair[1].Box.Left&&
+       pair[1].Box.Right<pers.Icon.Left&&pair.Count(m=>!m.UpgradeLink.IsEmpty)==1,
+       "Keep shared destinations together in six-slot order even when the game shows Mage Slayer separately");
     log("Shop destinations · shared components, limited offers and obscured prices");
  }
  static void CheckInventoryDestinations(Action<string> log){
@@ -212,6 +222,11 @@ public static partial class Program {
           .SequenceEqual(new[]{FinalBoss.Wind,boots,prism})&&
        marks.Single(m=>m.ItemId=="item_force_staff").Upgrade==boots,
        "Assign one destination per stone and skip the spare copy and Blink Dagger");
+    // The visual matcher searches a few pixels either side of the slot.
+    read.Inventory[0].Box.Offset(0,1);
+    Check(badges().Where(m=>m.ItemId==stone).OrderBy(m=>m.Box.Left).Select(m=>m.Upgrade)
+          .SequenceEqual(new[]{FinalBoss.Wind,boots,prism}),
+       "A one-pixel shift in a recognized stone keeps destinations in slot order");
     read.Inventory[2].Id=prism;
     read.Inventory[4].Id=prism;
     read.Facts.Screen="Backstage";

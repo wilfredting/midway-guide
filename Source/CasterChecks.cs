@@ -213,6 +213,20 @@ public static partial class Program {
           "Keep the second visible ingredient in the same column inspectable");
        Check(!belt.Marks.Any(m=>m.PurchasePrice>0)&&belt.HoverSlot.Price<=0,
           "A visible icon never supplies a missing price");
+       var price=Line("350",570,638);
+       lines.Add(price);
+       var duplicate=new Vision.Shelf(belt.HoverItem,450,new Rectangle(1730,520,67,48),Rectangle.Empty);
+       Func<Mark[]> offers=()=>{
+          var visit=read();
+          visit.Shop.Specials.Add(duplicate);
+          Check(!visit.Marks.Any(m=>m.PurchasePrice>0),"A covered total never supplies purchase advice");
+          return visit.Display(false,true).Where(m=>m.ItemId==belt.HoverItem).ToArray();
+       };
+       Check(offers().Single().UpgradeLink.X==belt.HoverSlot.Icon.Left,
+          "Rank a readable Belt price ahead of the dearer limited offer even with the column total covered");
+       price.Text="OWNED";
+       Check(offers().Length==0,"An owned Belt under a covered total clears the limited offer too");
+       lines.Remove(price);
        using(var g=Graphics.FromImage(image)){
           g.FillRectangle(Brushes.Black,618,255,480,335);
           g.FillRectangle(Brushes.DarkSlateGray,621,258,474,329);

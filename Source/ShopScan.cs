@@ -10,7 +10,7 @@ public partial class Vision {
  // available slots, affordability, strategy, or the previous highlight.
  internal sealed class Shelf {
     internal string Id;
-    internal int Price;
+    internal int Price,ColumnX;
     internal Rectangle Icon,Pin,Area;
     internal bool Disabled,HasIcon,Pinned,Relic,Owned,Conflict;
     internal List<Readout> Details=new List<Readout>();
@@ -54,6 +54,15 @@ public partial class Vision {
  }
  static Rectangle RowArea(Rectangle icon,Func<int,int> z){
     return new Rectangle(icon.Left-z(6),icon.Top-z(6),z(262),icon.Height+z(14));
+ }
+ static Shelf ComponentRow(Plane plane,List<Readout> lines,int gold,Func<int,int> z,int cx,string part,Rectangle component){
+    int mid=component.Y+component.Height/2;
+    var price=ShopPrice(plane,lines.Where(l=>Math.Abs(l.X-cx)<z(102)&&Math.Abs(l.Y-mid-z(9))<=z(8)),gold,part);
+    var title=lines.FirstOrDefault(t=>Math.Abs(t.X-cx)<z(124)&&Math.Abs(t.Y-mid+z(10))<z(10)&&DB.Key(t.Text)==DB.Key(DB.Name(part)));
+    bool owned=lines.Any(t=>Math.Abs(t.X-cx)<z(120)&&Math.Abs(t.Y-mid-z(9))<=z(10)&&DB.Key(t.Text)=="owned");
+    bool dim=title!=null&&plane.DimmedOffer(title.Box);
+    if(!owned&&dim&&price<0)owned=plane.OwnedComponent(cx,mid,z);
+    return new Shelf(part,price,component,RowArea(component,z)){ColumnX=cx,Owned=owned,Disabled=owned||dim};
  }
  static Dictionary<string,string> EquipmentNames(Pattern[] goods){
    var names=goods.GroupBy(p=>DB.Key(DB.Name(p.Id))).ToDictionary(g=>g.Key,g=>g.First().Id);
@@ -107,17 +116,8 @@ public partial class Vision {
      var matches=Icons(plane,parts.Where(Art.Items.ContainsKey).Select(i=>Art.Items[i]),cx-z(92),total.Y+z(20),z(44),z(543),z(63),z(46),step,.865);
      if(scan.Popup!=null)matches.RemoveAll(m=>scan.Popup.Box.IntersectsWith(m.Box));
      foreach(var part in parts.Distinct())
-     foreach(var component in ComponentSlots(parts,part,matches,lines,cx,total.Y,h,z)){
-       int mid=component.Y+component.Height/2;
-       var price=ShopPrice(plane,lines.Where(l=>Math.Abs(l.X-cx)<z(102)&&Math.Abs(l.Y-mid-z(9))<=z(8)),gold,part);
-       var title=lines.FirstOrDefault(t=>Math.Abs(t.X-cx)<z(124)&&Math.Abs(t.Y-mid+z(10))<z(10)&&DB.Key(t.Text)==DB.Key(DB.Name(part)));
-       bool owned=lines.Any(t=>Math.Abs(t.X-cx)<z(120)&&Math.Abs(t.Y-mid-z(9))<=z(10)&&DB.Key(t.Text)=="owned");
-       bool dim=title!=null&&plane.DimmedOffer(title.Box);
-       if(!owned&&dim&&price<0)owned=plane.OwnedComponent(cx,mid,z);
-       recipe.Parts.Add(new Shelf(part,price,component,RowArea(component,z)){
-           Owned=owned,Disabled=owned||dim
-       });
-     }
+     foreach(var component in ComponentSlots(parts,part,matches,lines,cx,total.Y,h,z))
+       recipe.Parts.Add(ComponentRow(plane,lines,gold,z,cx,part,component));
      var rows=recipe.Parts;
      foreach(var row in rows){
        int top=row.Icon.Bottom;
@@ -138,8 +138,10 @@ public partial class Vision {
               .Where(Art.Items.ContainsKey).Select(k=>Art.Items[k]);
            foreach(var part in Icons(plane,parts,cx-z(92),z(281),z(44),z(543),z(63),z(46),step,.88)){
               if(scan.Popup!=null&&scan.Popup.Box.IntersectsWith(part.Box))continue;
-              if(!scan.InspectOnly.Any(s=>s.Icon.IntersectsWith(part.Box)))
-                 scan.InspectOnly.Add(new Shelf(part.Id,-1,part.Box,RowArea(part.Box,z)){HasIcon=true});
+              if(scan.InspectOnly.Any(s=>s.Icon.IntersectsWith(part.Box)))continue;
+              var visible=ComponentRow(plane,lines,gold,z,cx,part.Id,part.Box);
+              visible.HasIcon=true;
+              scan.InspectOnly.Add(visible);
            }
         }
      }
