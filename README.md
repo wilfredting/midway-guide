@@ -12,6 +12,8 @@ A Windows companion for Dota 2’s Midway of Madness. It reads visible game info
 4. Open **Run guide → Plan** for spending advice and alternative items. In Backstage, click one of the six final items to see its recipe. Use **Replace with** to search ranked alternatives and pin your choice for this run. Slot 1 holds boots and slot 6 holds Wind Waker or Eul’s. Click a pinned item and choose **Reset**, or click **Reset all** to return every slot to the guide. Shop icons show which final items still need each offer. In your inventory and backpack, look in the upper left for the final item a component helps build or a small gold star for a finished item. Hover to see all upgrade paths and grades for equipped augments. A purchase prompt appears only when you have no spare lives.
 5. Compare souvenir stats beside each offer in the shop or on reward cards. Hover over an offer to see how it fits your current souvenirs.
 
+**Core items** — Frontline and Team sustain builds prioritize Ristul’s Devotion unless a teammate already has it. Largo also prioritizes Aghanim’s Scepter. Your pinned items take precedence.
+
 When upgrading from 4.1 or earlier, close the old instance and copy the new executable beside your existing **Guide data** folder. Keep that folder private. It contains settings, progress and any screenshots or diagnostics you save.
 
 ## Updates
