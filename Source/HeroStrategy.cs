@@ -8,8 +8,8 @@ namespace Midway {
 // Preserve observed levels, real offers and the current run's constraints.
 internal sealed class HeroStrategy {
  internal readonly string Chapter;
- internal readonly string[] Priority,Alternate;
- internal readonly HashSet<string> Early,Targets,Defer,Avoid,Vendors;
+ internal readonly string[] Priority,Alternate,Starters;
+ internal readonly HashSet<string> Early,Targets,Defer,Avoid,Vendors,VendorSkips;
  static readonly Dictionary<string,HeroStrategy> All=Read();
  static Dictionary<string,HeroStrategy> Read(){
     var result=new Dictionary<string,HeroStrategy>();
@@ -34,7 +34,14 @@ internal sealed class HeroStrategy {
     Priority=order(data[2]);
     Alternate=data[3]=="-"?null:order(data[3]);
     Early=Items(data[4]);Targets=Items(data[5]);Defer=Items(data[6]);Avoid=Items(data[7]);
-    Vendors=new HashSet<string>(data[8].Split(','));
+    var deals=data[8].Split(',');
+    Vendors=new HashSet<string>(deals.Where(t=>t!="-"&&!t.StartsWith("!")));
+    VendorSkips=new HashSet<string>(deals.Where(t=>t.StartsWith("!")).Select(t=>t.Substring(1)));
+    Starters=data[9].Split(',').Where(t=>t!="-").ToArray();
+ }
+ internal string StarterNote(string id){
+    int rank=Array.IndexOf(Starters,id);
+    return rank<0?null:"Video "+Chapter+" · starter #"+(rank+1);
  }
  static bool Prefer(Run run,string[] boosted,string candidate,string current){
     if(!boosted.Contains(candidate))return false;
@@ -64,7 +71,9 @@ internal sealed class HeroStrategy {
     return adjusted;
  }
  internal bool Discouraged(string item,int stage){
-    return Avoid.Contains(item)||stage<=4&&Defer.Contains(item);
+    // A weak result at the ownership checkpoint can coexist with a
+    // strong late finish. Release the delay after the 3-1 shop.
+    return Avoid.Contains(item)||stage<=FinalBoss.StartStage&&Defer.Contains(item);
  }
  // Missing the first offer does not erase permanent upgrades. Keep
  // unfinished goals in view past 3-1, but retire cheap opening pieces.
@@ -95,9 +104,9 @@ internal sealed class HeroStrategy {
  internal bool Favors(string id,Run run){
    if(id=="bashy.glass_cannon"&&run.Lives==0)return false;
    if(id=="doozy.universal_amplifier"||id=="ditto.duplicate")return true;
-   if(id=="scrolldealer.upgrade_tool")return !run.Hero.EndsWith("_muerta")&&!run.Hero.EndsWith("_largo");
+   if(id=="scrolldealer.upgrade_tool")return true;
    if(id=="eggkeeper.take_egg")return run.Lives>=2;
-   if(id=="souvenirdealer.augment")return run.Relics.Count>0;
+   if(id=="souvenirdealer.augment"&&run.Relics.Count==0)return false;
    return Vendors.Contains(id);
  }
 }

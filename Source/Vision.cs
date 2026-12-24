@@ -472,9 +472,10 @@ public partial class Vision {
    }
    if(shop&&r.Gold<0){a.Mode="Shop · checking gold";return a;}
    bool opening=!shop&&has("choose your free souvenir|door prize");
-   // Only printed card titles prove an offer is available. The old full-screen
-   // souvenir scan also matched curtains, the vendor and the frame of the menu.
-   var relics=shop?coach2.PaidRelics().Where(p=>!priorRelics.Contains(p.Id)).ToList():coach2.Relics();
+   // Start from printed titles. A full-screen artwork search can also
+   // match curtains, the vendor and the frame of the menu.
+   bool door=opening&&coach2.AtDoor;
+   var relics=shop?coach2.PaidRelics().Where(p=>!priorRelics.Contains(p.Id)).ToList():coach2.Relics(door);
    if(souvenirDialog){
       // A real card can be absent from the Tier 4+ sample. Keep unranked
       // cards local to this dialog, out of the wishlist and owned build.
@@ -504,11 +505,12 @@ public partial class Vision {
    // Crumpy has three equally spaced cards. Align from the printed titles and keep
    // the square centered on the circular artwork, including the random upgrade.
    int[] columns={w/2-z(156),w/2+z(161),w/2+z(477)};
-   // A narrow title can be truncated by OCR. Recover only a missing
-   // Crumpy card from its medal, inside the confirmed reward dialog.
-   if(crumpy&&offers.Count>0){
+   // Door prizes use the same medal row as later Crumpy rewards. Require
+   // a printed title on that row before filling gaps from the artwork.
+   Func<int,bool> hasTitle=x=>offers.Values.Any(t=>Math.Abs(t.X-x)<z(36)&&Math.Abs(t.Y-z(417))<z(20));
+   if((opening||crumpy)&&columns.Any(hasTitle)){
       foreach(int x in columns){
-         if(offers.Values.Any(t=>Math.Abs(t.X-x)<z(36)&&Math.Abs(t.Y-z(417))<z(20)))continue;
+         if(hasTitle(x))continue;
          string id=MedalAt(screen,x,z(358),z(59),r.Hero)??MedalAt(screen,x,z(358),z(63),r.Hero);
          if(id==null||offers.ContainsKey(id)||!relics.Any(p=>p.Id==id))continue;
          offers[id]=new Readout(DB.Name(id),new Rectangle(x-z(31),z(386),z(62),z(62)));
@@ -538,7 +540,7 @@ public partial class Vision {
    if(!shop&&offers.Count>=2)eventCard=true;
    if(!shop&&eventCard&&(offers.Count>=2||offers.Count==1&&!has("choose your free souvenir|door prize"))){
      var good=Drawback.Rank(relics,offers,labels,r,z,true).First();
-     a.DoorPrize=opening&&r.Stage<=1;
+     a.DoorPrize=door;
      a.Facts.Screen="Reward";
      var selected=offers[good.Id];
      var box=layout?new Rectangle(selected.X-z(29),z(329),z(58),z(58)):selected.Box;

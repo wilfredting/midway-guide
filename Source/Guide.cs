@@ -111,7 +111,7 @@ public partial class Desk {
      case 1:rows=relics;break;
      case 2:rows=aug;break;
      case 3:rows=c.Plan();break;
-     case 4:rows=c.Vendors().GroupBy(t=>t.Id.Split('.')[0]).Select(t=>t.First()).ToList();break;
+     case 4:rows=c.Vendors().Where(t=>!t.VendorSkip).GroupBy(t=>t.Id.Split('.')[0]).Select(t=>t.First()).ToList();break;
      default:
        rows=Upgrades.Milestones();
        break;
@@ -148,7 +148,8 @@ public partial class Desk {
           var e=new SouvenirEvidence(c,p.Id);
           T((e.Key?"★ ":"")+label,139,y,253,44,14,e.Key?gold:white,true);
           T(e.Overall,401,y+1,349,21,13,mint,true);
-          T(e.Fit,401,y+21,349,21,12,sub);
+          string starter=c.AtDoor?c.Strategy.StarterNote(p.Id):null;
+          T(starter??e.Fit,401,y+21,349,21,12,sub);
        }else{
           T(label,139,y,Detail==2?336:258,44,14,highlight?mint:white,true);
           T(detail,Detail==2?478:401,y,Detail==2?271:parts?260:349,44,13,sub);

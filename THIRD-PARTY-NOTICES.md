@@ -14,7 +14,7 @@ The app icon in `Source/Midway.ico` is an AI-assisted illustration based on the 
 
 ## Strategy
 
-The strategy tables include item priorities, skill choices and chapter timestamps based on [thewondercow’s Midway guide](https://www.youtube.com/watch?v=VjzXnWd2TuE). The video remains the creator’s work.
+The guide adapts selected recommendations from thewondercow’s [updated hero sheets and boss practice guide](https://www.youtube.com/watch?v=MWS-WJSN5g0) and [earlier Midway analysis](https://www.youtube.com/watch?v=VjzXnWd2TuE). The videos and [MoM Danger Room](https://steamcommunity.com/sharedfiles/filedetails/?id=3861480948) remain the creator’s work.
 
 ## Optional services
 

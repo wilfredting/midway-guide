@@ -77,9 +77,11 @@ public static partial class Program {
        if(i==6){
           Check(action.Why.Contains("Wraps"),"Reserve the six slots and keep the Wraps pin");
           var hidden=result.Shop.Recipes.Single(t=>t.Id==wraps).Antique;
-          Check(hidden!=null&&hidden.Id=="item_dc_arcanists_armor"&&result.Backstage.Loadout.Alternates.Contains(hidden.Id)&&
-             !result.Display(false,true).Any(m=>m.Upgrade==hidden.Id),
-             "Recognize Arcanist's Armor behind the tent without highlighting a backup");
+          var marks=result.Display(false,true);
+          var build=result.Backstage.Loadout;
+          Check(hidden!=null&&hidden.Id=="item_dc_arcanists_armor"&&build.EndgameItems.Contains(hidden.Id)&&
+             marks.Any(m=>m.ItemId==wraps&&m.Upgrade==hidden.Id)&&!marks.Any(m=>build.Alternates.Contains(m.Upgrade)),
+             "Mars · show the Armor route on pinned Wraps without highlighting backup items");
           var invested=run.Clone();invested.Owned.Add(wraps);
           var updated=new Reading{State=invested,Shop=result.Shop,Backstage=new Coach(invested).Forecast()};
           updated.Facts.Screen="Shop";

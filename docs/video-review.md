@@ -1,8 +1,30 @@
-# Midway Guide review against thewondercow’s analysis
+# Midway Guide video reviews
+
+## Updated hero sheets and Encore practice
+
+The [new video](https://www.youtube.com/watch?v=MWS-WJSN5g0) covers boss practice first. The [31 hero sheets](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=615s) follow. The chapter times in the [strategy table](../Source/Data/strategy.tsv) point to each hero’s first screen. Pause on the next two screens for items, vendors and souvenirs.
+
+| Decision | What changed in Midway Guide |
+|---|---|
+| [Opening souvenir](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=630s) | Favor up to three leading positive starters per hero. Examples include Raging Rotor for Axe, Voodoo Staff for Void Spirit and Ball of Light for Largo. Hover at the door to see the chapter and rank. A skill unlock, build fit or printed cost can still change the pick. |
+| [Shopping for Stage 3-1](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=742s) | Use the ownership comparison to plan the last stages. A first shop appearance only establishes availability. For [Lina](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=792s), prioritize Spell Prism and consider Wand of the Brine. Delay Dragon Lance and Hydra’s Breath through the 3-1 shop. A later attack build can use them. Maelstrom stays discouraged. |
+| [Vendor comparisons](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=815s) | The creator now accounts for difficulty, round and prior team deaths. Keeno favors cooldown reduction on Mars and Lina, area on Axe. A learned skill with a matching souvenir or socket can change that decision. Even or sparse results fall back to the build and Tier 4+ history. A skipped choice alone cannot trigger a recommendation. |
+| [Common vendor picks](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=835s) | Prefer Doozy’s amplifier, Pogo’s upgrader, affordable duplication at Ditto and Eggmund’s egg with spare lives. Pogo now includes Largo and Muerta. Some Asmodeal trades looked better after adjustment. The guide still protects maximum lives and recommends Leave. |
+| [Encore wheels](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=512s) | Once the planned escape is owned, the last shop reminds the player to dodge the wheels. Combat stays quiet. The [practice drill](../START%20HERE.md#practicing-the-final-boss) explains movement speed, the transformed phase, realistic gold and replaying a build in Danger Room. |
+
+### How much weight the new evidence gets
+
+The [larger sample](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=675s) adds Puppet King and Insanity games for item and souvenir comparisons. Some quick losses are missing. Longer runs also have more time to afford expensive gear. These are comparisons against a hero’s average, and they cannot predict an individual player’s outcome. The [largest starter changes](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=980s) often came from small earlier samples. For example, Nothl Spear on Mars and Slyrak’s Heart on Hoodwink both moved below average. Neither gets a starter bonus.
+
+The creator used a separate sample for [3-1 ownership and vendors](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=775s). Skill builds continue to use the larger hero scan. The guide keeps its existing skill orders and souvenir adjustments. It stores selected recommendations from the sheets. All displayed percentages, counts and vendor ALT comparisons still use local data. The video adds no records to those totals.
+
+At the door, [Coach.Relics](../Source/Coach.cs) gives the first three selected starters 0.06, 0.04 and 0.02 score units respectively. The popularity term falls from 0.23 to 0.02 times pick rate. These are local ranking weights. In the Hoodwink example below, Gummy Vitamin now beats Bandit’s Net and Lightning General’s Hat at equal cost. After the opening, free rewards use final ownership evidence and current build fit. Paid offers use purchase records. Neither inherits starter rank or door popularity.
+
+## Earlier analysis and baseline
 
 I reviewed the [35-minute video](https://www.youtube.com/watch?v=VjzXnWd2TuE) using its complete transcript and selected on-screen charts and hero sheets. I checked the guide’s strategy data for all 31 heroes. I did not transcribe every cell of every hero sheet. The numerical examples below distinguish the creator’s estimates from a replay of the guide with its December 20 Tier 4+ data.
 
-**The next change I’d test is reducing the influence of pick frequency at the door.** In the Hoodwink example it reverses the choice between Gummy Vitamin and Bandit’s Net. The next two priorities are to make every reroll name a target and to distinguish an item’s first appearance from an early round.
+The following sections preserve the earlier review and its measurements. The opening comparison and the item and vendor priorities have since changed as described above.
 
 ## What changed in the guide
 
@@ -27,7 +49,7 @@ Here is what the guide’s own [bundled data](../Source/Data/tier4.gz) shows for
 
 **Gummy Vitamin had the best observed opening result. Bandit’s Net was the most popular.** Each pick rate uses the times that card appeared, across many different sets of three. The figures cannot establish which card would have won this run.
 
-[Coach.Relics](../Source/Coach.cs) discounts small samples, doubles the opening difference and adds 0.23 times the pick rate. In this example the popularity term adds 0.157 to the Net’s score and 0.025 to Gummy’s. After the three visible costs, the Net wins by about 0.0016 guide score units. That margin has no interpretation as a win probability.
+The previous formula discounted small samples, doubled the opening difference and added 0.23 times the pick rate. In this example the popularity term added 0.157 to the Net’s score and 0.025 to Gummy’s. After the three visible costs, the Net won by about 0.0016 guide score units. That margin has no interpretation as a win probability.
 
 **Sensitivity check across all heroes.** I started each hero at round one with Boots, no souvenirs and no visible costs. I kept offers with a recorded win rate and at least 100 opening picks. For the 810 qualifying hero and souvenir combinations I compared the highest score for each hero with the highest score after subtracting just the popularity term. The leader changed for **8 of 31 heroes** — Bex & Bogg, Keeper of the Light, Kez, Muerta, Snapfire, Spirit Breaker, Troll Warlord and Venomancer. Hoodwink’s top choice across its whole pool stayed the same, while the winner among these three cards changed. This measures sensitivity to the formula. It cannot tell us how often those cards appear together or how many extra games a change would win.
 
@@ -55,9 +77,9 @@ The [stat chart at 22:00](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1320s) g
 
 In the supplied shop, the pure −3 Strength on Void Stone reads **HIGH**. The −12 Agility under the Scurry bonus reads **≈0**. Scurry still has to justify its price and fit the build. The [clean-component strategy at 22:15](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1335s) suggests that a fresh offer often arrives within two or three shops or rolls. The guide makes no guarantee and retains exceptions for urgent upgrades and limited inventory space.
 
-## Remaining improvements in priority order
+## Proposals from the earlier review
 
-| Priority | Evidence and current behavior | Proposed change and check |
+| Priority | Evidence and behavior at the time | Proposed change and check |
 |---|---|---|
 | 1. Opening picks | [Starting results at 3:12](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=192s). The new panel explains the score, but popularity can still outweigh outcomes. [Coach.Relics](../Source/Coach.cs) even keeps the opening popularity term in later free rewards. | Compare the current rule against using popularity only for close, uncertain openings. Remove opening popularity from later rewards in the experiment. Test on held-out offers with the same hero, stage and build. Keep paid and final-set samples separate. |
 | 2. Reroll targets | [Costs and timing at 26:57](https://www.youtube.com/watch?v=VjzXnWd2TuE&t=1617s). Early rolls also raise future prices. [PaidSearch](../Source/ShopBudget.cs) checks pre-boss timing, price, reserves and a named item. The alternate reroll can still suggest a generic search between bosses in Stage 3. [Free rolls](../Source/ShopPlan.cs) generally wait until the Stage 3 boss or final shop. | Share the target check between primary and alternate suggestions. Require a missing, affordable item or usable augment, show its name and retain the visible price. Test earlier pre-boss free rolls separately. Verify that a routine mid-stage shop never invites the player to risk a useful buy on unspecified gear. |

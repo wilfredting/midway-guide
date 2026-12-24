@@ -129,8 +129,8 @@ public static partial class Program {
     read.Inventory.Add(new Found(stone.Id,new Rectangle(1581,1257,81,60),1));
     var marks=read.Display(false,true);
     Check(!marks.Any(m=>m.ItemId==hat.Id||m.ItemId==boots.Id),"Owned Force Staff covers Fluffy Hat and owned boots need no arrow");
-    Check(marks.Where(m=>m.ItemId==stone.Id).Select(m=>m.Upgrade).SequenceEqual(new[]{"item_dc_spell_prism"})&&
-       !marks.Any(m=>m.Box==stone.Icon),"One stone covers Force Boots. Show only Spell Prism beside the second stone");
+    Check(marks.Where(m=>m.ItemId==stone.Id).Select(m=>m.Upgrade).SequenceEqual(new[]{"item_dc_force_boots"})&&
+       !marks.Any(m=>m.Box==stone.Icon),"One stone covers Spell Prism. Show only Force Boots beside the second stone");
     run.Owned.Add(stone.Id);
     run.Owned.Remove("item_force_staff");
     read.RefreshPlan();
@@ -219,13 +219,13 @@ public static partial class Program {
     var marks=badges();
     Check(marks.Length==4&&marks.All(m=>!m.Gold)&&
        marks.Where(m=>m.ItemId==stone).OrderBy(m=>m.Box.Left).Select(m=>m.Upgrade)
-          .SequenceEqual(new[]{FinalBoss.Wind,boots,prism})&&
+          .SequenceEqual(new[]{FinalBoss.Wind,prism,boots})&&
        marks.Single(m=>m.ItemId=="item_force_staff").Upgrade==boots,
-       "Assign one destination per stone and skip the spare copy and Blink Dagger");
+       "Assign stones in shopping priority order and skip the spare copy and Blink Dagger");
     // The visual matcher searches a few pixels either side of the slot.
     read.Inventory[0].Box.Offset(0,1);
     Check(badges().Where(m=>m.ItemId==stone).OrderBy(m=>m.Box.Left).Select(m=>m.Upgrade)
-          .SequenceEqual(new[]{FinalBoss.Wind,boots,prism}),
+          .SequenceEqual(new[]{FinalBoss.Wind,prism,boots}),
        "A one-pixel shift in a recognized stone keeps destinations in slot order");
     read.Inventory[2].Id=prism;
     read.Inventory[4].Id=prism;
@@ -448,7 +448,7 @@ public static partial class Program {
     var lina=new Run{Hero="npc_dota_hero_lina",Spent=8,Ranks=new[]{3,2,1,2,0,0,0}};
     var guide=new Coach(lina);
     Func<Pick> keeno=()=>guide.Vendors().First(p=>p.Id.StartsWith("tonko."));
-    Check(keeno().Id=="tonko.aoe_bonus","Lina keeps the general Keeno preference without Splintered Bolt");
+    Check(keeno().Id=="tonko.cooldown_reduction"&&keeno().Why=="Video 13:12","Lina starts with the adjusted Keeno choice");
     Check(guide.NextSkill()=="lina_dragon_slave_dc","Lina 3/2/1/2 finishes Dragon Slave");
     lina.AddRelic("splintered_bolt");
     Check(keeno().Id=="tonko.cooldown_reduction"&&keeno().Why.Contains("Laguna Blade")&&keeno().Source=="splintered_bolt",

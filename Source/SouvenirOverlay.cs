@@ -30,6 +30,8 @@ internal sealed class SouvenirLabel {
        if(hover){
           Details.Add("Door "+opening.Text.Replace("%"," pp")+(Picked==null?"":" · "+Picked));
           if(row!=null&&row.offered>0)Details.Add(n.ToString("N0")+" picks in "+row.offered.ToString("N0")+" offers");
+          string starter=coach.Strategy.StarterNote(id);
+          if(starter!=null)Details.Add(starter);
        }
     }
     Warning=Evidence.End.Known||opening.Known?

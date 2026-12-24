@@ -229,7 +229,7 @@ internal sealed class Requirements {
     }
     return null;
  }
- internal void Rank(Run r,BuildPlan build,Dictionary<string,Pick> stock){
+ internal void Rank(Run r,BuildPlan build,Dictionary<string,Pick> stock,HashSet<string> consumed){
     foreach(var pick in stock.Values.Where(p=>plan.Replaced(p.Id)||plan.Replaced(p.Goal)).ToArray())stock.Remove(pick.Id);
     foreach(string id in stock.Keys.Where(plan.OtherBoots).ToList())stock.Remove(id);
     foreach(var p in stock.Values.Where(p=>plan.OtherBoots(p.Goal))){
@@ -253,6 +253,9 @@ internal sealed class Requirements {
        if(r.AvoidDuplicate(id)||HeroStrategy.For(r.Hero).Discouraged(id,r.Stage))continue;
        bool core=plan.CoreItems.Contains(goal);
        bool alternative=plan.Alternates.Contains(goal);
+       // A backup Apex alone should not put spent Treads ingredients
+       // back on the shopping list. An active goal can need a fresh copy.
+       if(alternative&&consumed.Contains(id))continue;
        Pick p;
        if(!stock.TryGetValue(id,out p))stock[id]=p=new Pick(id,.12,"Build option");
        if(plan.Change!=null&&core&&!FinalBoss.IsEscape(goal)){

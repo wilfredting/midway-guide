@@ -1,9 +1,41 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckOpeningMedal(Action<string> log){
+    // Ursa's 1440p opening. Keep the actual OCR error even on Windows
+    // versions that can read the apostrophe and the following letters.
+    var lines=new List<Readout>{
+       Line("Ursa",773,1218),Line("CRUMPY",548,413),Line("Choose your free souvenir!",548,454),
+       Line("ZARUWNA CAPE",972,540),Line("DIRTY CLAWS",1394,540),Line("CLASZUREME CLOAK",1816,540)};
+    var run=new Run{Hero="npc_dota_hero_ursa",Stage=1};
+    using(var frame=new Bitmap(2560,1440)){
+       foreach(string id in new[]{null,"dirty_claws","tailwind"}){
+          if(id!=null)using(var g=Graphics.FromImage(frame)){
+             var art=Art.Icons[Vision.RelicPrefix+id];
+             int side=Math.Min(art.Width,art.Height);
+             g.DrawImage(art,new Rectangle(1033,438,79,79),
+                new Rectangle((art.Width-side)/2,(art.Height-side)/2,side,side),GraphicsUnit.Pixel);
+          }
+          var eye=new Vision(true);eye.Arm(run.Hero);
+          var read=eye.Evaluate(lines,new Plane(frame),run.Clone(),new Profile());
+          if(id!="tailwind"){
+             Check(read.Mode=="Checking reward cards"&&read.Primary.Box.IsEmpty,
+                "An absent or duplicate medal cannot confirm the third door prize");
+             continue;
+          }
+          var cards=read.Display(false,true).Where(m=>m.Souvenir!=null).OrderBy(m=>m.Box.X).ToArray();
+          Check(read.DoorPrize&&read.Mode=="Souvenir"&&read.State.Relics.Count==0&&
+             cards.Select(m=>m.ItemId).SequenceEqual(new[]{"tailwind","dirty_claws","clasureme_cloak"})&&
+             cards[0].Box.Contains(1072,478)&&cards.Any(m=>m.Box==read.Primary.Box&&m.ItemId==read.Primary.ItemId),
+             "Ursa · recover Zaru'Kina Cape and mark one of three opening medals · "+read.Summary);
+       }
+    }
+    log("Ursa · opening medal recovery, missing artwork and duplicate offers");
+ }
  static void CheckMedalArt(Action<string> log){
    int count=0;
    foreach(var id in DB.Costs.Keys.Where(s=>s.StartsWith(Vision.RelicPrefix))){

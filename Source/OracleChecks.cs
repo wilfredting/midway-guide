@@ -63,7 +63,8 @@ public static partial class Program {
               at+"hero, stage or wallet "+run.Hero+" "+run.Stage+" "+run.Gold);
         Check(mark!=null&&mark.Title==actions[i]&&mark.Box.Contains(xs[i],ys[i]),at+result.Summary+" · expected "+actions[i]);
         if(prices[i]>0)Check(mark.Why.StartsWith(prices[i].ToString("N0")+" gold"),at+"exact price");
-        if(i==1||i==3||i==4||i==5||i==6||i==12)Check(mark.Why.Contains("Video 6:28"),at+"Oracle strategy");
+        if(i==1||i==3||i==4||i==5||i==6)Check(mark.Why.Contains("Video 14:11"),at+"Oracle strategy");
+        if(i==12)Check(mark.Why.StartsWith("Tier 4+"),at+"Use local evidence for a neutral vendor comparison");
         if(i==5||i==6)Check(mark.Why.Contains("Spell Prism"),at+"Orb serves the active recipe");
         if(i==8||i==9)Check(mark.BuildId=="item_ristuls_devotion"&&run.Lives==1&&
            run.Gold-mark.PurchasePrice>=run.Budget.Life+result.Backstage.Loadout.Escape.Estimate&&

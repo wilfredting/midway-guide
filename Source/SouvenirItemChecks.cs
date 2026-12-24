@@ -46,7 +46,7 @@ public static partial class Program {
     Check(raw.Goal==raw.Id&&raw.Why.Contains("Napalm Array")&&raw.Why.Contains("attack damage")&&
        raw.Score>plain.Single(p=>p.Id==raw.Id).Score,"Napalm prioritizes attack damage");
     Check(picks.Single(p=>p.Id=="item_demon_edge").Why.Contains("Napalm Array"),"Napalm goal carries to components");
-    Check(picks.Single(p=>p.Id=="item_soul_booster").Score<.1,"Souvenir cannot override avoid list");
+    Check(picks.Single(p=>p.Id=="item_maelstrom").Score<.1,"Napalm alone cannot override Gyrocopter's Maelstrom warning");
     var penalty=Drawback.Parse("DAMAGE: -5");
     var damageCost=penalty.Cost(run);
     run.RemoveGear("napalm_array");
@@ -65,8 +65,8 @@ public static partial class Program {
     var baseOption=guideForMars.Vendors().First(p=>p.Id=="tonko.cooldown_reduction");
     mars.AddRelic("boomstick");
     var keeno=guideForMars.Vendors().Where(p=>p.Id.StartsWith("tonko.")).ToList();
-    Check(keeno.First().Id=="tonko.aoe_bonus"&&keeno.Any(p=>p.Id==baseOption.Id&&p.Source=="boomstick"&&p.Score>baseOption.Score),
-       "Boomstick improves the fallback trade without replacing the video choice");
+    Check(keeno.First().Id==baseOption.Id&&keeno.First().Source=="boomstick"&&keeno.First().Score>baseOption.Score,
+       "Boomstick reinforces the adjusted cooldown preference");
     mars.Lives=0;
     Check(SouvenirItems.VendorSource(mars,"zappy.spell_amp")==null,"No preference for trading resistance on the last life");
     using(var image=new Bitmap(2560,1440)){

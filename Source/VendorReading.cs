@@ -87,6 +87,7 @@ public partial class Vision {
     var choices=Locate(vendors,titles,p=>p.Label);
     if(choices.Count==0)return false;
     var visible=vendors.Where(p=>choices.ContainsKey(p.Id)).ToList();
+    if(visible[0].VendorSkip)return false;
     var best=visible[0];var cardTitle=choices[best.Id];
     read.Facts.Screen="Vendor";
     read.Mode="Vendor";

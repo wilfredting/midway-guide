@@ -10,7 +10,7 @@ internal sealed class FinalBoss {
  internal const int StartStage=9; // 3-1, after two sets of four rounds
  internal static bool IsEscape(string id){return id==Euls||id==Wind;}
  internal readonly bool HasEuls,Done,Active;
- readonly bool stopAtEuls,hasWind,early;
+ readonly bool stopAtEuls,hasWind,early,finalShop;
  internal bool Skip(string id){
     return id==Wind&&(early||stopAtEuls)||id==Euls&&(early||hasWind);
  }
@@ -22,11 +22,13 @@ internal sealed class FinalBoss {
     HasEuls=hasWind||r.Owned.Contains(Euls);
     Done=hasWind||stopAtEuls&&HasEuls;
     early=r.Stage<StartStage;
+    finalShop=r.FinalShop;
     Active=!Done&&!early;
     Target=Done?null:HasEuls?Wind:Euls;
     if(!Done)Estimate=Math.Max(0,DB.Cost(Target)-DB.Parts[Target].Where(r.Owned.Contains).Sum(k=>Math.Max(0,DB.Cost(k))));
  }
  internal string Summary {get{
+    if(finalShop&&Done)return (hasWind?"Wind Waker":"Eul's")+" owned · dodge Encore wheels";
     if(hasWind)return "Final boss · Wind Waker owned";
     if(stopAtEuls)return Done?"Final boss · Eul's owned":Active?"Final boss · secure Eul's":"Stage 3 · Eul's";
     if(!Active)return HasEuls?"Stage 3 · upgrade Eul's to Wind Waker":"Stage 3 · Eul's → Wind Waker";

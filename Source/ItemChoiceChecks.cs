@@ -29,8 +29,10 @@ public static partial class Program {
     var next=run.Clone();next.Relics.Clear();next.AddRelic("smoldering_soul");
     var revised=new Coach(next).Forecast().Loadout;
     Check(revised.EndgameItems[0]=="item_guardian_greaves"&&revised.EndgameItems[1]=="item_black_king_bar"&&
-       revised.EndgameItems[2]=="item_hydras_breath"&&revised.EndgameItems.Distinct().Count()==6&&
-       next.Owned.SequenceEqual(new[]{"item_boots"})&&next.Pin==null,"Replan around fixed positions without purchases or shop pins");
+       revised.EndgameItems[2]=="item_satanic"&&!revised.EndgameItems.Contains("item_hydras_breath")&&
+       revised.EndgameItems.Distinct().Count()==6&&
+       next.Owned.SequenceEqual(new[]{"item_boots"})&&next.Pin==null,"Replan around fixed positions without purchases or shop pins · "+
+       string.Join(", ",revised.EndgameItems));
     next.ResetItems(0);
     var reset=new Coach(next).Forecast().Loadout;
     Check(reset.Boots=="item_treads_of_ermacor"&&reset.EndgameItems[1]=="item_black_king_bar","Reset boots to the new souvenir's pick");
@@ -38,11 +40,15 @@ public static partial class Program {
     Check(new Coach(next).Forecast().Loadout.EndgameItems.SequenceEqual(new Coach(new Run{Hero=run.Hero,
        Stage=9,Lives=3,Owned={"item_boots"},Relics={"smoldering_soul"}}).Forecast().Loadout.EndgameItems),
        "Reset all against the latest plan");
+    next.Stage=10;
+    Check(new Coach(next).Forecast().Loadout.EndgameItems.Contains("item_hydras_breath"),
+       "Lina · the attack build can add Hydra's Breath after the 3-1 delay");
     run.Hero=DB.Sniper;
     Check(!run.EndgamePins.Any,"Pins end with the hero");
     log("Endgame pins · slot stability, scan isolation and resets");
     CheckEulsChoice(log);
-    var staff=new Run{Hero="npc_dota_hero_lina",Stage=9,Lives=3,Owned={"item_mystic_staff"},Relics={"splintered_bolt"}};
+    // Oracle's default build reserves Mystic Staff only for Wind Waker.
+    var staff=new Run{Hero="npc_dota_hero_oracle",Stage=9,Lives=3,Owned={"item_mystic_staff"}};
     var withWind=new Coach(staff).Forecast().Loadout;
     Check(withWind.Options(1,"arcane blink").Length==0&&withWind.Choose(staff,5,FinalBoss.Euls)&&
        new Coach(staff).Forecast().Loadout.Options(1,"arcane blink").Single().Enabled,
@@ -55,7 +61,7 @@ public static partial class Program {
     var run=new Run{Hero="npc_dota_hero_lina",Stage=9,Lives=3,Gold=7000,Owned={FinalBoss.Wind}};
     var plan=new Coach(run).Forecast().Loadout;
     string old=plan.EndgameItems[1],bkb="item_black_king_bar";
-    Check(old=="item_octarine_core"&&plan.Choose(run,1,bkb),"Replace Octarine Core with BKB");
+    Check(old=="item_dc_spell_prism"&&plan.Choose(run,1,bkb),"Replace Spell Prism with BKB");
     var shop=new Vision.ShopScan{Recipes={Quote(old,5100),Quote(bkb,4050)}};
     Check(new Coach(run).Forecast().FocusId!=old&&Decide(run,shop).ItemId==bkb,
        "Supersede the replaced item's video priority in the plan and purchase decision");
@@ -161,11 +167,21 @@ public static partial class Program {
     var read=new Reading{State=run,Backstage=plan,ShoppingBreak=true,Shop=new Vision.ShopScan()};
     foreach(string id in new[]{FinalBoss.Euls,FinalBoss.Wind,"item_mystic_staff","item_wind_lace"})
        read.Shop.Singles.Add(new Vision.Shelf(id,1000,new Rectangle(500+90*read.Shop.Singles.Count,100,60,40),Rectangle.Empty));
-    var needed=read.Display(false,true).Where(m=>m.Badge).Select(m=>m.ItemId).ToArray();
+    var badges=read.Display(false,true).Where(m=>m.Badge).ToArray();
+    var needed=badges.Select(m=>m.ItemId).ToArray();
     Check(needed.Contains(FinalBoss.Euls)&&needed.Contains("item_wind_lace")&&!needed.Contains(FinalBoss.Wind)&&
-       !needed.Contains("item_mystic_staff"),"Illuminate only the pinned escape and its ingredients");
+       badges.Single(m=>m.ItemId=="item_mystic_staff").Upgrade=="item_wand_of_the_brine",
+       "The pinned escape stops at Eul's. Mystic Staff still builds Lina's Wand of the Brine");
     run.Owned.Add(FinalBoss.Euls);
     Check(!new FinalBoss(run).Active&&!new Coach(run).Forecast().Escape.Contains("Wind Waker"),"An owned pinned Eul's completes the escape");
+    var last=run.Clone();
+    Check(!new FinalBoss(last).Summary.Contains("wheels"),"Keep the wheels reminder for the final shop");
+    last.Stage=13;
+    Check(new FinalBoss(last).Summary.Contains("Eul's owned · dodge Encore wheels"),"The last shop respects the pinned escape");
+    last.ResetItems(5);
+    Check(!new FinalBoss(last).Summary.Contains("wheels"),"Keep the unfinished Wind Waker goal visible");
+    last.Owned.Add(FinalBoss.Wind);
+    Check(new FinalBoss(last).Summary.Contains("Wind Waker owned · dodge Encore wheels"),"Encore reminder after Wind Waker");
     run.ResetItems(5);
     Check(new FinalBoss(run).Target==FinalBoss.Wind,"Reset resumes Wind Waker");
     run.Owned.Clear();run.Owned.Add(FinalBoss.Wind);

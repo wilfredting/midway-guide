@@ -6,6 +6,7 @@ namespace Midway {
 public class Pick {
  public string Id,Why;public double Score;
  internal Row Dialog;
+ internal bool VendorSkip;
  internal string Goal,Source; // A stage or souvenir goal, also carried by a direct ingredient.
  public Pick(string id,double value,string why){Id=id;Why=why;Score=value;}
  public string Label{get{return DB.Name(Id);}}
@@ -178,17 +179,26 @@ public class Coach {
     Row[] rows;
     return S.dialogs.TryGetValue("DoorPrize",out rows)?rows:new Row[0];
  }}
- public List<Pick> Relics(){
+ internal bool AtDoor{get{return R.Stage==1&&R.Relics.Count==0;}}
+ public List<Pick> Relics(){return Relics(AtDoor);}
+ internal List<Pick> Relics(bool opening){
     var plan=new BuildPlan(R);
     var result=new List<Pick>();
-    var openings=DoorPrizes;
-    var extra=openings.Where(o=>o.option!=null&&!S.souvenirs.Any(s=>s.souvenir==o.option)).Select(o=>new Row{souvenir=o.option});
+    var openings=opening?DoorPrizes:new Row[0];
+    var starters=opening?Strategy.Starters:new string[0];
+    var extra=openings.Select(o=>o.option).Where(id=>id!=null).Concat(starters)
+       .Except(S.souvenirs.Select(s=>s.souvenir)).Select(id=>new Row{souvenir=id});
     foreach(var x in S.souvenirs.Concat(extra)){
        string id=x.souvenir;if(R.Relics.Contains(id))continue;
        var op=openings.FirstOrDefault(o=>o.option==id);
-       var metric=(R.Stage<=1&&op!=null)?op:x;
-       double value=.4+(SouvenirEvidence.Outdated?.35:1)*(Evidence(metric,S.wr)*2+(op==null?Math.Min(.15,x.rate):op.pick_rate*.23));
-       string why=(op!=null&&R.Stage<=1&&op.offered>0)?Math.Round(op.pick_rate*100)+"% picked at the door":"Fits this hero’s clear history";
+       // A common opening is weak evidence. Keep its frequency out of
+       // subsequent rewards and never substitute end results at the door.
+       double frequency=opening?(op==null?0:op.pick_rate*.02):Math.Min(.15,x.rate);
+       double value=.4+(SouvenirEvidence.Outdated?.35:1)*(Evidence(opening?op:x,S.wr)*2+frequency);
+       // The sheet is an ordered preference, never a second replay sample.
+       int rank=Array.IndexOf(starters,id);
+       if(rank>=0)value+=.06-.02*rank;
+       string why=opening?(op==null?"No opening sample":"Tier 4+ · door prize"):"Fits this hero’s clear history";
        var fit=new SouvenirEvidence(this,id);
        double affinity=0;
        for(int i=0;i<DB.Skills[R.Hero].Length;i++){
@@ -199,11 +209,12 @@ public class Coach {
             affinity=fit.Rating=="Conditional"?Math.Max(affinity,bonus*.5):affinity+bonus;
             why="Boosts "+DB.Name(skill);
          }
-         if(R.Stage==1&&R.Spent==0&&DB.Early.Contains(id)){value+=.12;why="Early "+DB.Name(skill);}
+         if(opening&&R.Spent==0&&DB.Early.Contains(id)){value+=.12;why="Early "+DB.Name(skill);}
        }
        if(plan.Invested&&plan.Matches(id)){value+=.065;why=plan.Direction+" · "+SouvenirItems.Primary(id);}
        value+=affinity;
        if(fit.Rating!="Neutral")why=fit.Fit;
+       else if(rank>=0)why=Strategy.StarterNote(id);
        result.Add(new Pick(id,value+fit.Adjustment,why));
     }
     return result.OrderByDescending(x=>x.Score).ToList();
@@ -483,7 +494,7 @@ public class Coach {
      }
    }
    Loadout=new EndgamePlan(R,plan,map,shop,boss);
-   Loadout.Needs.Rank(R,plan,map);
+   Loadout.Needs.Rank(R,plan,map,used);
    boss.Prioritize(map);
    return map.Values.Where(p=>p.Id.StartsWith("item_recipe_")||F.Guides.Equipment.Contains(p.Id)&&
       (F.Guides.Obtainable(p.Id,R.Hero)||RecipePaths.InPool(p.Id,R.Hero,shop)))
@@ -569,7 +580,7 @@ public class Coach {
        if(id=="zappy.magic_resistance"&&R.Lives==0)score+=.20;
        if(id=="souvenirdealer.augment"&&R.Relics.Count>0)score+=.1;
        if(id=="eggkeeper.take_egg"&&R.Lives==0||id=="souvenirdealer.augment"&&R.Relics.Count==0)continue;
-       if(id=="bashy.glass_cannon"&&R.Lives==0)continue;
+       if(R.Lives==0&&(id=="bashy.glass_cannon"||id=="zappy.spell_amp"||id=="tubby.shrink"))continue;
        bool focus=target!=null&&target.Id==id;
        bool video=target==null&&Strategy.Favors(id,R);
        string source=focus?target.Source:SouvenirItems.VendorSource(R,id);
@@ -579,10 +590,13 @@ public class Coach {
           why=(video?why+" · ":"Pairs with ")+DB.Name(source);
        }
        if(focus)why=target.Why;
-       list.Add(new Pick(id,score+(video||focus?1:0),why){Source=source,Dialog=comparable?o:null});
+       // Keep a skipped card in the independent ALT comparison. Only a
+       // confirmed Keeno target can promote it to the primary pick.
+       list.Add(new Pick(id,score+(video||focus?1:0),why){Source=source,Dialog=comparable?o:null,
+          VendorSkip=!focus&&Strategy.VendorSkips.Contains(id)});
       }
    }
-   return list.OrderByDescending(p=>p.Score).GroupBy(p=>p.Id).Select(g=>g.First()).ToList();
+   return list.OrderBy(p=>p.VendorSkip).ThenByDescending(p=>p.Score).GroupBy(p=>p.Id).Select(g=>g.First()).ToList();
  }
 }
 }

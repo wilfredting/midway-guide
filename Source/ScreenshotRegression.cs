@@ -11,6 +11,7 @@ public static partial class Program {
  // Only the decision regions are public. Restore their HUD coordinates and
  // supply the screen labels that were outside the saved region.
  static void CheckPublicScreens(string root,Action<string> log){
+    CheckOpeningMedal(log);
     using(var frame=new Bitmap(2560,1440)){
        Action<string,int,int> add=(name,x,y)=>{
           using(var g=Graphics.FromImage(frame))
@@ -82,16 +83,21 @@ public static partial class Program {
        CheckResultBoard(frame,log);
        place("keeno",618,409);
        lines=new Reader().Scan(frame);
-       lines.Add(Line("Mars",773,1218));
        screen=new Plane(frame);
+       var darkSeer=new Run{Hero="npc_dota_hero_dark_seer",Lives=2,Stage=13};
+       eye=new Vision(true);eye.Arm(darkSeer.Hero);
+       var cards=eye.Evaluate(lines.Concat(new[]{Line("Dark Seer",773,1218)}).ToList(),screen,darkSeer,profile);
+       Check(cards.Primary!=null&&cards.Primary.Box.Contains(1151,523)&&cards.Primary.Alternative!=null&&
+          cards.Primary.Alternative.Box.Contains(1836,523),"Keeno · Dark Seer cooldown and gold ALT land on printed cards");
+       lines.Add(Line("Mars",773,1218));
        var mars=new Run{Hero="npc_dota_hero_mars",Lives=2,Stage=13};
        eye=new Vision(true);eye.Arm(mars.Hero);
-       var cards=eye.Evaluate(lines,screen,mars.Clone(),profile);
-       Check(cards.Primary!=null&&cards.Primary.Box.Contains(1494,523)&&cards.Primary.Alternative!=null&&
-          cards.Primary.Alternative.Box.Contains(1151,523),"Keeno · both picks land on printed cards");
+       cards=eye.Evaluate(lines,screen,mars.Clone(),profile);
+       Check(cards.Primary!=null&&cards.Primary.Box.Contains(1151,523)&&cards.Primary.Why=="Video 13:35"&&
+          cards.Primary.Alternative==null,"Keeno · Mars gets a single cooldown pick despite the old area label");
        mars.AddRelic("boomstick");mars.ObserveRanks(new[]{4,4,4,3});
        cards=eye.Evaluate(lines,screen,mars,profile);
-       Check(cards.Primary.Box.Contains(1151,523)&&cards.Primary.Alternative==null,
+       Check(cards.Primary.Box.Contains(1151,523)&&cards.Primary.Why.Contains("Spear of Mars")&&cards.Primary.Alternative==null,
           "Keeno · the same offers adapt to confirmed ability investment");
        log("Keeno · visible cards with and without a matching build");
        place("lina-inventory",1460,1240);

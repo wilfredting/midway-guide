@@ -14,26 +14,32 @@ public static partial class Program {
          Line("Cooldown Reduction Augment",950,460),Line("Area of Effect Augment",700,460)};
      Func<Reading> read=()=>eye.Evaluate(lines,screen,run.Clone(),new Profile());
      var first=read();
-     Check(first.Mode=="Vendor"&&first.Marks.Single().Title==DB.Name("tonko.aoe_bonus")&&
-         first.Marks.Single().Why.StartsWith("Video "),"Visible video-backed Keeno pick");
-     var alt=first.Primary.Alternative;
-     Check(alt!=null&&alt.Title=="ALT · "+DB.Name("tonko.cooldown_reduction")&&
-        alt.Why.Contains("% wins")&&alt.Why.Contains(" picks")&&alt.Box.Contains(1050,393)&&
-        first.Display(false,true).Contains(alt)&&!first.Display(true,true).Contains(alt),
-        "Keeno · separate Tier 4+ result and its sample on the actual alternative");
+     Check(first.Mode=="Vendor"&&first.Marks.Single().Title==DB.Name("tonko.cooldown_reduction")&&
+         first.Marks.Single().Why=="Video 13:35"&&first.Primary.Alternative==null,
+         "Mars · adjusted cooldown choice agrees with Tier 4+");
      run.AddRelic("boomstick");
      run.ObserveRanks(new[]{4,2,1,2});
      var focused=read();
      Check(focused.Primary.Title==DB.Name("tonko.cooldown_reduction")&&
         focused.Primary.Why.Contains("Spear of Mars")&&focused.Primary.Alternative==null,
-        "Confirmed build overrides the default and hides a matching historical pick");
+        "Explain the confirmed build even when it agrees with the default");
      run.Relics.Clear();
-     lines.RemoveAt(3);
+     lines.RemoveAt(2);
      var second=read();
-     Check(second.Mode=="Vendor"&&second.Marks.Single().Why.StartsWith("Tier 4+")&&
+     Check(second.Mode=="Vendor"&&second.Primary.Title==DB.Name("tonko.gold")&&second.Marks.Single().Why.StartsWith("Tier 4+")&&
          lines.Any(l=>l.Text==second.Marks.Single().Title),"Missing video pick falls back to visible Keeno options");
+     lines.RemoveAt(1);
+     Check(!read().Marks.Any(m=>m.Title==DB.Name("tonko.aoe_bonus")),"A partial read cannot turn a skipped card into a pick");
+     lines.Insert(1,Line("Take the Gold",1200,460));
      lines[0]=Line("Tubby",520,300);lines[2]=Line("Shrink Augment",950,460);
-     Check(read().Marks.Single().Title==DB.Name("tubby.gold"),"Take the Gold belongs to the named vendor");
+     var neutral=read().Marks.Single();
+     Check(neutral.Title==DB.Name("tubby.gold")&&neutral.Why.StartsWith("Tier 4+"),"Even Tubby choices use hero history");
+     lines[0]=Line("Bashy",520,300);lines[2]=Line("Glass Cannon Augment",950,460);
+     var bashy=read();var alt=bashy.Primary.Alternative;
+     Check(bashy.Primary.Title==DB.Name("bashy.glass_cannon")&&alt!=null&&alt.Title=="ALT · "+DB.Name("bashy.gold")&&
+        alt.Why.Contains("% wins")&&alt.Why.Contains(" picks")&&alt.Box.Contains(1300,393)&&
+        bashy.Display(false,true).Contains(alt)&&!bashy.Display(true,true).Contains(alt),
+        "Bashy · separate Tier 4+ result and its sample on the actual alternative");
      var c=new Coach(run);
      var samples=new List<Pick>{new Pick("a",1,""){Dialog=new Row{wr=.31,picked=500}},
         new Pick("b",0,""){Dialog=new Row{wr=.43,picked=500}}};
@@ -77,7 +83,41 @@ public static partial class Program {
    run.RemoveGear(relic);
    Check(guide.Plan().Select(p=>p.Id).SequenceEqual(original),label+" · restore the default order");
  }
+ static void CheckUpdatedSheets(Action<string> log){
+   var axe=new Run{Hero="npc_dota_hero_axe",Lives=2};
+   var c=new Coach(axe);
+   Check(c.Relics().First().Id=="raging_rotor"&&c.Vendors().First(p=>p.Id.StartsWith("tonko.")).Id=="tonko.aoe_bonus",
+      "Axe · Raging Rotor opening and area at Keeno");
+   var lastLife=axe.Clone();lastLife.Lives=0;
+   Check(!new Coach(lastLife).Vendors().Any(p=>p.Id=="zappy.spell_amp"||p.Id=="tubby.shrink"),
+      "Keep resistance and health on the last life even when the sheet favors spell amp");
+   var read=new Reading{State=axe,DoorPrize=true,HoverItem="raging_rotor"};
+   Check(new SouvenirLabel(c,read.HoverItem,read,null).Details.Contains("Video 10:27 · starter #1"),
+      "The door tooltip identifies the chapter separately from the observed results");
+   read.DoorPrize=false;
+   Check(!new SouvenirLabel(c,read.HoverItem,read,null).Details.Any(s=>s.StartsWith("Video ")),
+      "Starter ranks stay off later rewards");
+   var hood=new Coach(new Run{Hero="npc_dota_hero_hoodwink"});
+   string[] trio={"gummy_vitamin","bandits_net","overload"};
+   Check(hood.Relics().First(p=>trio.Contains(p.Id)).Id=="gummy_vitamin",
+      "Hoodwink · the popular Net no longer overtakes Gummy Vitamin on a free, equal-cost opening");
+   Check(HeroStrategy.For("npc_dota_hero_void_spirit").Starters.First()=="death_ward"&&
+      HeroStrategy.For("npc_dota_hero_largo").Starters.First()=="wisp_spirits",
+      "Revised starter results for Voodoo Staff and Ball of Light");
+   var lina=HeroStrategy.For("npc_dota_hero_lina");
+   Check(lina.Timing("item_dc_spell_prism",9)=="By 3-1"&&lina.Discouraged("item_dragon_lance",9)&&
+      !lina.Discouraged("item_dragon_lance",10)&&lina.Discouraged("item_maelstrom",10),
+      "Lina · separate checkpoint goals, delays and ongoing cautions");
+   var later=c.Relics(false).Single(p=>p.Id=="raging_rotor");
+   axe.Stage=2;
+   Check(!c.AtDoor&&c.Relics().Single(p=>p.Id==later.Id).Score==later.Score,
+      "A missed opening scan cannot carry door evidence into the next round");
+   axe.Stage=1;axe.AddRelic("raging_rotor");
+   Check(!c.AtDoor&&!c.Relics().Any(p=>p.Id=="raging_rotor"),"An owned starter ends the opening comparison");
+   log("Revised hero sheets · opening ranks, reward context and Keeno");
+ }
  static void CheckStrategies(Action<string> log){
+   CheckUpdatedSheets(log);
    int starts=0,souvenirs=0;
    foreach(var id in DB.Heroes){
      var run=new Run{Hero=id,Lives=2};var c=new Coach(run);var sheet=c.Strategy;
@@ -112,8 +152,11 @@ public static partial class Program {
      }
      var list=c.Items();
      foreach(var k in sheet.Early.Concat(sheet.Targets).Concat(sheet.Defer).Concat(sheet.Avoid))
-         Check(DB.Cost(k)>0,id+" valid item "+k);
-     Check(!sheet.Avoid.Overlaps(sheet.Targets)&&!sheet.Early.Overlaps(sheet.Defer),id+" consistent priorities");
+         Check(DB.Cost(k)>0&&RecipePaths.InPool(k,id),id+" obtainable item "+k);
+     Check(!sheet.Avoid.Concat(sheet.Defer).Intersect(sheet.Early.Concat(sheet.Targets)).Any(),id+" consistent priorities");
+     Check(sheet.Starters.Length<=3&&sheet.Starters.Distinct().Count()==sheet.Starters.Length&&
+        sheet.Starters.All(k=>DB.Names.ContainsKey(Vision.RelicPrefix+k)),id+" known, distinct starters");
+     Check(!sheet.Vendors.Overlaps(sheet.VendorSkips)&&sheet.VendorSkips.All(DB.NPC.ContainsKey),id+" valid vendor skips");
      var vendors=c.Vendors();
      foreach(var tag in sheet.Vendors){
         Check(DB.NPC.ContainsKey(tag),id+" vendor "+tag);
@@ -152,7 +195,7 @@ public static partial class Program {
    Check(guide.NextSkill()=="mars_spear_dc","Spear after Rebuke");
    mars.Ranks[2]=1;mars.Spent++;
    Check(guide.NextSkill()=="mars_spear_dc","Spear also takes priority off plan");
-   Check(guide.Vendors().First(v=>v.Id.StartsWith("tonko.")).Id=="tonko.aoe_bonus","Mars at Keeno");
+   Check(guide.Vendors().First(v=>v.Id.StartsWith("tonko.")).Id=="tonko.cooldown_reduction","Mars at Keeno");
    mars.Lives=0;
    Check(!guide.Vendors().Any(x=>x.Id=="bashy.glass_cannon"||x.Id=="eggkeeper.take_egg"),"No unsafe NPC override");
    mars.Stage=8;
