@@ -109,9 +109,12 @@ public partial class Vision {
  }
  // Compare local edges when the usual brightness match fails. For the
  // backpack only the middle two thirds of the icon are visible.
- enum EdgeDetail { Backpack,PackCharges,Equipped,Cooldown }
+ enum EdgeDetail { Backpack,PackCharges,Equipped,Cooldown,Locked,WideCooldown }
+ static bool Equipped(EdgeDetail detail){
+    return detail!=EdgeDetail.Backpack&&detail!=EdgeDetail.PackCharges;
+ }
  static float[] ItemEdges(Plane p,int cx,int cy,int w,int h,EdgeDetail detail){
-    bool equipped=detail==EdgeDetail.Equipped||detail==EdgeDetail.Cooldown;
+    bool equipped=Equipped(detail);
     const int cols=20;
     int rows=equipped?16:12;
     if(w<cols||h<18)return null;
@@ -129,8 +132,12 @@ public partial class Vision {
     for(int row=1;row<rows-1;row++)for(int col=1;col<cols-1;col++){
        // The hotkey and sockets cover the left edge, mana covers the
        // bottom right and the countdown can hide the middle as well.
-       if(equipped&&(col<=6||col>=12&&row>=11))continue;
+       if(equipped&&(col<=6||detail!=EdgeDetail.WideCooldown&&col>=12&&row>=11))continue;
        if(detail==EdgeDetail.Cooldown&&col<=12&&row>=4&&row<=11)continue;
+       // Without a mana cost, the bottom right can identify the item
+       // even after excluding the shadow around the countdown digits.
+       if(detail==EdgeDetail.WideCooldown&&col<=13&&row>=4&&row<=12)continue;
+       if(detail==EdgeDetail.Locked&&col>=13&&row<=8)continue;
        int i=row*cols+col;
        float edge=cells[i]-.25f*(cells[i-1]+cells[i+1]+cells[i-cols]+cells[i+cols]);
        squares+=edge*edge;pattern[n++]=edge;
@@ -160,11 +167,13 @@ public partial class Vision {
  }
  class EdgeIcon {
     internal string Id;
-    internal float[] Pack,Charges,Equipped,Cooldown;
+    internal float[] Pack,Charges,Equipped,Cooldown,Locked,WideCooldown;
     internal float[] For(EdgeDetail detail){
        switch(detail){
           case EdgeDetail.Equipped:return Equipped;
           case EdgeDetail.Cooldown:return Cooldown;
+          case EdgeDetail.Locked:return Locked;
+          case EdgeDetail.WideCooldown:return WideCooldown;
           case EdgeDetail.PackCharges:return Charges;
           default:return Pack;
        }
@@ -183,14 +192,15 @@ public partial class Vision {
           // ID so an identical alias cannot erase its confidence margin.
           if(shape!=null&&!result.Any(v=>v.Pack[0]==shape[0]&&v.Pack.SequenceEqual(shape)))
              result.Add(new EdgeIcon{Id=EquipmentId(icon.Id),Pack=shape,Charges=PackDetail(shape),
-                Equipped=sample(EdgeDetail.Equipped),Cooldown=sample(EdgeDetail.Cooldown)});
+                Equipped=sample(EdgeDetail.Equipped),Cooldown=sample(EdgeDetail.Cooldown),
+                Locked=sample(EdgeDetail.Locked),WideCooldown=sample(EdgeDetail.WideCooldown)});
        }
     }
     return result.ToArray();
  }
  Found EdgeMatch(Plane p,Rectangle box,EdgeDetail mode){
     int cx=box.Left+box.Width/2,cy=box.Top+box.Height/2;
-    bool equipped=mode==EdgeDetail.Equipped||mode==EdgeDetail.Cooldown;
+    bool equipped=Equipped(mode);
     if(edgeTemplates==null)edgeTemplates=EdgeTemplates();
     // Sample inside the equipped slot's one-pixel frame on each side.
     int w=(int)Math.Round(equipped?p.H*60/1080.0:p.H*70/1440.0);
@@ -211,7 +221,14 @@ public partial class Vision {
     }
     // A lock can leave enough detail for a weak whole-icon match. Accept
     // a lower fit only when the exposed edges survive the timer mask.
-    if(equipped)return best!=null&&best.Fit>=(mode==EdgeDetail.Cooldown?.55:.65)&&best.Fit-second>=.14?best:null;
+    if(mode==EdgeDetail.WideCooldown&&best!=null&&best.Fit>=.55&&best.Fit-second<.14){
+       // Similar silhouettes can tie on the narrow rim. Require a strong
+       // independent brightness match over the bottom of the same slot.
+       var lower=GearMatch(p,box,gearTemplates,n=>(int)Math.Round(n*p.H/1080.0),0,GearDetail.Clipped);
+       return lower!=null&&lower.Id==best.Id&&lower.Fit>=.92?best:null;
+    }
+    bool timer=mode==EdgeDetail.Cooldown||mode==EdgeDetail.WideCooldown;
+    if(equipped)return best!=null&&best.Fit>=(timer?.55:.65)&&best.Fit-second>=.14?best:null;
     if(mode==EdgeDetail.PackCharges)return best!=null&&best.Fit>=.78&&best.Fit-second>=.18?best:null;
     if(best==null||best.Fit<.32)return null;
     if(best.Fit>=.55&&best.Fit-second>=.10)return best;
@@ -248,15 +265,27 @@ public partial class Vision {
     internal string Layout;
  }
  InventoryHistory seenInventory;
- // A lower-row tooltip can hide the top of an equipped item. Match the
- // exposed portion for display only, never as evidence of ownership.
+ // The solid white base of the padlock sits in the upper right.
+ static bool Padlock(Plane screen,Rectangle slot,Func<int,int> z){
+    return slot.Right<=screen.W&&slot.Top>=0&&slot.Bottom<=screen.H&&
+       screen.Mean(slot.Left+z(47),slot.Top+z(12),z(7),z(5))>=210;
+ }
+ // Partial matches under a padlock or tooltip can show the destination
+ // badge without committing the component to a purchase or a recipe.
  List<Found> VisibleGear(Plane screen,Func<int,int> z,List<Found> bag,ItemPopup popup){
-    if(popup==null||seenInventory==null||seenInventory.Slots==null)return bag;
+    if(seenInventory==null||seenInventory.Slots==null)return bag;
     var items=new List<Found>(bag);
-    for(int i=0;i<3;i++){
+    for(int i=0;i<6;i++){
        var slot=seenInventory.Slots[i];
-       if(seenInventory.Contents[i]!=null||!popup.Box.IntersectsWith(slot)||
-          popup.Box.Bottom>slot.Top+slot.Height/3)continue;
+       if(seenInventory.Contents[i]!=null)continue;
+       if(popup==null||!popup.Box.IntersectsWith(slot)){
+          if(Padlock(screen,slot,z)){
+             var locked=EdgeMatch(screen,slot,EdgeDetail.Locked);
+             if(locked!=null)items.Add(locked);
+          }
+          continue;
+       }
+       if(i>=3||popup.Box.Bottom>slot.Top+slot.Height/3)continue;
        var hit=GearMatch(screen,slot,gearTemplates,z,0,GearDetail.Clipped);
        // As with full HUD icons, one rounded pixel matters at 720p.
        if(z(61)<50&&hit!=null&&hit.Fit>=.90&&hit.Fit<.94){
@@ -320,6 +349,7 @@ public partial class Vision {
        // match can override an otherwise accepted reading.
        if(hit!=null&&hit.Fit<.94){
           var edges=EdgeMatch(screen,rect,EdgeDetail.Equipped)??EdgeMatch(screen,rect,EdgeDetail.Cooldown);
+          if(edges==null&&!Padlock(screen,rect,z))edges=EdgeMatch(screen,rect,EdgeDetail.WideCooldown);
           if(hit.Fit<.91||edges!=null&&edges.Fit>=.65)hit=edges;
        }
        if(hit!=null)bag.Add(hit);

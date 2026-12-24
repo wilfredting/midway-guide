@@ -6,6 +6,7 @@ using System.Linq;
 namespace Midway {
 public partial class Vision {
  const string Largo="npc_dota_hero_largo";
+ const string Keeper="npc_dota_hero_keeper_of_the_light";
  // Coordinates are relative to the middle of a 1440-high HUD. Extra
  // commands can appear before R during a run, independent of the hero.
  sealed class BarLayout {
@@ -14,11 +15,12 @@ public partial class Vision {
    internal readonly int Y,PipY,Size,Slop;
    internal readonly double Scale;
    internal static IEnumerable<BarLayout> For(Plane screen,string hero){
-     // Largo's standard bar skips Bullbelly Blitz. His song controls
-     // have a different layout and must be read from their own icons.
+     // Both heroes can hide their fourth spell and put the ultimate
+     // immediately after E. Keeper's extra spell can appear before R.
      var ids=DB.Skills[hero];
-     if(hero==Largo){
+     if(hero==Largo||hero==Keeper){
        yield return new BarLayout(screen,new[]{ids[0],ids[1],ids[2],ids[4]},4);
+       if(hero==Keeper)yield return new BarLayout(screen,ids,5);
        yield break;
      }
      for(int slots=4;slots<=6;slots++)yield return new BarLayout(screen,ids,slots);
@@ -28,7 +30,8 @@ public partial class Vision {
      Scale=screen.H/1440.0;
      Func<int,int> px=v=>(int)Math.Round(v*Scale);
      bool extra=slots>4;
-     int[] offsets=slots==6?new[]{-253,-177,-100,131}:extra?new[]{-215,-138,-61,92}:new[]{-191,-104,-17,70};
+     int[] offsets=slots==6?new[]{-253,-177,-100,131}:ids.Length==5?new[]{-215,-138,-61,15,92}:
+       extra?new[]{-215,-138,-61,92}:new[]{-191,-104,-17,70};
      X=offsets.Select(v=>screen.W/2+px(v)).ToArray();
      Y=px(extra?1294:1298);PipY=px(extra?1339:1345);
      Size=px(extra?63:72);Slop=px(8);
@@ -42,10 +45,11 @@ public partial class Vision {
      return new Rectangle(X[i]-Size/2,Y-Size/2,Size,Size);
    }
    internal int[] Ranks(Plane screen){
-     return Enumerable.Range(0,4).Select(i=>screen.BarRank(X[i],PipY,i==3,Scale)).ToArray();
+     return Enumerable.Range(0,Ids.Length).Select(i=>Ids.Length==5&&i==3?
+        screen.PipRow(X[i],PipY,1,Scale):screen.BarRank(X[i],PipY,i==Ids.Length-1,Scale)).ToArray();
    }
    internal IEnumerable<Found> Refine(Plane screen){
-     for(int i=0;i<4;i++){
+     for(int i=0;i<Ids.Length;i++){
        var area=Slot(i);
        area.Inflate(Slop/2,Slop/2);
        var variants=Art.SkillArt.Where(t=>t.Id==Ids[i]).ToArray();
@@ -61,19 +65,19 @@ public partial class Vision {
    if(anchors.Count==0)return null;
    var matches=new List<Found>();
    foreach(string hero in DB.Heroes){
-     if(DB.Skills[hero].Length!=4||!anchors.Any(s=>DB.Skills[hero].Contains(s.Id)))continue;
+     if((DB.Skills[hero].Length!=4&&hero!=Keeper)||!anchors.Any(s=>DB.Skills[hero].Contains(s.Id)))continue;
      foreach(var bar in BarLayout.For(screen,hero))
        if(anchors.Any(bar.Matches))matches.AddRange(bar.Refine(screen));
    }
    // The usual two distinct, aligned spells are still required.
    return SkillOwner(matches)!=null?matches:null;
  }
- // Cooldown numbers can hide an icon. On a confirmed four-skill bar the
+ // Cooldown numbers can hide an icon. On a confirmed ability bar the
  // rank pips and level buttons still occupy their normal positions.
  internal static int[] ReadRanks(Plane screen,Run run,List<Found> skills,bool identified){
    var ids=DB.Skills[run.Hero];
-   bool largo=run.Hero==Largo&&!skills.Any(s=>s.Id==ids[3]);
-   if(identified&&(ids.Length==4||largo)){
+   bool variable=run.Hero==Keeper||run.Hero==Largo&&!skills.Any(s=>s.Id==ids[3]);
+   if(identified&&(ids.Length==4||variable)){
      var layouts=BarLayout.For(screen,run.Hero).ToArray();
      var aligned=skills.Where(s=>layouts.Any(b=>Math.Abs(s.Box.Top+s.Box.Height/2-b.Y)<=b.Slop)).ToList();
      // Some HUDs move the entire row. If the icons are clearly outside
@@ -97,7 +101,7 @@ public partial class Vision {
         var filled=candidates.Where(b=>b.Ranks(screen).Any(n=>n>0)).ToArray();
         if(filled.Length==1)candidates=filled;
      }
-     if(candidates.Length!=1)return largo?ReadIconRanks(screen,run,skills):null;
+     if(candidates.Length!=1)return variable?ReadIconRanks(screen,run,skills):null;
      var bar=candidates[0];
      // Several cooldown digits at once can obscure every high-scoring
      // icon. Two distinct matching positions also establish this layout.
@@ -105,21 +109,22 @@ public partial class Vision {
      if(!anchored&&aligned.Count==1)anchored=bar.Refine(screen).Take(2).Count()==2;
      // A readable hero name plus multiple aligned gold buttons can
      // validate this bar even when every spell is grayed out.
-     bool buttons=!anchored&&Enumerable.Range(0,4).Count(i=>!screen.Plus(bar.Slot(i)).IsEmpty)>=2;
+     var slots=Enumerable.Range(0,bar.Ids.Length);
+     bool buttons=!anchored&&slots.Count(i=>!screen.Plus(bar.Slot(i)).IsEmpty)>=2;
      if(anchored||buttons){
        var ranks=bar.Ranks(screen);
        // Treat visible zeros as evidence, too. Never infer a blank bar
        // just because a panel covers the entire row of level indicators.
-       bool offered=buttons||Enumerable.Range(0,4).Any(i=>!screen.Plus(bar.Slot(i)).IsEmpty);
+       bool offered=buttons||slots.Any(i=>!screen.Plus(bar.Slot(i)).IsEmpty);
        if(!ranks.Any(n=>n>0)&&!offered)return null;
-       // Keep the hidden song unknown. A game sample may still report it.
-       var observed=largo?new[]{ranks[0],ranks[1],ranks[2],-1,ranks[3]}:ranks;
+       // A hidden spell is unknown. A game sample may still report it.
+       var observed=ranks.Length<ids.Length?new[]{ranks[0],ranks[1],ranks[2],-1,ranks[3]}:ranks;
        run.ObserveRanks(observed);
        // A bonus can change the pip spacing. A confirmed layout still
        // locates the buttons even when a rank or icon is unreadable.
        if(ranks.All(n=>n>=0)||offered){
          skills.Clear();
-         for(int i=0;i<4;i++)skills.Add(new Found(bar.Ids[i],bar.Slot(i),0));
+         foreach(int i in slots)skills.Add(new Found(bar.Ids[i],bar.Slot(i),0));
        }
        return observed;
      }
@@ -174,7 +179,7 @@ public partial class Plane {
    if(three>0||four>0)return Math.Max(three,four);
    return Math.Min(three,four);
  }
- int PipRow(int cx,int y,int count,double scale){
+ internal int PipRow(int cx,int y,int count,double scale){
    int rank=0;
    int half=Math.Max(1,(int)Math.Round(2*scale));
    for(int i=0;i<count;i++){

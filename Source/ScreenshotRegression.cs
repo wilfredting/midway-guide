@@ -8,6 +8,54 @@ using System.Text.RegularExpressions;
 
 namespace Midway {
 public static partial class Program {
+ static void CheckKeeperHud(Bitmap frame,Action<string,int,int> place,Action<string> log){
+    const string hero="npc_dota_hero_keeper_of_the_light",greaves="item_guardian_greaves",scepter="item_ultimate_scepter";
+    var profile=new Profile();
+    var eye=new Vision();eye.Arm(hero);
+    var run=new Run{Hero=hero,Stage=2};
+    var lines=new List<Readout>{Line("Keeper of the Light",773,1218),Line("Get Backstage",60,273)};
+    Func<Reading> scan=()=>{
+       eye=eye.ForFrame();
+       var read=eye.Evaluate(lines,new Plane(frame),run.Clone(),profile);
+       run=read.State;
+       return read;
+    };
+    place("keeper-level",1040,1195);
+    Func<Reading,bool> illuminate=read=>read.State.LevelButtons==3&&
+       read.Display(false,true).Any(m=>m.Quiet&&m.Title=="Level Illuminate"&&m.Box.Contains(1089,1225));
+    Check(illuminate(scan())&&illuminate(scan())&&run.Ranks.Take(5).SequenceEqual(new[]{1,0,2,0,0}),
+       "Keeper · highlight Q without counting the gold outline on unlearned W");
+    using(var g=Graphics.FromImage(frame))g.FillRectangle(Brushes.Black,1050,1260,82,75);
+    Check(illuminate(scan()),"Keeper · retain the level button when Illuminate is obscured");
+    using(var g=Graphics.FromImage(frame))g.FillRectangle(Brushes.Black,1048,1257,351,81);
+    Check(illuminate(scan()),"Keeper · recover the level prompt from the nameplate, pips and buttons alone");
+    using(var g=Graphics.FromImage(frame))g.FillRectangle(Brushes.Black,1040,1195,188,58);
+    Check(!scan().Marks.Any(m=>m.Quiet),"Keeper · clear the prompt when the buttons disappear");
+
+    lines.Add(Line("Backstage",1180,30));
+    run.Stage=6;
+    run.EndgamePins=ItemPins.Empty.With(0,greaves).With(3,scepter);
+    place("keeper-components",1040,1240);
+    var parts=scan().Display(false,true).Where(m=>m.Gear).ToList();
+    Check(parts.Any(m=>m.ItemId=="item_arcane_boots"&&m.Upgrade==greaves)&&
+       parts.Any(m=>m.ItemId=="item_mekansm"&&m.Upgrade==greaves)&&
+       parts.Any(m=>m.ItemId=="item_staff_of_wizardry"&&m.Upgrade==scepter)&&
+       !parts.Any(m=>m.ItemId=="item_fluffy_hat"),"Keeper · show planned upgrades through a cooldown and a lock");
+    Check(run.Ranks.Take(5).SequenceEqual(new[]{4,2,4,0,1}),"Keeper · read Q and Spirit Form under cooldowns");
+    run.Stage=13;
+    run.EndgamePins=run.EndgamePins.With(4,"item_ristuls_devotion");
+    place("keeper-greaves",1020,1240);
+    Check(scan().Display(false,true).Any(m=>m.Gear&&m.Gold&&m.ItemId==greaves&&m.Box.Contains(1672,1259)),
+       "Keeper · immediately star socketed Greaves on cooldown in the upper right");
+    var stars=scan().Display(false,true).Where(m=>m.Gear&&m.Gold).ToList();
+    Check(stars.Count==6&&stars.Any(m=>m.ItemId==greaves)&&run.Owned.Contains(greaves),
+       "Keeper · star all six items once the loadout is confirmed");
+    Check(run.Ranks.Take(5).SequenceEqual(new[]{4,4,4,1,3}),"Keeper · separate the extra spell from Spirit Form");
+    using(var g=Graphics.FromImage(frame))g.FillRectangle(Brushes.Black,1668,1254,86,64);
+    Check(!scan().Display(false,true).Any(m=>m.Gear&&m.ItemId==greaves),
+       "Keeper · a pinned, owned item cannot earn a star in a covered slot");
+    log("Keeper · level buttons, four and five spells, locked components and six completed items");
+ }
  // Only the decision regions are public. Restore their HUD coordinates and
  // supply the screen labels that were outside the saved region.
  static void CheckPublicScreens(string root,Action<string> log){
@@ -23,6 +71,7 @@ public static partial class Program {
           using(var g=Graphics.FromImage(frame))g.Clear(Color.Black);
           add(name,x,y);
        };
+       CheckKeeperHud(frame,place,log);
        place("lina-level",1040,1196);
        var run=new Run{Hero="npc_dota_hero_lina"};
        run.AddRelic("splintered_bolt");

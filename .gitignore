@@ -21,6 +21,9 @@
 *.log
 !/Source/Fixtures/
 !/Source/Fixtures/lina-level.png
+!/Source/Fixtures/keeper-level.png
+!/Source/Fixtures/keeper-components.png
+!/Source/Fixtures/keeper-greaves.png
 !/Source/Fixtures/courier-progress.png
 !/Source/Fixtures/asmodeal.png
 !/Source/Fixtures/lina-inventory.png
