@@ -7,12 +7,14 @@ namespace Midway {
 // One visible offer. The wishlist and recommendations never create a label.
 internal sealed class SouvenirLabel {
  internal readonly SouvenirEvidence Evidence;
+ internal readonly SouvenirRoles Roles;
  internal readonly string DoorDelta,Picked,Warning;
  internal readonly Rectangle Popup,ShopRows;
  internal readonly bool Paid;
  internal readonly List<string> Details=new List<string>();
  internal SouvenirLabel(Coach coach,string id,Reading read,Vision.Shelf offer){
     Evidence=new SouvenirEvidence(coach,id);
+    Roles=SouvenirRoles.For(id);
     Paid=offer!=null;
     if(read.Popup!=null)Popup=read.Popup.Box;
     if(Paid)ShopRows=read.Shop.Specials.Select(t=>t.Area).Where(b=>!b.IsEmpty)
@@ -20,7 +22,10 @@ internal sealed class SouvenirLabel {
     bool hover=read.HoverItem==id&&(!Paid||read.HoverSlot==null||read.HoverSlot==offer);
     bool door=read.DoorPrize&&!Paid;
     var opening=new SouvenirEvidence.Rate();
-    if(hover)Details.Add("Tier 4+ · End "+Evidence.Overall.Replace("%"," pp"));
+    if(hover){
+       Details.Add(Roles.Full);
+       Details.Add("Tier 4+ · End "+Evidence.Overall.Replace("%"," pp"));
+    }
     if(door){
        var row=coach.DoorPrizes.FirstOrDefault(t=>t.option==id);
        int n=row==null?0:row.picked;
@@ -52,7 +57,8 @@ public static partial class Ink {
  internal static RectangleF SouvenirBox(SouvenirLabel label,Rectangle icon,float s){
     float middle=icon.Top+icon.Height/2f;
     if(label.Paid)return new RectangleF(icon.Right+7*s,middle+9*s,175*s,19*s);
-    int height=(label.DoorDelta!=null&&label.Picked!=null?59:44)+(label.Warning.Length>0?15:0);
+    int height=label.DoorDelta==null?59:label.Picked==null?51:65;
+    if(label.Warning.Length>0)height+=15;
     return new RectangleF(icon.Right+12*s,middle-height*s/2,Math.Min(94*s,icon.Width*1.65f),height*s);
  }
  static void DrawSouvenir(Graphics g,Mark mark,Rectangle icon,List<RectangleF> used,Size view,float s){
@@ -75,14 +81,23 @@ public static partial class Ink {
        Text(g,text,left,top,width,height*s,font,color,bold,1);
     };
     if(label.Paid){
+       // There is a second clear strip above the native shop title.
+       var role=new RectangleF(box.Left,box.Top-36*s,box.Width,17*s);
+       if(clear(role)){
+          used.Add(role);
+          Box(g,role.X,role.Y,role.Width,role.Height,Bg,4*s,Line,s);
+          cell(label.Roles.Full,x,role.Y,w,17,11,C("81C8FF"),true);
+       }
        float number=59*s;
        cell(end,x,box.Y,number,19,13,tint,true);
        cell(e.Rating+(label.Warning.Length>0?" · "+label.Warning:""),x+number,box.Y,w-number,19,12,Dim,false);
     }else{
+       cell(label.Roles.Compact,x,y,w,15,11,C("81C8FF"),true);
+       y+=15*s;
        if(label.DoorDelta!=null){
-          cell("End "+end,x,y,w,20,13,tint,true);
-          cell("Door "+label.DoorDelta,x,y+20*s,w,20,13,Paper,true);
-          if(label.Picked!=null)cell(label.Picked,x,y+40*s,w,15,11,Dim,false);
+          cell("End "+end,x,y,w,16,12,tint,true);
+          cell("Door "+label.DoorDelta,x,y+16*s,w,16,12,Paper,true);
+          if(label.Picked!=null)cell(label.Picked,x,y+32*s,w,14,11,Dim,false);
        }else{
           cell(end,x,y,w,23,16,tint,true);
           cell(e.Rating,x,y+23*s,w,17,12,Dim,false);

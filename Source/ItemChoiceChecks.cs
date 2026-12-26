@@ -17,6 +17,18 @@ public static partial class Program {
        plan.Options(5,"euls").Single().Id==FinalBoss.Euls,"Show disabled results and respect slot restrictions even when searching");
     log("Final item choices · ranked results, boots, escape and hero eligibility");
     var original=plan.EndgameItems.ToArray();
+    var defaultPins=run.Clone();
+    for(int i=0;i<original.Length;i++){
+       var current=new Coach(defaultPins).Forecast().Loadout;
+       Check(current.TogglePin(defaultPins,i)&&defaultPins.EndgamePins[i]==original[i]&&
+          !current.TogglePin(defaultPins,i),"Pin the displayed suggestion once, including boots and escape");
+    }
+    defaultPins.Relics.Clear();defaultPins.AddRelic("smoldering_soul");
+    var locked=new Coach(defaultPins).Forecast().Loadout;
+    Check(locked.EndgameItems.SequenceEqual(original)&&defaultPins.Owned.SequenceEqual(run.Owned)&&defaultPins.Pin==null,
+       "A souvenir change keeps all six starting suggestions without creating purchases or shop pins");
+    Check(locked.TogglePin(defaultPins,0)&&new Coach(defaultPins).Forecast().Loadout.Boots=="item_treads_of_ermacor",
+       "Releasing the starting boots follows the current build");
     var scan=run.Clone();
     Check(!plan.Choose(run,1,"item_manta")&&!plan.Choose(run,0,FinalBoss.Euls)&&
        plan.Choose(run,0,"item_guardian_greaves"),"Accept only eligible choices");
@@ -94,6 +106,13 @@ public static partial class Program {
           panel.Click(tiles[5].Location);paint();
           Check(!panel.Open&&panel.Search.Top>tiles[5].Bottom&&panel.HitBoxes.Contains(panel.Search),
              "Recipe opens with a closed search field");
+          Check(!panel.Pin.IsEmpty&&panel.HitBoxes.Contains(panel.Pin)&&panel.Pin.Top>=tiles[5].Bottom&&
+             panel.Pin.Bottom<panel.Search.Top,"Show a separate pin control on a suggested item");
+          panel.Click(panel.Pin.Location);paint();
+          Check(run.EndgamePins[5]==FinalBoss.Wind&&panel.Selected==FinalBoss.Wind&&!panel.ResetAll.IsEmpty,
+             "Pin the guide's Wind Waker without a replacement");
+          panel.Click(panel.Pin.Location);paint();
+          Check(!run.EndgamePins.Any&&panel.ResetAll.IsEmpty,"Release an unchanged guide pick");
           panel.Click(panel.Search.Location);paint();
           Check(panel.Open&&panel.Rows.Length==2&&panel.Rows.First().Top>=panel.Search.Bottom,"Open the escape list below search");
           panel.Click(new Point(panel.Search.Right-4,panel.Search.Top+4));paint();
@@ -112,13 +131,13 @@ public static partial class Program {
           panel.Click(panel.Rows.Single().Location);panel.Key(Keys.Enter);
           Check(!run.EndgamePins.Any&&panel.Open,"Unavailable rows cannot be selected");
           panel.Key(Keys.Delete);panel.Type('b');paint();panel.Type('k');panel.Type('b');paint();panel.Key(Keys.Enter);paint();
-          Check(!panel.Open&&panel.Selected==bkb.Id&&run.EndgamePins[1]==bkb.Id&&!panel.Reset.IsEmpty&&
+          Check(!panel.Open&&panel.Selected==bkb.Id&&run.EndgamePins[1]==bkb.Id&&!panel.Pin.IsEmpty&&
              read.Display(false,true).Any(m=>m.ItemId==bkb.Id&&m.Upgrade==bkb.Id&&m.Box.Right<bkb.Icon.Left),
              "Pinning a whole item adds its final icon beside the offer");
           panel.Click(tiles[5].Location);paint();panel.Click(panel.Search.Location);paint();
           panel.Click(panel.Rows.First().Location);paint();
           Check(run.EndgamePins.Escape==FinalBoss.Euls&&panel.Selected==FinalBoss.Euls&&!panel.Open,"Mouse selection pins and closes");
-          panel.Click(panel.Reset.Location);paint();
+          panel.Click(panel.Pin.Location);paint();
           Check(run.EndgamePins.Escape==FinalBoss.Wind&&run.EndgamePins[1]==bkb.Id&&!panel.ResetAll.IsEmpty,"Reset beside the selected pin");
           panel.Click(panel.ResetAll.Location);paint();
           Check(!run.EndgamePins.Any&&panel.Tiles.SequenceEqual(tiles)&&panel.ResetAll.IsEmpty&&

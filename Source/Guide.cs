@@ -33,13 +33,26 @@ public partial class Desk {
     Box(48,442,704,72,Ink.C("18363B"),8,Ink.C("2D605A"));
     T(p.Action,60,448,679,29,17,mint,true);
     T(p.Detail,60,477,679,28,14,white);
-    var build=p.Loadout.EndgameItems.Select(id=>(p.Loadout.Pins.Contains(id)?"Pinned · ":"")+DB.Name(id)).ToArray();
-    string[] labels={"STAGE GOALS","GOLD","REROLLS","TEAM","FINAL BUILD",""};
-    string[] values={p.Goals,p.Budget,p.Rolls,p.Team,string.Join("  ·  ",build.Take(3)),string.Join("  ·  ",build.Skip(3))};
+    string[] labels={"STAGE GOALS","GOLD","REROLLS","TEAM"};
+    string[] values={p.Goals,p.Budget,p.Rolls,p.Team};
     for(int i=0;i<labels.Length;i++){
        int y=520+28*i;
        Tag(labels[i],51,y+3,113);
-       T(values[i],167,y,582,27,14,i==1?gold:i>=4?mint:white,i==0);
+       T(values[i],167,y,582,27,14,i==1?gold:white,i==0);
+    }
+    Tag("FINAL BUILD",51,636,113);
+    T("Click to pin / reset",51,659,113,22,12,sub);
+    for(int i=0;i<p.Loadout.EndgameItems.Length;i++){
+       int slot=i,x=167+i%3*196,y=632+i/3*28;
+       string id=p.Loadout.EndgameItems[i];
+       bool pinned=p.Loadout.Pins[i]!=null,hover=over==hits.Count;
+       Add(x,y,190,25,()=>p.Loadout.TogglePin(preview??R,slot));
+       Box(x,y,190,25,hover?Ink.C("314460"):up,5,pinned?Ink.C("81C8FF"):line);
+       ImageAt(id,x+4,y+3,26,19,3);
+       int space=pinned?134:151;
+       string name=RecipePaths.Label(id);
+       T(name,x+34,y,space,25,g.MeasureString(name,Ink.Face(13)).Width>space?11:13,mint);
+       if(pinned)Ink.DrawPin(g,x+172,y+6,1);
     }
     Tag("OPTIONS",51,691,113);
     T(string.Join("  ·  ",p.Loadout.Alternates.Select(DB.Name)),167,688,582,27,14,sub);
@@ -75,7 +88,8 @@ public partial class Desk {
     var relics=c.Relics();var items=c.Items();var aug=c.Augments();
     Button("+ Item",816,355,150,34,()=>OpenMenu(items.Select(p=>p.Id).Concat(DB.Data.Guides.Equipment)
        .Where(id=>DB.Data.Guides.Obtainable(id,R.Hero)).Distinct().Except(R.Owned),RecipePaths.Label,s=>R.Owned.Add(s)));
-    Button("+ Souvenir",978,355,159,34,()=>OpenMenu(relics.Select(p=>p.Id),DB.Name,s=>{R.AddRelic(s);page=0;}));
+    Button("+ Souvenir",978,355,159,34,()=>OpenMenu(relics.Select(p=>p.Id),
+       id=>DB.Name(id)+"  ·  "+SouvenirRoles.For(id).Full,s=>{R.AddRelic(s);page=0;}));
     var held=R.Relics.Concat(R.Owned).ToList();
     // Keep the chapter's item goals visible while there is room below the build.
     if(held.Count<=4&&!R.FinalShop&&Detail!=PlanSection){
@@ -98,7 +112,10 @@ public partial class Desk {
        Add(811,y,335,30,()=>{R.RemoveGear(id);page=0;});
        ImageAt(relic?"item_dark_carnival_relic_"+id:id,817,y+2,28,25,4);
        bool inspect=!relic&&HasParts(id);
-       T(DB.Name(id),854,y,inspect?192:260,28,14,relic?gold:white,true);
+       if(relic){
+          T(DB.Name(id),854,y-2,255,18,13,gold,true);
+          T(SouvenirRoles.For(id).Full,854,y+14,255,16,11,sub);
+       }else T(DB.Name(id),854,y,inspect?192:260,28,14,white,true);
        if(inspect)Button("Parts",1048,y+2,60,26,()=>OpenRecipe(id));T("×",1111,y,25,27,17,sub,false,1);
     }
     if(held.Count>9)Button("Edit all "+held.Count+" entries",816,681,317,32,()=>OpenMenu(held,DB.Name,s=>{R.RemoveGear(s);page=0;}));
@@ -146,7 +163,8 @@ public partial class Desk {
        }
        if(Detail==1){
           var e=new SouvenirEvidence(c,p.Id);
-          T((e.Key?"★ ":"")+label,139,y,253,44,14,e.Key?gold:white,true);
+          T((e.Key?"★ ":"")+label,139,y+1,253,22,14,e.Key?gold:white,true);
+          T(SouvenirRoles.For(p.Id).Full,139,y+21,253,21,12,Ink.C("81C8FF"),true);
           T(e.Overall,401,y+1,349,21,13,mint,true);
           string starter=c.AtDoor?c.Strategy.StarterNote(p.Id):null;
           T(starter??e.Fit,401,y+21,349,21,12,sub);
@@ -197,7 +215,7 @@ public partial class Desk {
  }
  void Setup(){
    T("Overlay setup",29,87,510,49,31,white,true);
-   T("English   /   2560 × 1440 borderless   /   Click an item to see its recipe or replace it",31,137,660,23,15,sub);
+   T("English   /   2560 × 1440 borderless   /   Click an item to see its recipe, pin it or replace it",31,137,660,23,15,sub);
    Button(ReplayTest?"Replay test on":"Replay test off",782,103,181,41,ToggleReplay,ReplayTest);
    Button(enabled?"Pause overlay":"Resume overlay",981,103,181,41,Toggle,true);
    Box(30,186,701,399,Ink.C("111B29"),12,line);

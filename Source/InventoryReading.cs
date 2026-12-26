@@ -133,13 +133,18 @@ public partial class Vision {
        // The hotkey and sockets cover the left edge, mana covers the
        // bottom right and the countdown can hide the middle as well.
        if(equipped&&(col<=6||detail!=EdgeDetail.WideCooldown&&col>=12&&row>=11))continue;
-       if(detail==EdgeDetail.Cooldown&&col<=12&&row>=4&&row<=11)continue;
+       // Avoid the sweep's vertical edge above the timer as well as the
+       // digits. The edge filter samples one row into the blue mana cost.
+       if(detail==EdgeDetail.Cooldown&&(row<4&&col>=9&&col<=11||
+          row>=4&&row<=11&&col<=12||row>=10&&col>=12))continue;
        // Without a mana cost, the bottom right can identify the item
        // even after excluding the shadow around the countdown digits.
        if(detail==EdgeDetail.WideCooldown&&col<=13&&row>=4&&row<=12)continue;
        if(detail==EdgeDetail.Locked&&col>=13&&row<=8)continue;
        int i=row*cols+col;
        float edge=cells[i]-.25f*(cells[i-1]+cells[i+1]+cells[i-cols]+cells[i+cols]);
+       // The moving side of the sweep can cross the upper left rim.
+       if(detail==EdgeDetail.Cooldown&&row<4&&col<9)edge*=.75f;
        squares+=edge*edge;pattern[n++]=edge;
     }
     if(squares<n*4)return null;
@@ -406,7 +411,39 @@ public partial class Vision {
  }
 }
 public static partial class Program {
+ static void CheckForceBootsCooldown(Action<string> log){
+    const string boots="item_dc_force_boots",hat="item_fluffy_hat";
+    var run=new Run{Hero="npc_dota_hero_arc_warden",Stage=10,Relics={"arcane_bolt"}};
+    var shop=new Vision.ShopScan();
+    shop.Singles.Add(new Vision.Shelf(hat,520,new Rectangle(1308,485,84,61),Rectangle.Empty));
+    var reader=new Vision();
+    using(var frame=new Bitmap(2560,1440)){
+       using(var g=Graphics.FromImage(frame))using(var dim=new SolidBrush(Color.FromArgb(180,Color.Black))){
+          g.FillRectangle(Brushes.Gray,1489,1248,1,135);
+          g.FillRectangle(Brushes.Gray,1754,1248,1,135);
+          int x=1671,y=1258;
+          g.SetClip(new Rectangle(x,y,81,60));
+          g.DrawImage(Art.Icons[boots],x,y,81,60);
+          g.FillPie(dim,x-20,y-30,120,120,-90,320);
+          g.FillRectangle(Brushes.Black,x,y,18,18);
+          g.FillEllipse(Brushes.Magenta,x+3,y+45,12,12);
+          Ink.Text(g,"8",x+20,y+16,40,28,18,Color.White,true,1);
+          Ink.Text(g,"56",x+52,y+36,29,22,16,Color.DeepSkyBlue,true,1);
+       }
+       var screen=new Plane(frame);
+       for(int i=0;i<2;i++){
+          var gear=reader.ReadInventory(run,screen,n=>(int)Math.Round(n*4.0/3));
+          var read=new Reading{State=run,Inventory=gear,Shop=shop,ShoppingBreak=true,Backstage=new Coach(run).Forecast()};
+          read.Facts.Screen="Shop";
+          var marks=read.Display(false,true);
+          Check(marks.Any(m=>m.Gear&&m.Gold&&m.ItemId==boots)&&!marks.Any(m=>m.ItemId==hat&&m.Upgrade==boots)&&
+             run.Owned.Contains(boots)==(i==1),"Star Force Boots on cooldown and suppress the Fluffy Hat hint before confirmation");
+       }
+    }
+    log("Arc Warden · Force Boots with a cooldown, socket and mana cost");
+ }
  static void CheckCooldownGear(Action<string> log){
+    CheckForceBootsCooldown(log);
     const string hammer="item_mjollnir",boots="item_treads_of_ermacor",quiver="item_dc_enchanted_quiver",ballista="item_dc_ballista";
     foreach(string bow in new[]{quiver,ballista}){
        var run=new Run{Hero="npc_dota_hero_muerta",Stage=8,Lives=2,

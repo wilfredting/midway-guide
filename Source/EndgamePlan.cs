@@ -19,14 +19,23 @@ internal sealed class EndgamePlan {
  readonly HashSet<string> displaced=new HashSet<string>();
  internal bool Replaced(string id){return displaced.Contains(id);}
  readonly Stats stats;
+ internal bool TogglePin(Run run,int slot){
+    if(slot<0||slot>=EndgameItems.Length||run.Hero!=Hero||run.EndgamePins!=Pins)return false;
+    if(Pins[slot]!=null)run.ResetItems(slot);
+    else Pin(run,slot,EndgameItems[slot]);
+    return true;
+ }
  internal bool Choose(Run run,int slot,string id){
     if(run.Hero!=Hero||run.EndgamePins!=Pins||!Options(slot,"").Any(o=>o.Id==id&&o.Enabled))return false;
+    Pin(run,slot,id);
+    return true;
+ }
+ void Pin(Run run,int slot,string id){
     var accepted=Change!=null?run.Review:null;
     run.SetEndgamePins(Pins.With(slot,id));
     // Retain the accepted order for the other positions. The next plan
     // validates it again with this choice fixed and the new candidate pool.
     if(accepted!=null)run.Review=accepted.WithChoice(run,slot,id);
-    return true;
  }
  internal ItemOption[] Options(int slot,string query){
     return ItemOptions.For(this,stats,slot,query);

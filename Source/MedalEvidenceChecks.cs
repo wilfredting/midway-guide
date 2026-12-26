@@ -32,6 +32,12 @@ public static partial class Program {
              cards.Select(m=>m.ItemId).SequenceEqual(new[]{"tailwind","dirty_claws","clasureme_cloak"})&&
              cards[0].Box.Contains(1072,478)&&cards.Any(m=>m.Box==read.Primary.Box&&m.ItemId==read.Primary.ItemId),
              "Ursa · recover Zaru'Kina Cape and mark one of three opening medals · "+read.Summary);
+          Desk.Stamp(frame,read.Display(false,true),0,0);
+          foreach(var card in cards){
+             var box=Ink.SouvenirBox(card.Souvenir,card.Box,1440f/1080);
+             Check(box.Bottom<540&&frame.GetPixel((int)box.Left+5,(int)(box.Top+box.Height/2)).A>0,
+                "Show the role and stats between the recommendation and the card title · "+card.ItemId);
+          }
        }
     }
     log("Ursa · opening medal recovery, missing artwork and duplicate offers");

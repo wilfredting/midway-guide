@@ -143,7 +143,10 @@ public static partial class Ink {
          // A reward without an artwork match still has a verified title.
          // Keep its caption above the medal and the adjacent comparison.
          var reward=marks.FirstOrDefault(t=>t.Souvenir!=null&&!t.Souvenir.Paid&&t.ItemId==m.ItemId);
-         if(reward!=null)top=Math.Min(top,reward.Box.Top+dy-ht-14*s);
+         if(reward!=null){
+            float comparison=SouvenirBox(reward.Souvenir,reward.Box,s).Top;
+            top=Math.Min(top,Math.Min(reward.Box.Top-14*s,comparison-4*s)+dy-ht);
+         }
          if(m.ShopPin)top=cy-44*s-ht;
          if(m.Gear){top=view.Height*.737f;left=view.Width/2+24*s;}
          if(top<5)top=cy+side/2+8*s;

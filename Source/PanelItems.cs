@@ -12,10 +12,10 @@ internal sealed class PanelItems {
  internal readonly string Hero;
  internal readonly string[] Ids;
  internal readonly Rectangle[] Tiles;
- internal Rectangle Search,Reset,ResetAll,Wishlist,Augments;
+ internal Rectangle Search,Pin,ResetAll,Wishlist,Augments;
  internal Rectangle[] Rows=new Rectangle[0];
  internal Rectangle[] HitBoxes{get{
-    return Tiles.Concat(new[]{Search,Reset,ResetAll,Wishlist,Augments}).Concat(Rows).Where(r=>!r.IsEmpty).ToArray();
+    return Tiles.Concat(new[]{Search,Pin,ResetAll,Wishlist,Augments}).Concat(Rows).Where(r=>!r.IsEmpty).ToArray();
  }}
  readonly Vision.ShopScan shop;
  readonly EndgamePlan plan;
@@ -102,8 +102,10 @@ internal sealed class PanelItems {
  internal bool Click(Point point){
     int index=Array.FindIndex(Tiles,box=>box.Contains(point));
     if(index>=0)Select(index==Slot?-1:index);
-    else if(Reset.Contains(point)||ResetAll.Contains(point)){
-       Read.State.ResetItems(Reset.Contains(point)?Slot:-1);
+    else if(Pin.Contains(point)){
+       if(plan.TogglePin(Read.State,Slot))Refresh();
+    }else if(ResetAll.Contains(point)){
+       Read.State.ResetItems();
        Refresh();
     }else if(Search.Contains(point)){
        if(Open)Open=false;else Filter(Query);

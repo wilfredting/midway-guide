@@ -1,6 +1,6 @@
-# Midway Guide 4.11.1
+# Midway Guide 4.12.0
 
-Open **Midway Guide 4.11.1.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
+Open **Midway Guide 4.12.0.exe** from the extracted [Windows release](https://github.com/wilfredting/midway-guide/releases/latest). Use English and 2560 × 1440 borderless. When updating, close the older guide and keep the new executable beside your existing **Guide data** folder to preserve your profile and courier progress.
 
 ## Updating the app
 
@@ -16,11 +16,13 @@ Click **Check for updates** in the bottom bar. When **Update to** appears, selec
 
 **Shop prompts** — The only action prompt in the shop is for an extra life when you have no spare hearts. It stays visible even with the panel hidden. If you’re short on gold, the guide shows how much you need. Once you have a spare heart, the prompt disappears. For a suggested purchase, pin or reroll, open **Run guide → Plan**.
 
-**Choose final items** — A green outline under **Final items** means the guide counts that finished item as owned. Click a tile to see its recipe. Open **Replace with** under the steps and type to filter the list. Boots stay in slot 1. Slot 6 starts with Wind Waker. Choose Eul’s here to stop at Eul’s, including in shop advice. The middle four slots accept other finished items your hero can craft.
+**Pin a recommendation** — In Backstage, click any of the six **Final items** and choose **Pin** beside its name. This keeps the item in that slot for the run, even if a new souvenir changes the plan. You can pin an item you already own or one you still want to build. A blue pin marks your choice. A green outline means the guide counts the item as owned. In **Run guide → Plan**, click a **Final build** item to pin it or click it again to reset it.
+
+**Choose a replacement** — Click a tile to see its recipe. Open **Replace with** under the steps and type to filter the list. Choosing a replacement pins it automatically. Boots stay in slot 1. Slot 6 starts with Wind Waker. Choose Eul’s here to stop at Eul’s, including in shop advice. The middle four slots accept other finished items your hero can craft.
 
 **Read the results** — The guide ranks eligible alternatives from **S** through **D** using the current build and your hero’s run data. **IN PLAN** means the item already occupies a slot. **UNAVAILABLE** means your hero can’t finish that item. Use the mouse wheel to browse, or use the arrow keys and **Enter** to pick. **Esc** closes search.
 
-**Reset a choice** — A blue pin keeps your replacement in its slot for this run, even when you change souvenirs. Select the pinned tile and click **Reset** beside its name, or use **Reset all** next to **Final items**. Both use the current recommendations. These choices leave your inventory and shop pins alone.
+**Reset a choice** — Select the pinned tile and click **Reset** beside its name, or use **Reset all** next to **Final items**. Both use the current recommendations. Pinning and resetting leave your inventory and shop pins alone.
 
 **Shop highlights** — Small icons beside regular and limited offers show which of your six final items still need that purchase. Void Stone can show Spell Prism even when the next step is Perseverance. The escape slot starts at Stage 3-1. Wishlist souvenirs and top augment targets keep their gold stars.
 
@@ -54,7 +56,9 @@ When a vendor offers rare or legendary souvenir upgrades, the guide compares the
 
 **Checking rewards** — At Crumpy, the guide uses the round icons to fill in unreadable card titles, including on the opening pick. It waits for three distinct offers before highlighting a card.
 
-**Souvenir offers** — Look beside each souvenir icon on the reward screen or under its name in the shop. The signed percentage compares runs that ended with the souvenir against your hero’s Tier 4+ average. For example, −2.90% means 2.90 percentage points below average. A positive number is mint and a negative one is red. The wishlist in the side panel shows icons, names and stars. A star marks a priority pick.
+**Souvenir roles** — Look for **Attack**, **Spellcaster**, **Frontline** and **Support** on offers, in the wishlist and in **Run guide → Souvenirs**. A souvenir can suit several roles. For example, Gorgon’s Gem suits both Frontline and Spellcaster because spells restore mana that shields you from damage. **Any role** marks flexible picks such as Shopkeeper’s Favor. Hover over a card for the full role names. You can also type a role in **+ Souvenir** to filter the list.
+
+**Souvenir offers** — Look beside each souvenir icon on the reward screen or under its name in the shop. The signed percentage compares runs that ended with the souvenir against your hero’s Tier 4+ average. For example, −2.90% means 2.90 percentage points below average. A positive number is mint and a negative one is red. A star in the wishlist marks a priority pick.
 
 **Door prizes** — **Door** compares runs that started with the souvenir. **End** compares runs that finished with it. Both show percentage points (pp) above or below your hero’s Tier 4+ average. Hover for the number of picks and offers. **Video · starter #1** marks a leading opening on the hero’s [updated sheet](https://www.youtube.com/watch?v=MWS-WJSN5g0&t=615s). The guide weighs that preference alongside opening results, sample size, skill unlocks, build fit and readable costs. **% picked** has a small influence at the door. Later rewards and paid offers ignore both opening popularity and starter rank.
 
@@ -220,7 +224,7 @@ See the [design](DESIGN.md), [glossary](GLOSSARY.md) and [overlay decision](docs
 
 ## Screenshot regression tests
 
-From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.11.1.exe** after the tests pass. The release report in `Guide data/4.11.1-report.txt` records the executable’s SHA-256 and test results.
+From a public checkout, run `powershell.exe -NoProfile -File .\Source\build.ps1 -Developer` for the Windows build and strategy tests. The full release checks use private gameplay captures, local Dota art and English OCR. With those present, `-TestOnly` runs the full checks without replacing the guide. Omit both switches to install **Midway Guide 4.12.0.exe** after the tests pass. The release report in `Guide data/4.12.0-report.txt` records the executable’s SHA-256 and test results.
 
 The 41 saved images cover the upgrade board, partial and full drafts, Crumpy, the team scoreboard, the Legion Commander socket dialog, eleven Mars screens, seven Windranger screens, fourteen Oracle screens and three Gyrocopter screens. Gyrocopter covers Smitty, the Augment Upgrader and selecting another unit during Encore. Oracle covers two level-ups, three NPCs, a socket choice and eight shops including a purchase and repeated views of the same offers. Tests check the decisions and highlight positions on the original images. The Oracle sequence, both Gyrocopter pickers, full draft, Crumpy, scoreboard, Legion Commander dialog and upgrade board also run at 1080p, 900p and 720p. The suite also checks 66 ability openings, item scores and legal skill paths for all 125 hero-specific souvenirs, NPC choices and fallback behavior. Most heroes use simulated upgrade panels. Gyrocopter has an in-game capture. A missing, changed or unregistered PNG blocks the release, as does a failed assertion. The guide reads these files only when testing. They can contain player names and chat. Keep the regression folder private and separate from ordinary screenshots. The executable contains only their names and checksums.
 

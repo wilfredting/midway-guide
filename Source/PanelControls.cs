@@ -28,7 +28,7 @@ public static partial class Ink {
        Text(g,initials,x,y,w,h,9*s,Dim,true,1);
     }
  }
- static void DrawPin(Graphics g,float x,float y,float s){
+ internal static void DrawPin(Graphics g,float x,float y,float s){
     Box(g,x-s,y-s,14*s,14*s,C("81C8FF"),7*s,Bg,s);
     var state=g.Save();
     g.TranslateTransform(x+6*s,y+6*s);g.ScaleTransform(s,s);g.RotateTransform(36);
@@ -40,13 +40,19 @@ public static partial class Ink {
     }
     g.Restore(state);
  }
- static void PanelTarget(Graphics g,string icon,string name,bool key,float x,float y,float width,float h,float s){
-    float side=Math.Min(17*s,h-2*s);
+ static void PanelTarget(Graphics g,string icon,string name,bool key,float x,float y,float width,float h,float s,SouvenirRoles roles=null){
+    float side=Math.Min((roles==null?17:23)*s,h-2*s);
     PanelIcon(g,icon,x+2*s,y+(h-side)/2,side,side,s);
     float space=width-side-(key?24:9)*s;
-    float size=Math.Min(11.5f*s,h*.78f);
+    float title=roles==null?h:h*.53f;
+    float size=Math.Min(11.5f*s,title*.78f);
     if(g.MeasureString(name,Face(size,key)).Width>space)size=Math.Min(size,10*s);
-    Text(g,name,x+side+7*s,y,space,h,size,key?Gold:Paper,key);
+    Text(g,name,x+side+7*s,y,space,title,size,key?Gold:Paper,key);
+    if(roles!=null){
+       float font=Math.Min(10.5f*s,(h-title)*.78f);
+       string label=g.MeasureString(roles.Full,Face(font)).Width<=space?roles.Full:roles.Compact;
+       Text(g,label,x+side+7*s,y+title-s,space,h-title,font,C("81C8FF"));
+    }
     if(key)Text(g,"★",x+width-16*s,y,16*s,h,12*s,Gold,true,1,"Segoe UI Symbol");
  }
  static void DrawItemSearch(Graphics g,PanelItems items,float x,float y,float width,float s,bool narrow,bool onlyBoots){

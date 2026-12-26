@@ -433,7 +433,37 @@ public static partial class Program {
        "Hoodwink · respect the chapter exclusion for a frequent finish");
     log("Hero rankings · majority finishes outside the role pool, competing recipes and chapter exclusions");
  }
+ static void CheckSouvenirRoles(Action<string> log){
+    var ids=DB.Names.Keys.Where(k=>k.StartsWith(Vision.RelicPrefix)).Select(k=>k.Substring(Vision.RelicPrefix.Length))
+       .Concat(DB.Data.Guides.heroes.Values.SelectMany(s=>s.souvenirs.Select(row=>row.souvenir))).Distinct().ToArray();
+    foreach(var id in ids){
+       var roles=SouvenirRoles.For(id);
+       Check(roles.Full!="Unrated"&&roles.Full.Split('·').Length==roles.Compact.Split('·').Length,
+          "Cover each souvenir and preserve all its roles in the overlay · "+id);
+    }
+    Check(SouvenirRoles.For("healing_hammer").Full=="Attack · Support"&&
+       SouvenirRoles.For("gorgons_gem").Full=="Frontline · Spellcaster"&&
+       SouvenirRoles.For("shopkeepers_favor").Full=="Any role","Show hybrid roles and flexible economy picks");
+    var run=new Run{Hero="npc_dota_hero_lina"};
+    var read=new Reading{State=run,HoverItem="gorgons_gem",Backstage=new Coach(run).Forecast()};
+    var icon=new Rectangle(730,430,80,80);
+    read.RewardCards.Add(read.HoverItem,icon);
+    foreach(bool door in new[]{true,false}){
+       read.DoorPrize=door;
+       var label=read.Display(false,true).Single(m=>m.Souvenir!=null).Souvenir;
+       Check(label.Details.Contains(label.Roles.Full)&&label.Roles.Full.Contains("Frontline · Spellcaster"),
+          "Keep all roles visible on opening and later rewards");
+    }
+    read.RewardCards.Clear();
+    read.Shop=new Vision.ShopScan();
+    read.Shop.Specials.Add(new Vision.Shelf(read.HoverItem,900,icon,Rectangle.Empty){Relic=true});
+    var paid=read.Display(false,true).Single(m=>m.Souvenir!=null).Souvenir;
+    Check(paid.Paid&&paid.Details.Contains(paid.Roles.Full)&&paid.Details.Any(line=>line.StartsWith("Bought")),
+       "Show roles alongside the paid offer evidence");
+    log("Souvenir roles · "+ids.Length+" entries, hybrid effects, rewards and paid offers");
+ }
  static void CheckStrategy(Action<string> log){
+    CheckSouvenirRoles(log);
     CheckHeroCore(log);
     CheckRistulsDevotion(log);
     CheckItemChoices(log);

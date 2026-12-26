@@ -48,6 +48,12 @@ public static partial class Program {
        desk.Draw(canvas,pic.Size);
        Check(desk.Text.StartsWith("Midway Guide "+System.Windows.Forms.Application.ProductVersion+" "),"Title matches executable version");
        pic.Save(System.IO.Path.Combine(DB.Root,"plan.png"));
+       var boots=new Coach(desk.R).Forecast().Loadout.Boots;
+       desk.R.Owned.Add(boots);
+       desk.Draw(canvas,pic.Size);desk.Press(200,644);
+       Check(desk.R.EndgamePins[0]==boots&&desk.R.Owned.Count==2,"Pin owned boots directly from the plan");
+       desk.Draw(canvas,pic.Size);desk.Press(200,644);
+       Check(!desk.R.EndgamePins.Any&&desk.R.Owned.Contains(boots),"Reset a plan pin without removing the item");
        desk.Press(171,299);
        Check(desk.Detail==0,"Items page remains available");
        desk.Draw(canvas,pic.Size);desk.Press(65,299);
